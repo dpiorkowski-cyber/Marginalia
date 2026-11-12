@@ -87,6 +87,47 @@ export const pl = {
 			`Hasło tymczasowe dla ${name}. Przekaż je tej osobie; nie zostanie pokazane ponownie:`,
 		tempPasswordHint: 'Przy pierwszym logowaniu trzeba będzie ustawić własne hasło.'
 	},
+	seed: {
+		categories: {
+			games: 'Gry',
+			films: 'Filmy',
+			videos: 'Filmiki',
+			books: 'Książki',
+			poems: 'Wiersze',
+			other: 'Inne'
+		},
+		fields: {
+			platform: 'Platforma',
+			hoursPlayed: 'Godziny gry',
+			director: 'Reżyser',
+			runtimeMin: 'Czas trwania (min)',
+			url: 'Adres URL',
+			channel: 'Kanał',
+			pages: 'Liczba stron',
+			publisher: 'Wydawca',
+			collection: 'Tomik / zbiór'
+		},
+		genreTags: [
+			'akcja',
+			'przygodowa',
+			'rpg',
+			'strategia',
+			'horror',
+			'thriller',
+			'kryminał',
+			'fantasy',
+			'sci-fi',
+			'dramat',
+			'komedia',
+			'romans',
+			'dokument',
+			'historyczny',
+			'reportaż',
+			'poezja',
+			'animacja',
+			'indie'
+		]
+	},
 	errors: {
 		forbidden: 'Brak dostępu.',
 		notFound: 'Nie znaleziono strony.',

@@ -26,7 +26,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** testy guardów (anonim, user, admin), test limitera, zablokowany użytkownik nie może się zalogować i traci sesje.
 
 ## M2 - Wspólny katalog
-- [ ] Tabele `categories`, `works`, `work_revisions`, `tags`, `work_tags` + seed
+- [x] Tabele `categories`, `works`, `work_revisions`, `tags`, `work_tags` + seed
 - [ ] Dodawanie dzieła z autouzupełnianiem i ostrzeżeniem o możliwym duplikacie
 - [ ] Dynamiczne pola kategorii (z `field_schema`) w formularzu i na karcie
 - [ ] Edycja dzieła z zapisem do `work_revisions`; historia zmian widoczna na karcie (zwinięta)
