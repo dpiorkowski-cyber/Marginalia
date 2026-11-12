@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { CSP_DIRECTIVES } from './src/lib/server/security-headers.ts';
 
 export default defineConfig({
 	plugins: [
@@ -12,7 +13,14 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// SvelteKit adds nonces to its own inline scripts (and relaxes styles for HMR in dev).
+			csp: {
+				mode: 'auto',
+				directives: Object.fromEntries(
+					Object.entries(CSP_DIRECTIVES).map(([key, values]) => [key, [...values]])
+				)
+			}
 		})
 	],
 	// Port 5173 is taken by another app on the dev machine; fail instead of silently picking another port.

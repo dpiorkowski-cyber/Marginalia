@@ -4,6 +4,7 @@ import { deleteSessionCookie, setSessionCookie } from '#lib/server/auth/cookies.
 import { guardRedirect } from '#lib/server/auth/guards.ts';
 import { SESSION_COOKIE, validateSessionToken } from '#lib/server/auth/session.ts';
 import { getDb } from '#lib/server/db/index.ts';
+import { applySecurityHeaders } from '#lib/server/security-headers.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
@@ -26,8 +27,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Second line of defense; every load and action still calls requireUser/requireAdmin.
 	const location = guardRedirect(event.url, event.locals.user);
 	if (location) {
-		return new Response(null, { status: 303, headers: { location } });
+		const response = new Response(null, { status: 303, headers: { location } });
+		applySecurityHeaders(response.headers);
+		return response;
 	}
 
-	return resolve(event);
+	const response = await resolve(event);
+	applySecurityHeaders(response.headers);
+	return response;
 };

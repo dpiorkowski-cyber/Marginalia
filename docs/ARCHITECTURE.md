@@ -67,7 +67,7 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 - CSRF: wbudowana kontrola `Origin` w SvelteKit (wymaga poprawnego `ORIGIN`).
 
 ## Nagłówki bezpieczeństwa (hooks)
-`Content-Security-Policy` (bez inline script, kontrola przez opcję `csp` pluginu `sveltekit()` w `vite.config.ts`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`.
+`Content-Security-Policy` (bez inline script poza skryptami SvelteKita z nonce, `frame-ancestors 'none'`; dyrektywy w `src/lib/server/security-headers.ts`, stosowane przez opcję `csp` pluginu `sveltekit()` w `vite.config.ts`), a w hooku: `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`.
 
 ## Markdown
 `renderMarkdown(md)` używa `marked` (bez surowego HTML) i sanityzuje wynik. Linki dostają `rel="noopener noreferrer"`, obrazy zewnętrzne są wyłączone (MVP). Jest to jedyne miejsce, gdzie wolno użyć `{@html}`.
