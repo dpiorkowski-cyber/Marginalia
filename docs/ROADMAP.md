@@ -12,7 +12,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Skrypty npm z `CLAUDE.md` (na razie mogą być puste tam, gdzie brak funkcji)
 - [x] Endpoint `/healthz` (200 + test zapytania do bazy)
 - [x] `src/lib/i18n/pl.ts` z pierwszymi tekstami
-- [ ] Dockerfile + docker-compose.yml, a `docker compose up` pokazuje stronę startową
+- [x] Dockerfile + docker-compose.yml, a `docker compose up` pokazuje stronę startową
 **Akceptacja:** `npm run dev` działa, `docker compose up` działa, `check/lint/test` zielone.
 
 ## M1 - Konta i logowanie
