@@ -8,7 +8,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M0 - Szkielet projektu
 - [x] SvelteKit 3 + Svelte 5 + TypeScript strict, adapter-node
 - [x] Tailwind v4, ESLint, Prettier, Vitest
-- [ ] Drizzle + better-sqlite3, `db/client.ts` z `foreign_keys=ON` i `WAL`, ścieżka z `DATABASE_PATH`
+- [x] Drizzle + better-sqlite3, `db/client.ts` z `foreign_keys=ON` i `WAL`, ścieżka z `DATABASE_PATH`
 - [ ] Skrypty npm z `CLAUDE.md` (na razie mogą być puste tam, gdzie brak funkcji)
 - [ ] Endpoint `/healthz` (200 + test zapytania do bazy)
 - [ ] `src/lib/i18n/pl.ts` z pierwszymi tekstami
