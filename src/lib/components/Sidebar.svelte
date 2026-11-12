@@ -5,7 +5,7 @@
 	import { pl } from '#lib/i18n/pl.ts';
 
 	type Props = {
-		user: { displayName: string };
+		user: { displayName: string; role: 'admin' | 'user' };
 	};
 
 	let { user }: Props = $props();
@@ -16,10 +16,14 @@
 		open = false;
 	});
 
-	// More entries (settings, admin, categories...) are added as their routes are built.
+	// More entries (categories, timeline, search, reports) are added as their routes are built.
+	// Hiding the admin link is cosmetic; /admin is guarded on the server.
 	const links = $derived([
 		{ href: resolve('/(app)'), label: pl.nav.home },
-		{ href: resolve('/(app)/settings'), label: pl.nav.settings }
+		{ href: resolve('/(app)/settings'), label: pl.nav.settings },
+		...(user.role === 'admin'
+			? [{ href: resolve('/(app)/admin/users'), label: pl.nav.adminUsers }]
+			: [])
 	]);
 
 	function isActive(href: string): boolean {
