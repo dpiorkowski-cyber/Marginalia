@@ -15,6 +15,9 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
+	// Port 5173 is taken by another app on the dev machine; fail instead of silently picking another port.
+	server: { port: 7227, strictPort: true },
+	preview: { port: 7227, strictPort: true },
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
