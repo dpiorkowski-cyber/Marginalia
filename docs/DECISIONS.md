@@ -50,3 +50,13 @@ Format: numer, data, decyzja, powód, konsekwencje. Nowe wpisy dopisuj na dole.
 **Decyzja:** limiter (5 nieudanych prób na 15 min per para IP + login) trzyma stan w pamięci procesu (`auth/rate-limit.ts`, maks. 10 000 kluczy). Zły login, złe hasło i zablokowane konto dają ten sam komunikat; dla nieistniejącego loginu hasło jest weryfikowane względem sztucznego hasha, żeby czas odpowiedzi nie zdradzał istnienia konta. `COOKIE_SECURE` jest włączone, chyba że ustawiono dokładnie `false`. Parametr `?redirectTo=` przyjmuje tylko ścieżki względne.
 **Powód:** jeden proces Node i kilku użytkowników; brak potrzeby Redisa. Bezpieczne wartości domyślne.
 **Konsekwencje:** restart zeruje liczniki. Za `tailscale serve` adapter-node widzi wszystkich klientów jako `127.0.0.1`, więc limiter działa w praktyce per login; przekazanie prawdziwego IP (`ADDRESS_HEADER`/`XFF_DEPTH` w adapter-node) do rozstrzygnięcia przy wdrożeniu w M6.
+
+## ADR-011 (2026-11-12) Konta: dwie warstwy autoryzacji, hasła tymczasowe, migracje w Dockerze od M6
+**Decyzja:**
+- Autoryzacja w dwóch warstwach: hook (`guardRedirect`) przekierowuje anonimów na `/login` (publiczne są tylko `/login` i `/healthz`) i zamyka konto z hasłem tymczasowym w `/settings`; niezależnie każdy `load` i każda akcja wywołuje `requireUser`/`requireAdmin`. Layout `(app)/admin` nie zastępuje wywołań w akcjach.
+- Hasło tymczasowe (nowe konto, reset) generuje aplikacja: 16 znaków bez znaków mylących (~93 bity), pokazywane adminowi jeden raz. Reset i blokada wylogowują użytkownika ze wszystkich sesji; zmiana własnego hasła wylogowuje pozostałe sesje. Admin nie może zablokować ani zresetować samego siebie.
+- Minimalna długość hasła: 10 znaków, bez reguł złożoności; maksymalnie 256.
+- Logika (logowanie, zmiana hasła, operacje admina) w funkcjach przyjmujących `db`, testowanych na bazie in-memory; trasy tylko parsują formularz i mapują wynik na odpowiedź.
+- Obraz Dockera nie uruchamia migracji do M6 (punkt "Automatyczne migracje przy starcie").
+**Powód:** obrona w głąb przy minimalnej złożoności; zalecenia NIST SP 800-63B (długość zamiast reguł złożoności).
+**Konsekwencje:** do M6 logowanie działa lokalnie (`npm run db:migrate`, `npm run user:create`, `npm run dev`), a nie w kontenerze. Nowe publiczne ścieżki trzeba świadomie dopisać do `PUBLIC_PATHS` w `auth/guards.ts`.
