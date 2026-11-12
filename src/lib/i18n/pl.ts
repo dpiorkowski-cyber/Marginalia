@@ -81,7 +81,11 @@ export const pl = {
 		},
 		engagementsHeading: 'Moje podejścia',
 		engagementsSoon: 'Dziennik podejść pojawi się w kolejnej wersji.',
-		edit: 'Edytuj'
+		edit: 'Edytuj',
+		hide: 'Ukryj',
+		restore: 'Przywróć',
+		hiddenBanner: (date: string) =>
+			`To dzieło zostało ukryte ${date}. Widzą je tylko administratorzy.`
 	},
 	login: {
 		title: 'Logowanie',

@@ -209,3 +209,16 @@ export function suggestWorks(db: Db, query: string, limit = 8): WorkMatch[] {
 		.slice(0, limit)
 		.map((s) => s.match);
 }
+
+/** Soft-deletes (hides) or restores a work. Admin-only: callers must use requireAdmin. */
+export function setWorkHidden(
+	db: Db,
+	workId: number,
+	hidden: boolean,
+	now: Date = new Date()
+): void {
+	db.update(works)
+		.set({ deletedAt: hidden ? now.toISOString() : null })
+		.where(eq(works.id, workId))
+		.run();
+}

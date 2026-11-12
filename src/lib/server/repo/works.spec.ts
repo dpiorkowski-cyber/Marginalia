@@ -4,7 +4,13 @@ import type { Db } from '../db/client.ts';
 import { works } from '../db/schema.ts';
 import { createTestDb } from '../testing/db.ts';
 import { seedBasics } from '../testing/fixtures.ts';
-import { createWork, findPossibleDuplicates, getWorkDetails, suggestWorks } from './works.ts';
+import {
+	createWork,
+	findPossibleDuplicates,
+	getWorkDetails,
+	setWorkHidden,
+	suggestWorks
+} from './works.ts';
 
 const base = { originalTitle: null, creator: null, year: null, description: null };
 
@@ -49,6 +55,24 @@ describe('works repository', () => {
 		db.update(works).set({ deletedAt: '2026-11-13T00:00:00.000Z' }).run();
 		expect(getWorkDetails(db, work.id)).toBeUndefined();
 		expect(getWorkDetails(db, work.id, { includeHidden: true })?.title).toBe('Obcy');
+	});
+
+	it('hides and restores a work', () => {
+		const work = createWork(db, ctx.user.id, {
+			...base,
+			categoryId: ctx.category('films').id,
+			title: 'Obcy'
+		});
+		setWorkHidden(db, work.id, true, new Date('2026-11-13T12:00:00.000Z'));
+		expect(getWorkDetails(db, work.id)).toBeUndefined();
+		expect(getWorkDetails(db, work.id, { includeHidden: true })?.deletedAt).toBe(
+			'2026-11-13T12:00:00.000Z'
+		);
+		expect(suggestWorks(db, 'obcy')).toEqual([]);
+
+		setWorkHidden(db, work.id, false);
+		expect(getWorkDetails(db, work.id)?.deletedAt).toBeNull();
+		expect(suggestWorks(db, 'obcy')).toHaveLength(1);
 	});
 
 	describe('findPossibleDuplicates', () => {

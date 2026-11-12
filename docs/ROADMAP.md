@@ -31,7 +31,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Dynamiczne pola kategorii (z `field_schema`) w formularzu i na karcie
 - [x] Edycja dzieła z zapisem do `work_revisions`; historia zmian widoczna na karcie (zwinięta)
 - [x] Tagi wspólne: dodawanie z autouzupełnianiem, normalizacja nazw
-- [ ] Ukrywanie dzieła (admin)
+- [x] Ukrywanie dzieła (admin)
 - [ ] Karta dzieła: dane, tagi, (placeholder na podejścia)
 **Akceptacja:** testy normalizacji tagów, zapisu rewizji, walidacji pól kategorii.
 
