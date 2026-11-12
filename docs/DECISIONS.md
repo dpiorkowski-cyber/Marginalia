@@ -35,3 +35,8 @@ Format: numer, data, decyzja, powód, konsekwencje. Nowe wpisy dopisuj na dole.
 **Decyzja:** zmienne środowiskowe serwera deklarujemy w `src/env.ts` (`defineEnvVars`, SvelteKit 3) i czytamy z `$app/env/private`; `HOST`, `PORT` i `ORIGIN` czyta bezpośrednio adapter-node. Moduły używane także poza SvelteKitem (CLI, testy) nie importują `$app/*`: `openDatabase(path)` w `db/client.ts` jest czystą funkcją, a połączenie aplikacji (`getDb()` w `db/index.ts`) otwiera się leniwie. Skrypty instalacyjne npm 11 są dopuszczone tylko dla `better-sqlite3` (kompilacja modułu natywnego) i `esbuild` (pole `allowScripts` w `package.json`, wpisy przypięte do wersji).
 **Powód:** w SvelteKit 3 nie ma `$env/dynamic/private`; jedna deklaracja z wartością domyślną i opisem. Leniwe połączenie sprawia, że `vite build` nie tworzy pliku bazy. Blokada skryptów instalacyjnych ogranicza ryzyko łańcucha dostaw.
 **Konsekwencje:** po aktualizacji `better-sqlite3` lub `esbuild` trzeba ponownie zatwierdzić skrypty (`npm approve-scripts <pkg>`), inaczej moduł natywny się nie zbuduje.
+
+## ADR-008 (2026-11-12) Skrypty TypeScript uruchamiane natywnie przez Node 24
+**Decyzja:** CLI (`db:migrate`, `db:seed`, `user:create`, później backup i eksport) to pliki `.ts` uruchamiane bezpośrednio przez `node` (natywne usuwanie typów) z `--env-file-if-exists=.env`. Importy względne zawierają rozszerzenie `.ts`, a skrypty nie korzystają z aliasów SvelteKita.
+**Powód:** bez dodatkowych zależności (`tsx`, `dotenv`); Node 24 obsługuje to stabilnie.
+**Konsekwencje:** w tych plikach dozwolona jest tylko składnia TS, którą da się usunąć bez transpilacji (bez `enum`, `namespace` i parameter properties). Uruchamianie w obrazie produkcyjnym zostanie rozstrzygnięte w M6.
