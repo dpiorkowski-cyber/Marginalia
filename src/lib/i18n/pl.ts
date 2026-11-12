@@ -1,4 +1,5 @@
 // All user-facing strings. Components import from here; no Polish text inline in markup.
+// Entries are strings, or small functions for messages with parameters.
 export const pl = {
 	app: {
 		name: 'Marginalia',
@@ -8,6 +9,102 @@ export const pl = {
 		title: 'Witaj w Marginaliach',
 		intro:
 			'Gry, filmy, filmiki, książki i wiersze w jednym miejscu: wspólny katalog i Twój prywatny dziennik.',
-		comingSoon: 'Aplikacja jest w budowie. Logowanie pojawi się wkrótce.'
+		greeting: (name: string) => `Cześć, ${name}!`,
+		comingSoon: 'Katalog i dziennik pojawią się w kolejnych wersjach.'
+	},
+	nav: {
+		label: 'Menu główne',
+		open: 'Otwórz menu',
+		close: 'Zamknij menu',
+		home: 'Strona główna',
+		settings: 'Ustawienia',
+		adminUsers: 'Użytkownicy',
+		logout: 'Wyloguj',
+		signedInAs: 'Zalogowano jako'
+	},
+	validation: {
+		username: 'Login: 3-32 znaki, małe litery, cyfry, kropka, myślnik lub podkreślenie.',
+		displayNameRequired: 'Podaj nazwę wyświetlaną.',
+		displayNameTooLong: 'Nazwa wyświetlana może mieć najwyżej 64 znaki.',
+		passwordTooShort: 'Hasło musi mieć co najmniej 10 znaków.',
+		passwordTooLong: 'Hasło może mieć najwyżej 256 znaków.',
+		passwordsDiffer: 'Hasła nie są takie same.',
+		passwordRequired: 'Podaj hasło.'
+	},
+	login: {
+		title: 'Logowanie',
+		username: 'Login',
+		password: 'Hasło',
+		submit: 'Zaloguj się',
+		invalid: 'Nieprawidłowy login lub hasło.',
+		tooManyAttempts: (minutes: number) =>
+			`Zbyt wiele nieudanych prób. Spróbuj ponownie za ${minutes} min.`
+	},
+	settings: {
+		title: 'Ustawienia',
+		mustChangePassword: 'Twoje hasło zostało zresetowane. Ustaw nowe hasło, aby kontynuować.',
+		profileHeading: 'Profil',
+		displayName: 'Nazwa wyświetlana',
+		saveProfile: 'Zapisz nazwę',
+		profileSaved: 'Nazwa zapisana.',
+		passwordHeading: 'Zmiana hasła',
+		currentPassword: 'Obecne hasło',
+		newPassword: 'Nowe hasło',
+		confirmPassword: 'Powtórz nowe hasło',
+		savePassword: 'Zmień hasło',
+		passwordSaved: 'Hasło zmienione. Pozostałe sesje zostały wylogowane.',
+		currentPasswordInvalid: 'Obecne hasło jest nieprawidłowe.',
+		passwordUnchanged: 'Nowe hasło musi się różnić od obecnego.'
+	},
+	adminUsers: {
+		title: 'Użytkownicy',
+		listHeading: 'Konta',
+		colUsername: 'Login',
+		colDisplayName: 'Nazwa',
+		colRole: 'Rola',
+		colStatus: 'Status',
+		colActions: 'Akcje',
+		roleAdmin: 'administrator',
+		roleUser: 'użytkownik',
+		statusActive: 'aktywne',
+		statusDisabled: 'zablokowane',
+		statusMustChange: 'czeka na zmianę hasła',
+		you: '(Ty)',
+		addHeading: 'Dodaj konto',
+		username: 'Login',
+		displayName: 'Nazwa wyświetlana',
+		add: 'Dodaj konto',
+		disable: 'Zablokuj',
+		enable: 'Odblokuj',
+		resetPassword: 'Resetuj hasło',
+		usernameTaken: 'Ten login jest już zajęty.',
+		cannotDisableSelf: 'Nie możesz zablokować własnego konta.',
+		cannotResetSelf: 'Własne hasło zmienisz w ustawieniach.',
+		userNotFound: 'Nie znaleziono użytkownika.',
+		disabled: (name: string) => `Konto ${name} zostało zablokowane, a jego sesje wylogowane.`,
+		enabled: (name: string) => `Konto ${name} zostało odblokowane.`,
+		tempPasswordIntro: (name: string) =>
+			`Hasło tymczasowe dla ${name}. Przekaż je tej osobie; nie zostanie pokazane ponownie:`,
+		tempPasswordHint: 'Przy pierwszym logowaniu trzeba będzie ustawić własne hasło.'
+	},
+	errors: {
+		forbidden: 'Brak dostępu.',
+		notFound: 'Nie znaleziono strony.',
+		generic: 'Coś poszło nie tak.',
+		backHome: 'Wróć na stronę główną'
+	},
+	cli: {
+		createUser: {
+			title: 'Tworzenie konta Marginalia',
+			firstUserIsAdmin: 'To pierwsze konto, więc otrzyma rolę administratora.',
+			username: 'Login: ',
+			displayName: 'Nazwa wyświetlana: ',
+			password: 'Hasło: ',
+			confirmPassword: 'Powtórz hasło: ',
+			usernameTaken: 'Ten login jest już zajęty.',
+			created: (username: string, role: string) => `Utworzono konto ${username} (rola: ${role}).`,
+			noMigrations: 'Brak migracji. Uruchom najpierw: npm run db:migrate',
+			noTty: 'To polecenie wymaga interaktywnego terminala.'
+		}
 	}
 } as const;

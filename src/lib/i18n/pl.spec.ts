@@ -9,10 +9,11 @@ function leaves(value: unknown, path = 'pl'): Array<[string, unknown]> {
 }
 
 describe('pl dictionary', () => {
-	it('contains only non-empty strings', () => {
+	it('contains only non-empty strings or message functions', () => {
 		for (const [path, value] of leaves(pl)) {
-			expect(typeof value, path).toBe('string');
-			expect((value as string).trim(), path).not.toBe('');
+			const text = typeof value === 'function' ? value('x', 'y') : value;
+			expect(typeof text, path).toBe('string');
+			expect((text as string).trim(), path).not.toBe('');
 		}
 	});
 });
