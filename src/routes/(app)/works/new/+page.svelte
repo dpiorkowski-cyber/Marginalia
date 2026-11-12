@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import DuplicateWarning from '#lib/components/DuplicateWarning.svelte';
 	import WorkForm from '#lib/components/WorkForm.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
@@ -37,29 +38,8 @@
 		{#key values}
 			<WorkForm categories={data.categories} {values} cancelHref={resolve('/(app)')}>
 				{#snippet beforeFields()}
-					{#if form && 'duplicates' in form}
-						<div
-							role="alert"
-							class="space-y-2 rounded border border-amber-300 bg-amber-50 px-4 py-3"
-						>
-							<p class="text-amber-900">{t.duplicateWarning}</p>
-							<ul class="list-inside list-disc text-sm">
-								{#each form.duplicates as d (d.id)}
-									<li>
-										<a
-											href={resolve('/(app)/works/[id]', { id: String(d.id) })}
-											class="text-stone-900 underline"
-										>
-											{d.title}{d.year !== null ? ` (${d.year})` : ''}
-										</a>
-									</li>
-								{/each}
-							</ul>
-							<label class="flex items-center gap-2 text-sm text-amber-900">
-								<input type="checkbox" name="confirmDuplicate" />
-								{t.confirmDuplicate}
-							</label>
-						</div>
+					{#if form && 'duplicates' in form && form.duplicates}
+						<DuplicateWarning duplicates={form.duplicates} />
 					{/if}
 				{/snippet}
 			</WorkForm>

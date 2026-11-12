@@ -65,6 +65,20 @@ export const pl = {
 		categoryFields: 'Pola dla tej kategorii',
 		refreshFields: 'Pokaż pola wybranej kategorii',
 		addedBy: (name: string, date: string) => `Dodane przez ${name}, ${date}`,
+		saved: 'Zmiany zapisane.',
+		noChanges: 'Nic się nie zmieniło.',
+		historyHeading: (count: number) => `Historia zmian (${count})`,
+		historyEmpty: 'Brak zmian od dodania.',
+		historyEntry: (name: string, date: string) => `${name}, ${date}`,
+		emptyValue: '(puste)',
+		fieldLabels: {
+			categoryId: 'Kategoria',
+			title: 'Tytuł',
+			originalTitle: 'Tytuł oryginalny',
+			creator: 'Twórca',
+			year: 'Rok',
+			description: 'Opis'
+		},
 		engagementsHeading: 'Moje podejścia',
 		engagementsSoon: 'Dziennik podejść pojawi się w kolejnej wersji.',
 		edit: 'Edytuj'

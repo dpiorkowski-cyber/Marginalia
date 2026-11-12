@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import RevisionHistory from '#lib/components/RevisionHistory.svelte';
 	import WorkExtraFields from '#lib/components/WorkExtraFields.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
@@ -15,14 +17,22 @@
 </svelte:head>
 
 <article class="max-w-3xl space-y-6">
-	<header class="space-y-1">
-		<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">{work.categoryName}</p>
-		<h1 class="text-3xl font-semibold break-words text-stone-900">
-			{work.title}
-			{#if work.year !== null}<span class="font-normal text-stone-500">({work.year})</span>{/if}
-		</h1>
-		{#if work.originalTitle}<p class="text-stone-600 italic">{work.originalTitle}</p>{/if}
-		{#if work.creator}<p class="text-stone-700">{work.creator}</p>{/if}
+	<header class="flex flex-wrap items-start justify-between gap-4">
+		<div class="min-w-0 space-y-1">
+			<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">{work.categoryName}</p>
+			<h1 class="text-3xl font-semibold break-words text-stone-900">
+				{work.title}
+				{#if work.year !== null}<span class="font-normal text-stone-500">({work.year})</span>{/if}
+			</h1>
+			{#if work.originalTitle}<p class="text-stone-600 italic">{work.originalTitle}</p>{/if}
+			{#if work.creator}<p class="text-stone-700">{work.creator}</p>{/if}
+		</div>
+		<a
+			href={resolve('/(app)/works/[id]/edit', { id: String(work.id) })}
+			class="rounded border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100"
+		>
+			{t.edit}
+		</a>
 	</header>
 
 	<WorkExtraFields fields={work.categoryFields} extra={work.extra} />
@@ -32,4 +42,6 @@
 	{/if}
 
 	<p class="text-sm text-stone-500">{t.addedBy(work.createdByName, addedOn)}</p>
+
+	<RevisionHistory revisions={data.revisions} />
 </article>

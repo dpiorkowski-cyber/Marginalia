@@ -1,8 +1,15 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { FieldDefinition, WorkExtra } from '../../catalog.ts';
 import { foldText } from '../../text.ts';
 import type { Db } from '../db/client.ts';
-import { categories, users, works, type Work } from '../db/schema.ts';
+import {
+	categories,
+	users,
+	workRevisions,
+	works,
+	type RevisionChanges,
+	type Work
+} from '../db/schema.ts';
 
 // Shared catalog of works. Works are visible to every signed-in user unless hidden (deleted_at).
 // Title matching folds case and diacritics in JS; replaced by FTS5 in M4 (ADR-012).
@@ -38,6 +45,80 @@ export function createWork(db: Db, userId: number, input: NewWork): Work {
 		.values({ ...input, extra: input.extra ?? {}, createdBy: userId })
 		.returning()
 		.get();
+}
+
+const TRACKED_FIELDS = [
+	'categoryId',
+	'title',
+	'originalTitle',
+	'creator',
+	'year',
+	'description'
+] as const;
+
+/**
+ * Field-level difference between two versions of a work, as stored in `work_revisions.changes`.
+ * Category fields are reported as `extra.<key>`; a removed value has `to: null`.
+ */
+export function diffWork(before: Required<NewWork>, after: Required<NewWork>): RevisionChanges {
+	const changes: RevisionChanges = {};
+	for (const field of TRACKED_FIELDS) {
+		if (before[field] !== after[field]) changes[field] = { from: before[field], to: after[field] };
+	}
+	const keys = new Set([...Object.keys(before.extra), ...Object.keys(after.extra)]);
+	for (const key of [...keys].sort()) {
+		const from = before.extra[key] ?? null;
+		const to = after.extra[key] ?? null;
+		if (from !== to) changes[`extra.${key}`] = { from, to };
+	}
+	return changes;
+}
+
+/** Updates a work and records a revision. Returns false (and writes nothing) when nothing changed. */
+export function updateWork(
+	db: Db,
+	userId: number,
+	workId: number,
+	input: Required<NewWork>,
+	now: Date = new Date()
+): boolean {
+	return db.transaction((tx) => {
+		const current = tx.select().from(works).where(eq(works.id, workId)).get();
+		if (!current) throw new Error(`Work ${workId} not found`);
+
+		const changes = diffWork(current, input);
+		if (Object.keys(changes).length === 0) return false;
+
+		const timestamp = now.toISOString();
+		tx.update(works)
+			.set({ ...input, updatedAt: timestamp })
+			.where(eq(works.id, workId))
+			.run();
+		tx.insert(workRevisions).values({ workId, userId, changedAt: timestamp, changes }).run();
+		return true;
+	});
+}
+
+export type RevisionEntry = {
+	id: number;
+	changedAt: string;
+	userName: string;
+	changes: RevisionChanges;
+};
+
+export function listRevisions(db: Db, workId: number): RevisionEntry[] {
+	return db
+		.select({
+			id: workRevisions.id,
+			changedAt: workRevisions.changedAt,
+			userName: users.displayName,
+			changes: workRevisions.changes
+		})
+		.from(workRevisions)
+		.innerJoin(users, eq(users.id, workRevisions.userId))
+		.where(eq(workRevisions.workId, workId))
+		.orderBy(desc(workRevisions.changedAt), desc(workRevisions.id))
+		.all();
 }
 
 /** A work with its category and author name. Hidden works only when `includeHidden`. */
