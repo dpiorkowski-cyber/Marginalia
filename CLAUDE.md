@@ -1,0 +1,87 @@
+# Marginalia - instrukcje dla Claude Code
+
+Marginalia to samodzielnie hostowany pamiętnik kultury dla domowników: gry, filmy, filmiki, książki, wiersze i inne.
+Wspólny katalog dzieł, a do tego prywatne "podejścia" każdego użytkownika z oceną 1-10, tagami i datowanym dziennikiem notatek.
+Cel: raporty miesięczne i roczne, przeglądanie własnej historii i wyszukiwanie (np. "filmy horror", "książki fantasy").
+
+## Źródła prawdy (czytaj przed pracą)
+- `docs/SPEC.md` - co aplikacja robi, pojęcia, ekrany, raporty
+- `docs/DATA_MODEL.md` - schemat bazy, reguły raportów, FTS
+- `docs/ARCHITECTURE.md` - stack, struktura katalogów, auth, wdrożenie
+- `docs/ROADMAP.md` - kamienie milowe z kryteriami akceptacji (bieżący zakres pracy)
+- `docs/DECISIONS.md` - dziennik decyzji (ADR); dopisuj tu każdą istotną decyzję
+
+Jeśli kod i dokumentacja się rozjadą, zatrzymaj się i zapytaj, zamiast zgadywać.
+
+## Stack
+- Node.js 24 LTS, TypeScript (strict)
+- SvelteKit 2 + Svelte 5 (runes), `@sveltejs/adapter-node`
+- SQLite przez `better-sqlite3` + Drizzle ORM / drizzle-kit (migracje)
+- SQLite FTS5 (tabele external content + triggery)
+- Tailwind CSS v4
+- Walidacja: `zod`; hasła: argon2id (`@node-rs/argon2`)
+- Markdown: `marked` + sanityzacja (`isomorphic-dompurify` lub `sanitize-html`)
+- Wykresy: Chart.js
+- Testy: Vitest (unit/integracyjne), Playwright (e2e, od M4)
+- Docker Compose, obrazy multi-arch (amd64 + arm64)
+
+Instalując zależności, używaj aktualnych stabilnych wersji. Nie dodawaj nowych zależności bez potrzeby: każdą nową bibliotekę uzasadnij w `docs/DECISIONS.md`.
+
+## Komendy
+```bash
+npm run dev            # serwer deweloperski
+npm run build          # build produkcyjny
+npm run check          # svelte-check + TypeScript
+npm run lint           # ESLint + Prettier --check
+npm run format         # Prettier --write
+npm run test           # Vitest
+npm run test:e2e       # Playwright (od M4)
+npm run db:generate    # drizzle-kit generate (nowa migracja ze schematu)
+npm run db:migrate     # zastosuj migracje
+npm run db:seed        # kategorie i tagi startowe
+npm run user:create    # CLI: utworzenie użytkownika (pierwszy = admin)
+```
+Po każdej zmianie: `npm run check && npm run lint && npm run test`. Zadanie nie jest skończone, jeśli któraś z tych komend zwraca błąd.
+
+## Struktura (skrót, pełna w ARCHITECTURE.md)
+```
+src/
+  lib/
+    server/        # tylko serwer: db, auth, repozytoria, raporty, fts
+      db/          # schema.ts, client.ts, migrate.ts, seed.ts
+      auth/        # sesje, hasła, guardy
+      repo/        # zapytania per domena (works, engagements, journal, tags, reports)
+    components/    # komponenty UI
+    i18n/pl.ts     # wszystkie teksty interfejsu
+    markdown.ts    # render + sanityzacja
+  routes/          # strony; logika w +page.server.ts (load + form actions)
+scripts/           # CLI: create-user, backup, export
+data/              # baza i pliki runtime (w .gitignore)
+```
+
+## Konwencje
+- Identyfikatory, kod i komentarze po angielsku. Teksty interfejsu po polsku, wyłącznie przez `src/lib/i18n/pl.ts`.
+- Dostęp do bazy tylko w `src/lib/server/**`. Komponenty nigdy nie importują modułów serwerowych.
+- Mutacje przez SvelteKit form actions z walidacją `zod` (progressive enhancement: formularze działają bez JS).
+- Daty dnia jako tekst `YYYY-MM-DD`, znaczniki czasu jako ISO 8601 UTC.
+- Id w bazie: `INTEGER PRIMARY KEY` (potrzebne do rowid w FTS5).
+- Każda zmiana schematu = nowa migracja przez `db:generate`. Nigdy nie edytuj zastosowanych migracji.
+- Interfejs responsywny: desktop-first, ale każdy ekran musi działać od 360 px szerokości (lewe menu jako szuflada).
+- Commity w stylu Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`), małe i tematyczne.
+
+## Bezpieczeństwo (zasady twarde)
+1. **Autoryzacja na serwerze.** Każdy `load` i każda akcja sprawdza sesję (`locals.user`). Ukrycie przycisku w UI to nie jest autoryzacja.
+2. **Izolacja danych osobistych.** Zapytania o `engagements`, `journal_entries` i `personal_tags` zawsze filtrują po `user_id` albo po `visibility = 'household'` dla cudzych danych. Każde repozytorium przyjmuje `viewerId` jako parametr. Testy muszą to pokrywać.
+3. **Markdown zawsze sanityzowany** przed renderem (`{@html}` tylko na wyniku `renderMarkdown()`). Domownicy widzą nawzajem swoje notatki, więc XSS jest realnym zagrożeniem.
+4. **Bez sklejania SQL ze stringów.** Zapytania parametryzowane; zapytania FTS5 escapowane przez helper `toFtsQuery()`.
+5. Hasła tylko jako argon2id. Tokeny sesji losowe (min. 128 bitów), w bazie przechowywany wyłącznie hash SHA-256. Ciasteczko: `HttpOnly`, `SameSite=Lax`, `Secure` w produkcji.
+6. Ograniczenie prób logowania (prosty limiter w pamięci per IP + login).
+7. Akcje administracyjne (użytkownicy, ukrywanie dzieł) tylko dla roli `admin`.
+8. Zero sekretów w repo. Konfiguracja przez `.env` (wzór w `.env.example`).
+9. Nie czytaj ani nie modyfikuj `data/` ani `.env` bez wyraźnej prośby.
+
+## Zakres pracy
+- Pracuj wyłącznie nad bieżącym kamieniem milowym z `docs/ROADMAP.md`.
+- Pomysły spoza zakresu dopisz do sekcji "Pomysły / później" w ROADMAP i **nie implementuj ich**.
+- Po ukończeniu zadania odhacz checkboxy w ROADMAP i krótko podsumuj, co zostało zrobione oraz jak to sprawdzić.
+- Preferuj najprostsze rozwiązanie, które spełnia kryteria akceptacji.

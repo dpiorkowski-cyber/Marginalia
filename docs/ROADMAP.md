@@ -1,0 +1,82 @@
+# Marginalia - roadmapa
+
+Zasada: jeden kamień milowy naraz. Kamień jest skończony, gdy wszystkie kryteria są odhaczone, a `check`, `lint` i `test` przechodzą.
+Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kodu.
+
+---
+
+## M0 - Szkielet projektu
+- [ ] SvelteKit 2 + Svelte 5 + TypeScript strict, adapter-node
+- [ ] Tailwind v4, ESLint, Prettier, Vitest
+- [ ] Drizzle + better-sqlite3, `db/client.ts` z `foreign_keys=ON` i `WAL`, ścieżka z `DATABASE_PATH`
+- [ ] Skrypty npm z `CLAUDE.md` (na razie mogą być puste tam, gdzie brak funkcji)
+- [ ] Endpoint `/healthz` (200 + test zapytania do bazy)
+- [ ] `src/lib/i18n/pl.ts` z pierwszymi tekstami
+- [ ] Dockerfile + docker-compose.yml, a `docker compose up` pokazuje stronę startową
+**Akceptacja:** `npm run dev` działa, `docker compose up` działa, `check/lint/test` zielone.
+
+## M1 - Konta i logowanie
+- [ ] Tabele `users`, `sessions`, migracja
+- [ ] `npm run user:create` (interaktywnie: login, nazwa, hasło; pierwszy użytkownik = admin)
+- [ ] Logowanie, wylogowanie, sesje (sliding), limiter prób
+- [ ] Grupa tras `(app)` z guardem, layout z lewym menu (szuflada < 768 px)
+- [ ] `/settings`: zmiana nazwy i hasła; wymuszenie zmiany po resecie
+- [ ] `/admin/users`: lista, dodanie, blokada, reset hasła (tylko admin)
+- [ ] Nagłówki bezpieczeństwa i CSP
+**Akceptacja:** testy guardów (anonim, user, admin), test limitera, zablokowany użytkownik nie może się zalogować i traci sesje.
+
+## M2 - Wspólny katalog
+- [ ] Tabele `categories`, `works`, `work_revisions`, `tags`, `work_tags` + seed
+- [ ] Dodawanie dzieła z autouzupełnianiem i ostrzeżeniem o możliwym duplikacie
+- [ ] Dynamiczne pola kategorii (z `field_schema`) w formularzu i na karcie
+- [ ] Edycja dzieła z zapisem do `work_revisions`; historia zmian widoczna na karcie (zwinięta)
+- [ ] Tagi wspólne: dodawanie z autouzupełnianiem, normalizacja nazw
+- [ ] Ukrywanie dzieła (admin)
+- [ ] Karta dzieła: dane, tagi, (placeholder na podejścia)
+**Akceptacja:** testy normalizacji tagów, zapisu rewizji, walidacji pól kategorii.
+
+## M3 - Podejścia i dziennik
+- [ ] Tabele `engagements`, `journal_entries`, `personal_tags`, `engagement_personal_tags`
+- [ ] "Dodaj do mojego dziennika" na karcie dzieła; wiele podejść do jednego dzieła
+- [ ] Edycja podejścia: status, ocena 1-10, daty (auto-podpowiedź daty zakończenia), widoczność, tagi osobiste
+- [ ] Wpisy: dodawanie, edycja, usuwanie; Markdown z podglądem; renderowanie przez `renderMarkdown`
+- [ ] Zakładka "Domownicy" na karcie dzieła według reguł widoczności
+- [ ] Strona główna: "W trakcie" z szybkim wpisem, ostatnie wpisy
+**Akceptacja:** testy izolacji danych (prywatne niewidoczne dla innych, `household` widoczne, efektywna widoczność wpisu), test sanityzacji Markdownu (payloady XSS).
+
+## M4 - Nawigacja, listy, wyszukiwanie, oś czasu
+- [ ] Liczniki moich podejść w menu kategorii
+- [ ] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
+- [ ] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
+- [ ] `/search`: tekst + filtry + zakres
+- [ ] `/timeline`: aktywność miesiącami, ładowanie starszych
+- [ ] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
+**Akceptacja:** "zolw" znajduje "Żółw", wyszukiwanie po prefiksie działa, cudze prywatne notatki nie pojawiają się w wynikach (test), znaki specjalne w zapytaniu nie wywołują błędu.
+
+## M5 - Raporty
+- [ ] `repo/reports.ts` z miarami z DATA_MODEL "Reguły raportów" + testy każdej miary
+- [ ] `/reports/[year]/[month]` - raport miesięczny
+- [ ] `/reports/[year]` - raport roczny z wykresami (Chart.js): aktywność per miesiąc, rozkład ocen
+- [ ] Eksport raportu do Markdowna
+**Akceptacja:** dane z fixtury dają oczekiwane liczby; raporty czytelne na 390 px.
+
+## M6 - Wdrożenie i dane
+- [ ] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
+- [ ] Automatyczne migracje przy starcie
+- [ ] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
+- [ ] Eksport moich danych do JSON w `/settings`
+- [ ] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host
+**Akceptacja:** świeża instalacja z README od zera do działającej aplikacji przez `*.ts.net`; odtworzenie z backupu działa.
+
+---
+
+## Pomysły / później
+- Okładki (upload z walidacją typu i rozmiaru albo pobieranie z API)
+- Scalanie duplikatów dzieł (admin)
+- Raport domowy: wspólnie obejrzane, zgodność ocen
+- Metadane z API: TMDB (filmy), IGDB (gry), Open Library (książki)
+- Import: Letterboxd, Goodreads, Steam
+- PWA (ikona na ekranie głównym, offline szkic wpisu)
+- "Rok temu tego dnia" na stronie głównej
+- Motywy kolorystyczne / tryb ciemny
+- Dostęp w LAN bez Tailscale (wymaga ADR)
