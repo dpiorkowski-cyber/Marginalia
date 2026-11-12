@@ -32,7 +32,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Edycja dzieła z zapisem do `work_revisions`; historia zmian widoczna na karcie (zwinięta)
 - [x] Tagi wspólne: dodawanie z autouzupełnianiem, normalizacja nazw
 - [x] Ukrywanie dzieła (admin)
-- [ ] Karta dzieła: dane, tagi, (placeholder na podejścia)
+- [x] Karta dzieła: dane, tagi, (placeholder na podejścia)
 **Akceptacja:** testy normalizacji tagów, zapisu rewizji, walidacji pól kategorii.
 
 ## M3 - Podejścia i dziennik

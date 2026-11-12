@@ -62,6 +62,12 @@
 
 	<WorkTags tags={data.tags} error={form?.tagError} />
 
+	<!-- Placeholder: personal engagements and journal arrive in M3. -->
+	<section class="space-y-2 rounded-lg border border-dashed border-stone-300 p-4">
+		<h2 class="text-lg font-medium text-stone-900">{t.engagementsHeading}</h2>
+		<p class="text-sm text-stone-500">{t.engagementsSoon}</p>
+	</section>
+
 	<p class="text-sm text-stone-500">{t.addedBy(work.createdByName, addedOn)}</p>
 
 	<RevisionHistory revisions={data.revisions} />
