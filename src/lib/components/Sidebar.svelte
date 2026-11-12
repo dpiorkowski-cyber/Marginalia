@@ -20,6 +20,7 @@
 	// Hiding the admin link is cosmetic; /admin is guarded on the server.
 	const links = $derived([
 		{ href: resolve('/(app)'), label: pl.nav.home },
+		{ href: resolve('/(app)/works/new'), label: pl.nav.addWork },
 		{ href: resolve('/(app)/settings'), label: pl.nav.settings },
 		...(user.role === 'admin'
 			? [{ href: resolve('/(app)/admin/users'), label: pl.nav.adminUsers }]

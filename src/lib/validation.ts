@@ -40,6 +40,51 @@ export const changePasswordFormSchema = z
 		path: ['confirmPassword']
 	});
 
+// ---- Catalog ----
+
+export const WORK_TITLE_MAX = 300;
+export const WORK_DESCRIPTION_MAX = 2000;
+export const YEAR_MIN = -3000;
+export const YEAR_MAX = 2100;
+
+/** Optional text input: trimmed, empty string becomes null. */
+const optionalText = (max: number, message: string) =>
+	z
+		.string()
+		.trim()
+		.max(max, message)
+		.transform((v) => (v === '' ? null : v));
+
+/** Core work fields as submitted by the work form (all values are strings). */
+export const workFormSchema = z.object({
+	categoryId: z.coerce
+		.number({ message: pl.validation.categoryRequired })
+		.int(pl.validation.categoryRequired)
+		.positive(pl.validation.categoryRequired),
+	title: z
+		.string()
+		.trim()
+		.min(1, pl.validation.titleRequired)
+		.max(WORK_TITLE_MAX, pl.validation.titleTooLong),
+	originalTitle: optionalText(WORK_TITLE_MAX, pl.validation.titleTooLong),
+	creator: optionalText(200, pl.validation.creatorTooLong),
+	year: z
+		.string()
+		.trim()
+		.transform((v, ctx) => {
+			if (v === '') return null;
+			const n = Number(v);
+			if (!Number.isInteger(n) || n < YEAR_MIN || n > YEAR_MAX) {
+				ctx.addIssue({ code: 'custom', message: pl.validation.yearInvalid });
+				return z.NEVER;
+			}
+			return n;
+		}),
+	description: optionalText(WORK_DESCRIPTION_MAX, pl.validation.descriptionTooLong)
+});
+
+export type WorkFormData = z.infer<typeof workFormSchema>;
+
 /** First validation message, for showing a single error next to a form. */
 export function firstIssue(error: z.ZodError): string {
 	return error.issues[0]?.message ?? pl.errors.generic;

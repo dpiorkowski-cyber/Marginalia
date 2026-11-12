@@ -1,0 +1,127 @@
+import { and, eq, isNull } from 'drizzle-orm';
+import type { WorkExtra } from '../../catalog.ts';
+import { foldText } from '../../text.ts';
+import type { Db } from '../db/client.ts';
+import { categories, users, works, type Work } from '../db/schema.ts';
+
+// Shared catalog of works. Works are visible to every signed-in user unless hidden (deleted_at).
+// Title matching folds case and diacritics in JS; replaced by FTS5 in M4 (ADR-012).
+
+export type NewWork = {
+	categoryId: number;
+	title: string;
+	originalTitle: string | null;
+	creator: string | null;
+	year: number | null;
+	description: string | null;
+	extra?: WorkExtra;
+};
+
+export type WorkDetails = Work & {
+	categoryName: string;
+	categorySlug: string;
+	createdByName: string;
+};
+
+export type WorkMatch = {
+	id: number;
+	title: string;
+	originalTitle: string | null;
+	year: number | null;
+	categoryName: string;
+};
+
+export function createWork(db: Db, userId: number, input: NewWork): Work {
+	return db
+		.insert(works)
+		.values({ ...input, extra: input.extra ?? {}, createdBy: userId })
+		.returning()
+		.get();
+}
+
+/** A work with its category and author name. Hidden works only when `includeHidden`. */
+export function getWorkDetails(
+	db: Db,
+	id: number,
+	options: { includeHidden?: boolean } = {}
+): WorkDetails | undefined {
+	const row = db
+		.select({
+			work: works,
+			categoryName: categories.name,
+			categorySlug: categories.slug,
+			createdByName: users.displayName
+		})
+		.from(works)
+		.innerJoin(categories, eq(categories.id, works.categoryId))
+		.innerJoin(users, eq(users.id, works.createdBy))
+		.where(
+			options.includeHidden ? eq(works.id, id) : and(eq(works.id, id), isNull(works.deletedAt))
+		)
+		.get();
+	if (!row) return undefined;
+	return {
+		...row.work,
+		categoryName: row.categoryName,
+		categorySlug: row.categorySlug,
+		createdByName: row.createdByName
+	};
+}
+
+function visibleTitles(db: Db, categoryId?: number) {
+	const conditions = [isNull(works.deletedAt)];
+	if (categoryId !== undefined) conditions.push(eq(works.categoryId, categoryId));
+	return db
+		.select({
+			id: works.id,
+			title: works.title,
+			originalTitle: works.originalTitle,
+			year: works.year,
+			categoryName: categories.name
+		})
+		.from(works)
+		.innerJoin(categories, eq(categories.id, works.categoryId))
+		.where(and(...conditions))
+		.all();
+}
+
+/**
+ * Works in the same category whose title or original title equals the given title or
+ * original title once case, diacritics and punctuation are ignored.
+ */
+export function findPossibleDuplicates(
+	db: Db,
+	input: { categoryId: number; title: string; originalTitle?: string | null; excludeId?: number }
+): WorkMatch[] {
+	const wanted = new Set(
+		[input.title, input.originalTitle]
+			.filter((t): t is string => !!t)
+			.map(foldText)
+			.filter(Boolean)
+	);
+	if (wanted.size === 0) return [];
+	return visibleTitles(db, input.categoryId).filter(
+		(w) =>
+			w.id !== input.excludeId &&
+			(wanted.has(foldText(w.title)) ||
+				(!!w.originalTitle && wanted.has(foldText(w.originalTitle))))
+	);
+}
+
+/** Title suggestions for autocomplete: every query word must appear in the title (prefix-first). */
+export function suggestWorks(db: Db, query: string, limit = 8): WorkMatch[] {
+	const words = foldText(query).split(' ').filter(Boolean);
+	if (words.length === 0) return [];
+
+	const scored: Array<{ match: WorkMatch; score: number }> = [];
+	for (const w of visibleTitles(db)) {
+		const haystack = `${foldText(w.title)} ${w.originalTitle ? foldText(w.originalTitle) : ''}`;
+		if (!words.every((word) => haystack.includes(word))) continue;
+		const startsWith = haystack.startsWith(words[0]) ? 0 : 1;
+		scored.push({ match: w, score: startsWith });
+	}
+	return scored
+		.sort((a, b) => a.score - b.score || a.match.title.localeCompare(b.match.title, 'pl'))
+		.slice(0, limit)
+		.map((s) => s.match);
+}

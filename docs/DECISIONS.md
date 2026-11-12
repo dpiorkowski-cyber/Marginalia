@@ -60,3 +60,12 @@ Format: numer, data, decyzja, powód, konsekwencje. Nowe wpisy dopisuj na dole.
 - Obraz Dockera nie uruchamia migracji do M6 (punkt "Automatyczne migracje przy starcie").
 **Powód:** obrona w głąb przy minimalnej złożoności; zalecenia NIST SP 800-63B (długość zamiast reguł złożoności).
 **Konsekwencje:** do M6 logowanie działa lokalnie (`npm run db:migrate`, `npm run user:create`, `npm run dev`), a nie w kontenerze. Nowe publiczne ścieżki trzeba świadomie dopisać do `PUBLIC_PATHS` w `auth/guards.ts`.
+
+## ADR-012 (2026-11-13) Katalog w M2: dopasowanie tytułów w JS, tagi poza historią, kategorie z seeda
+**Decyzja:**
+- Do czasu FTS5 (M4) autouzupełnianie i wykrywanie duplikatów porównują tytuły w JS: `foldText()` (małe litery, bez znaków diakrytycznych, w tym `ł`, bez interpunkcji) na tytułach pobranych z bazy. Duplikat = ta sama kategoria i równy znormalizowany tytuł lub tytuł oryginalny; ukryte dzieła są pomijane. Ostrzeżenie działa bez JS (formularz wraca z kodem 409 i polem "dodaj mimo to").
+- `work_revisions` zapisuje zmiany pól dzieła (w tym `extra.*` i kategorii), ale nie dodawanie i usuwanie tagów.
+- Kategorie i tagi startowe trafiają do bazy przez `npm run db:seed` (upsert po `slug`, tagi bez nadpisywania); nazwy i etykiety są w `pl.ts`.
+- W M2 do dzieła prowadzą tylko "Dodaj dzieło" i autouzupełnianie; listy i widoki kategorii są w M4.
+**Powód:** najprostsze rozwiązanie spełniające kryteria M2; przy 10 tys. dzieł pełne przejście po tytułach trwa milisekundy.
+**Konsekwencje:** w M4 `suggestWorks` i `findPossibleDuplicates` przechodzą na `works_fts`. Świeża instalacja wymaga `npm run db:seed` (do opisania w README w M6).
