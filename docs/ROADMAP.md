@@ -18,7 +18,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M1 - Konta i logowanie
 - [x] Tabele `users`, `sessions`, migracja
 - [x] `npm run user:create` (interaktywnie: login, nazwa, hasło; pierwszy użytkownik = admin)
-- [ ] Logowanie, wylogowanie, sesje (sliding), limiter prób
+- [x] Logowanie, wylogowanie, sesje (sliding), limiter prób
 - [ ] Grupa tras `(app)` z guardem, layout z lewym menu (szuflada < 768 px)
 - [ ] `/settings`: zmiana nazwy i hasła; wymuszenie zmiany po resecie
 - [ ] `/admin/users`: lista, dodanie, blokada, reset hasła (tylko admin)
