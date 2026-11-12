@@ -15,7 +15,7 @@ Jeśli kod i dokumentacja się rozjadą, zatrzymaj się i zapytaj, zamiast zgady
 
 ## Stack
 - Node.js 24 LTS, TypeScript (strict)
-- SvelteKit 2 + Svelte 5 (runes), `@sveltejs/adapter-node`
+- SvelteKit 3 + Svelte 5 (runes), `@sveltejs/adapter-node`; konfiguracja kita w `vite.config.ts`, alias `#lib`
 - SQLite przez `better-sqlite3` + Drizzle ORM / drizzle-kit (migracje)
 - SQLite FTS5 (tabele external content + triggery)
 - Tailwind CSS v4
