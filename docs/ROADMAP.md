@@ -16,7 +16,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** `npm run dev` działa, `docker compose up` działa, `check/lint/test` zielone.
 
 ## M1 - Konta i logowanie
-- [ ] Tabele `users`, `sessions`, migracja
+- [x] Tabele `users`, `sessions`, migracja
 - [ ] `npm run user:create` (interaktywnie: login, nazwa, hasło; pierwszy użytkownik = admin)
 - [ ] Logowanie, wylogowanie, sesje (sliding), limiter prób
 - [ ] Grupa tras `(app)` z guardem, layout z lewym menu (szuflada < 768 px)
