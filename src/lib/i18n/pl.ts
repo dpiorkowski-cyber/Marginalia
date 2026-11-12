@@ -36,7 +36,11 @@ export const pl = {
 		titleTooLong: 'Tytuł może mieć najwyżej 300 znaków.',
 		creatorTooLong: 'Pole twórcy może mieć najwyżej 200 znaków.',
 		yearInvalid: 'Rok musi być liczbą całkowitą od -3000 do 2100.',
-		descriptionTooLong: 'Opis może mieć najwyżej 2000 znaków.'
+		descriptionTooLong: 'Opis może mieć najwyżej 2000 znaków.',
+		fieldTooLong: (label: string, max: number) => `${label}: najwyżej ${max} znaków.`,
+		fieldNumber: (label: string) => `${label}: podaj liczbę nieujemną.`,
+		fieldUrl: (label: string) =>
+			`${label}: podaj pełny adres zaczynający się od http:// lub https://.`
 	},
 	works: {
 		addTitle: 'Dodaj dzieło',
@@ -58,6 +62,8 @@ export const pl = {
 			'W tej kategorii jest już dzieło o takim tytule. Otwórz istniejące albo potwierdź, że to inne dzieło.',
 		confirmDuplicate: 'To inne dzieło, dodaj mimo to',
 		unknownCategory: 'Wybrana kategoria nie istnieje.',
+		categoryFields: 'Pola dla tej kategorii',
+		refreshFields: 'Pokaż pola wybranej kategorii',
 		addedBy: (name: string, date: string) => `Dodane przez ${name}, ${date}`,
 		engagementsHeading: 'Moje podejścia',
 		engagementsSoon: 'Dziennik podejść pojawi się w kolejnej wersji.',

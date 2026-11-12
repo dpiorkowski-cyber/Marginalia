@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WorkExtraFields from '#lib/components/WorkExtraFields.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
 
@@ -23,6 +24,8 @@
 		{#if work.originalTitle}<p class="text-stone-600 italic">{work.originalTitle}</p>{/if}
 		{#if work.creator}<p class="text-stone-700">{work.creator}</p>{/if}
 	</header>
+
+	<WorkExtraFields fields={work.categoryFields} extra={work.extra} />
 
 	{#if work.description}
 		<p class="whitespace-pre-line text-stone-800">{work.description}</p>

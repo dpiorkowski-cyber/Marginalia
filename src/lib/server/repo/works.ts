@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import type { WorkExtra } from '../../catalog.ts';
+import type { FieldDefinition, WorkExtra } from '../../catalog.ts';
 import { foldText } from '../../text.ts';
 import type { Db } from '../db/client.ts';
 import { categories, users, works, type Work } from '../db/schema.ts';
@@ -19,6 +19,7 @@ export type NewWork = {
 
 export type WorkDetails = Work & {
 	categoryName: string;
+	categoryFields: FieldDefinition[];
 	categorySlug: string;
 	createdByName: string;
 };
@@ -50,6 +51,7 @@ export function getWorkDetails(
 			work: works,
 			categoryName: categories.name,
 			categorySlug: categories.slug,
+			categoryFields: categories.fieldSchema,
 			createdByName: users.displayName
 		})
 		.from(works)
@@ -64,6 +66,7 @@ export function getWorkDetails(
 		...row.work,
 		categoryName: row.categoryName,
 		categorySlug: row.categorySlug,
+		categoryFields: row.categoryFields,
 		createdByName: row.createdByName
 	};
 }

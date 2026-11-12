@@ -28,7 +28,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M2 - Wspólny katalog
 - [x] Tabele `categories`, `works`, `work_revisions`, `tags`, `work_tags` + seed
 - [x] Dodawanie dzieła z autouzupełnianiem i ostrzeżeniem o możliwym duplikacie
-- [ ] Dynamiczne pola kategorii (z `field_schema`) w formularzu i na karcie
+- [x] Dynamiczne pola kategorii (z `field_schema`) w formularzu i na karcie
 - [ ] Edycja dzieła z zapisem do `work_revisions`; historia zmian widoczna na karcie (zwinięta)
 - [ ] Tagi wspólne: dodawanie z autouzupełnianiem, normalizacja nazw
 - [ ] Ukrywanie dzieła (admin)
