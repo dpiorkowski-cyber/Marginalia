@@ -2,10 +2,11 @@
 	import { resolve } from '$app/paths';
 	import RevisionHistory from '#lib/components/RevisionHistory.svelte';
 	import WorkExtraFields from '#lib/components/WorkExtraFields.svelte';
+	import WorkTags from '#lib/components/WorkTags.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const t = pl.works;
 	const work = $derived(data.work);
@@ -40,6 +41,8 @@
 	{#if work.description}
 		<p class="whitespace-pre-line text-stone-800">{work.description}</p>
 	{/if}
+
+	<WorkTags tags={data.tags} error={form?.tagError} />
 
 	<p class="text-sm text-stone-500">{t.addedBy(work.createdByName, addedOn)}</p>
 

@@ -139,6 +139,19 @@ export const pl = {
 			`Hasło tymczasowe dla ${name}. Przekaż je tej osobie; nie zostanie pokazane ponownie:`,
 		tempPasswordHint: 'Przy pierwszym logowaniu trzeba będzie ustawić własne hasło.'
 	},
+	tags: {
+		heading: 'Tagi',
+		none: 'Brak tagów.',
+		label: 'Tagi',
+		hint: 'Oddziel przecinkami, np. horror, klimatyczne',
+		addLabel: 'Dodaj tagi',
+		add: 'Dodaj',
+		remove: (name: string) => `Usuń tag ${name}`,
+		empty: 'Podaj nazwę tagu.',
+		comma: 'Nazwa tagu nie może zawierać przecinka.',
+		tooLong: (max: number) => `Tag może mieć najwyżej ${max} znaków.`,
+		tooMany: (max: number) => `Naraz można dodać najwyżej ${max} tagów.`
+	},
 	seed: {
 		categories: {
 			games: 'Gry',

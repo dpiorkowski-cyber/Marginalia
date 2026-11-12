@@ -4,6 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { extraInputName } from '#lib/catalog-fields.ts';
 	import type { FieldDefinition } from '#lib/catalog.ts';
+	import TagInput from '#lib/components/TagInput.svelte';
 	import WorkTitleInput from '#lib/components/WorkTitleInput.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 
@@ -16,6 +17,8 @@
 		year: string;
 		description: string;
 		extra: Record<string, string>;
+		// Only on the "new work" form; on an existing work tags are managed on its page.
+		tags?: string;
 	};
 
 	let {
@@ -137,6 +140,14 @@
 		>
 		<span class="mt-1 block text-xs text-stone-500">{t.descriptionHint}</span>
 	</label>
+
+	{#if values.tags !== undefined}
+		<div>
+			<label for="work-tags" class={labelClass}>{pl.tags.label}</label>
+			<TagInput id="work-tags" name="tags" value={values.tags} {inputClass} />
+			<span class="mt-1 block text-xs text-stone-500">{pl.tags.hint}</span>
+		</div>
+	{/if}
 
 	<div class="flex items-center gap-4">
 		<button class="rounded bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700">

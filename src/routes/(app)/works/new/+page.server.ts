@@ -2,7 +2,9 @@ import { fail, redirect } from '@sveltejs/kit';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { listCategories } from '#lib/server/repo/categories.ts';
+import { addTagsToWork } from '#lib/server/repo/tags.ts';
 import { createWork, findPossibleDuplicates } from '#lib/server/repo/works.ts';
+import { parseTagList } from '#lib/tags.ts';
 import {
 	isRefreshRequest,
 	parseWorkSubmission,
@@ -21,19 +23,28 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const db = getDb();
 
-		if (isRefreshRequest(form)) return { values: readWorkFormValues(db, form) };
+		const tagsInput = String(form.get('tags') ?? '');
+		if (isRefreshRequest(form)) {
+			return { values: { ...readWorkFormValues(db, form), tags: tagsInput } };
+		}
 
 		const submission = parseWorkSubmission(db, form);
-		if (!submission.ok) {
-			return fail(400, { values: submission.values, message: submission.message });
-		}
+		const values = { ...submission.values, tags: tagsInput };
+		if (!submission.ok) return fail(400, { values, message: submission.message });
+
+		const tagList = parseTagList(tagsInput);
+		if (!tagList.ok) return fail(400, { values, message: tagList.message });
 
 		if (form.get('confirmDuplicate') !== 'on') {
 			const duplicates = findPossibleDuplicates(db, submission.data);
-			if (duplicates.length > 0) return fail(409, { values: submission.values, duplicates });
+			if (duplicates.length > 0) return fail(409, { values, duplicates });
 		}
 
-		const work = createWork(db, user.id, submission.data);
+		const work = db.transaction(() => {
+			const created = createWork(db, user.id, submission.data);
+			addTagsToWork(db, created.id, user.id, tagList.names);
+			return created;
+		});
 		redirect(303, `/works/${work.id}`);
 	}
 };

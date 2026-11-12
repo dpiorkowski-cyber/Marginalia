@@ -15,7 +15,8 @@
 		creator: '',
 		year: '',
 		description: '',
-		extra: {}
+		extra: {},
+		tags: ''
 	};
 	const values = $derived(form?.values ?? emptyValues);
 </script>
