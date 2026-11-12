@@ -23,7 +23,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production \
 	HOST=0.0.0.0 \
-	PORT=3000 \
+	PORT=7228 \
 	DATABASE_PATH=/app/data/marginalia.db
 
 COPY --from=build --chown=node:node /app/package.json ./
@@ -32,7 +32,7 @@ COPY --from=build --chown=node:node /app/build ./build
 RUN mkdir -p /app/data && chown node:node /app/data
 
 USER node
-EXPOSE 3000
+EXPOSE 7228
 VOLUME ["/app/data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

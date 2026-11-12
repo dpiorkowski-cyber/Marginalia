@@ -7,7 +7,7 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 ```
 [Przeglądarka PC / telefon]
         |  HTTPS (Tailscale, *.ts.net)
-[tailscale serve] --> http://127.0.0.1:3000
+[tailscale serve] --> http://127.0.0.1:7228
         |
 [SvelteKit (Node 24)] --> [SQLite + FTS5: data/marginalia.db]
 ```
@@ -78,20 +78,20 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 | `DATABASE_PATH` | `./data/marginalia.db` | ścieżka bazy |
 | `ORIGIN` | `https://marginalia.tailnet-xyz.ts.net` | publiczny adres aplikacji (CSRF, ciasteczka) |
 | `HOST` | `127.0.0.1` | interfejs nasłuchu (za tailscale serve) |
-| `PORT` | `3000` | |
+| `PORT` | `7228` | |
 | `COOKIE_SECURE` | `true` | `false` tylko w dev po http |
 | `BACKUP_DIR` | `./data/backups` | |
 
 ### Dostęp: LAN vs Tailscale
 Zalecenie: **wszyscy domownicy wchodzą przez adres `*.ts.net`** (Tailscale działa też w sieci lokalnej). Daje to jeden `ORIGIN`, HTTPS i ciasteczka `Secure`.
-Jeśli potrzebny jest dostęp bez Tailscale w LAN (`http://192.168.x.x:3000`), trzeba ustawić `HOST=0.0.0.0` oraz obsłużyć drugi origin. To wymaga osobnej decyzji (ADR), bo osłabia `Secure` i CSRF. Domyślnie wyłączone.
+Jeśli potrzebny jest dostęp bez Tailscale w LAN (`http://192.168.x.x:7228`), trzeba ustawić `HOST=0.0.0.0` oraz obsłużyć drugi origin. To wymaga osobnej decyzji (ADR), bo osłabia `Secure` i CSRF. Domyślnie wyłączone.
 
 ## Wdrożenie
 - **Dockerfile** wieloetapowy: `node:24-bookworm-slim`. Etap build kompiluje `better-sqlite3` i aplikację, etap runtime zawiera tylko `build/`, `node_modules` produkcyjne i `drizzle/`. Działa jako użytkownik `node`, nie root.
 - Przy starcie: `node build/migrate.js && node build`, czyli automatyczne migracje.
-- **docker-compose.yml:** jedna usługa, wolumen `./data:/app/data`, port `127.0.0.1:3000:3000`, `restart: unless-stopped`, healthcheck na `/healthz`.
+- **docker-compose.yml:** jedna usługa, wolumen `./data:/app/data`, port `127.0.0.1:7228:7228`, `restart: unless-stopped`, healthcheck na `/healthz`.
 - **Multi-arch:** `docker buildx build --platform linux/amd64,linux/arm64` (Mac mini / Raspberry Pi to ARM). Moduł natywny `better-sqlite3` jest budowany w kontenerze docelowej architektury.
-- **Tailscale na hoście:** `tailscale serve --bg 3000`, a nazwę maszyny w tailnecie warto ustawić na `marginalia`, co da adres `https://marginalia.<tailnet>.ts.net`.
+- **Tailscale na hoście:** `tailscale serve --bg 7228`, a nazwę maszyny w tailnecie warto ustawić na `marginalia`, co da adres `https://marginalia.<tailnet>.ts.net`.
 - **Przeprowadzka na inny host:** zatrzymaj kontener, skopiuj katalog `data/`, na nowym hoście `docker compose up -d` i `tailscale serve`. Po przeniesieniu nazwy maszyny w Tailscale `ORIGIN` zostaje bez zmian.
 
 ## Backup
