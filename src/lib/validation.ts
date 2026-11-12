@@ -23,3 +23,24 @@ export const passwordSchema = z
 	.string()
 	.min(PASSWORD_MIN_LENGTH, pl.validation.passwordTooShort)
 	.max(PASSWORD_MAX_LENGTH, pl.validation.passwordTooLong);
+
+export const profileFormSchema = z.object({ displayName: displayNameSchema });
+
+export const changePasswordFormSchema = z
+	.object({
+		currentPassword: z
+			.string()
+			.min(1, pl.validation.passwordRequired)
+			.max(PASSWORD_MAX_LENGTH, pl.validation.passwordTooLong),
+		newPassword: passwordSchema,
+		confirmPassword: z.string()
+	})
+	.refine((v) => v.newPassword === v.confirmPassword, {
+		message: pl.validation.passwordsDiffer,
+		path: ['confirmPassword']
+	});
+
+/** First validation message, for showing a single error next to a form. */
+export function firstIssue(error: z.ZodError): string {
+	return error.issues[0]?.message ?? pl.errors.generic;
+}

@@ -20,7 +20,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] `npm run user:create` (interaktywnie: login, nazwa, hasło; pierwszy użytkownik = admin)
 - [x] Logowanie, wylogowanie, sesje (sliding), limiter prób
 - [x] Grupa tras `(app)` z guardem, layout z lewym menu (szuflada < 768 px)
-- [ ] `/settings`: zmiana nazwy i hasła; wymuszenie zmiany po resecie
+- [x] `/settings`: zmiana nazwy i hasła; wymuszenie zmiany po resecie
 - [ ] `/admin/users`: lista, dodanie, blokada, reset hasła (tylko admin)
 - [ ] Nagłówki bezpieczeństwa i CSP
 **Akceptacja:** testy guardów (anonim, user, admin), test limitera, zablokowany użytkownik nie może się zalogować i traci sesje.

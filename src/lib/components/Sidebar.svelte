@@ -17,7 +17,10 @@
 	});
 
 	// More entries (settings, admin, categories...) are added as their routes are built.
-	const links = $derived([{ href: resolve('/(app)'), label: pl.nav.home }]);
+	const links = $derived([
+		{ href: resolve('/(app)'), label: pl.nav.home },
+		{ href: resolve('/(app)/settings'), label: pl.nav.settings }
+	]);
 
 	function isActive(href: string): boolean {
 		const path = page.url.pathname;
