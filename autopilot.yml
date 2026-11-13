@@ -1,0 +1,4 @@
+# Przełącznik autopilota. Edytowany WYŁĄCZNIE przez autora, tylko na gałęzi main.
+# Claude nigdy nie zmienia tego pliku.
+enabled: false
+branch: phase-3

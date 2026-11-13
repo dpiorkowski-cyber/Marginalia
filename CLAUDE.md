@@ -10,6 +10,8 @@ Cel: raporty miesięczne i roczne, przeglądanie własnej historii i wyszukiwani
 - `docs/ARCHITECTURE.md` - stack, struktura katalogów, auth, wdrożenie
 - `docs/ROADMAP.md` - kamienie milowe z kryteriami akceptacji (bieżący zakres pracy)
 - `docs/DECISIONS.md` - dziennik decyzji (ADR); dopisuj tu każdą istotną decyzję
+- `docs/HANDOFF.md` - stan prac między sesjami (bieżąca faza, zatwierdzony plan, następny krok, blokery)
+- `docs/AUTOPILOT.md` - praca w chmurze (autopilot) i konfiguracja środowiska
 
 Jeśli kod i dokumentacja się rozjadą, zatrzymaj się i zapytaj, zamiast zgadywać.
 
@@ -85,3 +87,29 @@ data/              # baza i pliki runtime (w .gitignore)
 - Pomysły spoza zakresu dopisz do sekcji "Pomysły / później" w ROADMAP i **nie implementuj ich**.
 - Po ukończeniu zadania odhacz checkboxy w ROADMAP i krótko podsumuj, co zostało zrobione oraz jak to sprawdzić.
 - Preferuj najprostsze rozwiązanie, które spełnia kryteria akceptacji.
+
+## Ciągłość pracy
+- **Fazy i gałęzie.** Każdy kamień milowy MN to osobna faza na gałęzi `phase-N` (M3 -> `phase-3`). Claude pracuje
+  i pushuje wyłącznie na gałęzi bieżącej fazy. Merge do `main` i push na `main` robi tylko autor.
+- Na starcie sesji przeczytaj `docs/HANDOFF.md`.
+- **Plan fazy.** Realizujesz tylko plan z sekcji "Zatwierdzony plan" w `HANDOFF.md` (akceptuje go autor, jak w
+  `/milestone`). Bez zatwierdzonego planu: zapisz propozycję w sekcji "Proponowany plan", ustaw `status: blocked`
+  i nie pisz kodu.
+- Pracuj małymi krokami (jeden punkt planu). **Po każdym skończonym kroku** (`check`, `lint`, `test` przechodzą):
+  odhacz punkt w ROADMAP, zaktualizuj `docs/HANDOFF.md` (data, co zrobione, konkretny następny krok, blokery) i zrób
+  commit. Sesja może zostać przerwana w każdej chwili (limit tokenów), więc HANDOFF nigdy nie może być dalej niż
+  jeden krok za kodem.
+- Push na gałąź fazy po każdych kilku commitach i zawsze na koniec sesji.
+- Commit z prefiksem `WIP:` oznacza pracę przerwaną przez autora bez aktualizacji HANDOFF. Zanim ruszysz dalej:
+  porównaj HANDOFF z faktycznym stanem (`git log`, `git diff`, testy), napraw to, co zepsute, i uzupełnij HANDOFF.
+- Nigdy nie zmieniaj `autopilot.yml`. To przełącznik autora, edytowany tylko na `main`.
+- Gdy faza jest skończona w zakresie możliwym bez zasobów autora, ustaw w `HANDOFF.md` `status: phase-complete`
+  i wypisz, co autor ma sprawdzić ręcznie.
+- Kroki wymagające zasobów autora (Docker i `docker compose`, Tailscale i adres `*.ts.net`, prawdziwa baza `data/`
+  i plik `.env` autora, ręczne testy w przeglądarce i na telefonie) wpisuj do "Blokery", nie obchodź ich.
+- **Tryb testowy w chmurze:** bez zewnętrznych usług i mocków. Testy na SQLite `:memory:`, serwer dev na testowej
+  bazie `./data/marginalia.db` utworzonej przez setup script (to nie są dane autora), konfiguracja ze zmiennych
+  środowiska (testowe wartości z `docs/AUTOPILOT.md`), bez pliku `.env`.
+- Autopilot (sesja bez autora) nie zmienia `CLAUDE.md`, `docs/SPEC.md`, `docs/DATA_MODEL.md`, `.claude/`, plików
+  `.env*` ani zastosowanych migracji. Gdy kod i dokumentacja się rozjeżdżają, zamiast pytać wpisuje to do
+  "Blokery" i pomija ten wątek.
