@@ -1,5 +1,14 @@
 // All user-facing strings. Components import from here; no Polish text inline in markup.
 // Entries are strings, or small functions for messages with parameters.
+
+/** Polish plural form: 1 -> one, 2-4 (not 12-14) -> few, otherwise many. */
+export function plural(n: number, one: string, few: string, many: string): string {
+	if (n === 1) return one;
+	const lastTwo = n % 100;
+	const last = n % 10;
+	return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
+}
+
 export const pl = {
 	app: {
 		name: 'Marginalia',
@@ -27,7 +36,23 @@ export const pl = {
 		settings: 'Ustawienia',
 		adminUsers: 'Użytkownicy',
 		logout: 'Wyloguj',
-		signedInAs: 'Zalogowano jako'
+		signedInAs: 'Zalogowano jako',
+		categories: 'Kategorie',
+		engagementCount: (n: number) =>
+			`${n} ${plural(n, 'moje podejście', 'moje podejścia', 'moich podejść')}`
+	},
+	browse: {
+		scopeLabel: 'Zakres',
+		scopeMine: 'Moje',
+		scopeAll: 'Cały katalog',
+		emptyMine:
+			'Nie masz jeszcze podejść w tej kategorii. Otwórz dzieło i dodaj je do swojego dziennika.',
+		emptyAll: 'W tej kategorii nie ma jeszcze dzieł.',
+		addWork: 'Dodaj dzieło',
+		openWork: 'Karta dzieła',
+		hiddenWork: 'dzieło ukryte',
+		lastActivity: 'Ostatnia aktywność',
+		notInJournal: 'Nie w moim dzienniku'
 	},
 	validation: {
 		username: 'Login: 3-32 znaki, małe litery, cyfry, kropka, myślnik lub podkreślenie.',

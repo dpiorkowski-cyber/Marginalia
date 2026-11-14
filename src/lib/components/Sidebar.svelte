@@ -6,9 +6,10 @@
 
 	type Props = {
 		user: { displayName: string; role: 'admin' | 'user' };
+		categories: Array<{ slug: string; name: string; count: number }>;
 	};
 
-	let { user }: Props = $props();
+	let { user, categories }: Props = $props();
 
 	// Drawer state lives in a checkbox, so the menu also opens and closes without JavaScript.
 	let open = $state(false);
@@ -16,10 +17,18 @@
 		open = false;
 	});
 
-	// More entries (categories, timeline, search, reports) are added as their routes are built.
+	const homeHref = resolve('/(app)');
+	const categoryLinks = $derived(
+		categories.map((category) => ({
+			href: resolve('/(app)/c/[slug]', { slug: category.slug }),
+			label: category.name,
+			count: category.count
+		}))
+	);
+
+	// More entries (timeline, search, reports) are added as their routes are built.
 	// Hiding the admin link is cosmetic; /admin is guarded on the server.
 	const links = $derived([
-		{ href: resolve('/(app)'), label: pl.nav.home },
 		{ href: resolve('/(app)/works/new'), label: pl.nav.addWork },
 		{ href: resolve('/(app)/settings'), label: pl.nav.settings },
 		...(user.role === 'admin'
@@ -74,7 +83,40 @@
 		</label>
 	</div>
 
-	<nav aria-label={pl.nav.label} class="flex-1 px-3">
+	<nav aria-label={pl.nav.label} class="flex-1 overflow-y-auto px-3">
+		<ul class="space-y-1">
+			<li>
+				<a
+					href={homeHref}
+					aria-current={isActive(homeHref) ? 'page' : undefined}
+					class="block rounded px-3 py-2 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white"
+				>
+					{pl.nav.home}
+				</a>
+			</li>
+		</ul>
+		<p class="mt-4 mb-1 px-3 text-xs font-medium tracking-wide text-stone-500 uppercase">
+			{pl.nav.categories}
+		</p>
+		<ul class="space-y-1">
+			{#each categoryLinks as link (link.href)}
+				<li>
+					<a
+						href={link.href}
+						aria-current={isActive(link.href) ? 'page' : undefined}
+						class="group flex items-center justify-between rounded px-3 py-2 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white"
+					>
+						<span>{link.label}</span>
+						<span
+							class="text-sm text-stone-500 tabular-nums group-aria-[current=page]:text-stone-300"
+							aria-hidden="true">{link.count}</span
+						>
+						<span class="sr-only">{pl.nav.engagementCount(link.count)}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+		<hr class="my-3 border-stone-200" />
 		<ul class="space-y-1">
 			{#each links as link (link.href)}
 				<li>

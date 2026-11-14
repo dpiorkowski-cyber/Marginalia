@@ -1,8 +1,8 @@
 ---
-status: blocked              # in-progress | blocked | phase-complete
+status: in-progress          # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
-updated: 2026-11-14 22:00
+updated: 2026-11-14 22:45
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,7 @@ updated: 2026-11-14 22:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-11-14: punkt 1 M4. `/c/[slug]` (moje podejścia / cały katalog, `?scope=all`), `repo/browse.ts` (`listMyEngagementsInCategory`, `listCatalogWorks`), `countMyEngagementsByCategory` i `getCategoryBySlug` w `repo/categories.ts`, kategorie z licznikami w menu, `plural()` w `pl.ts`. "Ostatnia aktywność" = najpóźniejsza z dat: rozpoczęcie, zakończenie, wpis; bez nich dzień utworzenia. Testy w `repo/browse.spec.ts`. `check`, `lint`, `test` (216) zielone. Uwaga: w podzapytaniach SQL w zapytaniu jednotabelowym Drizzle nie kwalifikuje kolumn nazwą tabeli.
 - 2026-11-14: M3 sprawdzone ręcznie przez autora i na `main` (ADR-013..015). Faza 3.1: migracja npm -> pnpm
   12.18.0 (ADR-016), na `main`. Gałąź `phase-4` założona z `main` (`057b41b`).
 - Sprawdzone przy planowaniu M4: tokenizer FTS5 `unicode61 remove_diacritics 2` (SQLite 3.54) zdejmuje znaki
@@ -17,10 +18,10 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Autor: akceptacja "Proponowanego planu" (i decyzji 1-6). Potem Claude przenosi go do "Zatwierdzony plan",
-  ustawia `status: in-progress` i zaczyna od punktu 1.
+- Punkt 2 planu: filtry, sortowanie i kafelki/tabela w widoku kategorii (`src/lib/browse-query.ts`).
 
-## Proponowany plan (M4)
+## Zatwierdzony plan
+Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.
 Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`, ROADMAP, HANDOFF.
 
 1. **Widok kategorii, wersja podstawowa** (`feat: add category view and sidebar counters`) - zaczynamy od tego,
@@ -76,10 +77,7 @@ Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`
 6. **Do "Pomysły / później"** (bez implementacji w M4): podpowiedź przy wpisie "Domownicy" w prywatnym
    podejściu, skrót bieżącego miesiąca na stronie głównej (SPEC 4.3; raporty to M5).
 
-## Zatwierdzony plan
-- Brak (plan M4 czeka na akceptację autora).
 
 ## Blokery / do sprawdzenia przez autora
-- Akceptacja planu M4.
 - Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3), po punkcie 1.
 - Niesprawdzone z fazy 3: autostart Docker Desktop w `SKRYPTY\start.bat docker`.

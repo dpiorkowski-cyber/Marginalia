@@ -45,7 +45,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** testy izolacji danych (prywatne niewidoczne dla innych, `household` widoczne, efektywna widoczność wpisu), test sanityzacji Markdownu (payloady XSS).
 
 ## M4 - Nawigacja, listy, wyszukiwanie, oś czasu
-- [ ] Liczniki moich podejść w menu kategorii
+- [x] Liczniki moich podejść w menu kategorii
 - [ ] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
 - [ ] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
 - [ ] `/search`: tekst + filtry + zakres
@@ -82,3 +82,6 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - Motywy kolorystyczne / tryb ciemny
 - Dostęp w LAN bez Tailscale (wymaga ADR)
 - Tagi osobiste: autouzupełnianie w formularzu podejścia, zmiana nazwy i usuwanie nieużywanych
+- Filtr po tagach osobistych w widoku kategorii i wyszukiwarce (M4: tylko tagi wspólne)
+- Podpowiedź przy wpisie "Domownicy" w prywatnym podejściu: od razu udostępnij całe podejście
+- Strona główna: skrót bieżącego miesiąca (SPEC 4.3; po raportach z M5)
