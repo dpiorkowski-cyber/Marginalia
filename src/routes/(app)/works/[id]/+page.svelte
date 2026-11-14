@@ -4,12 +4,15 @@
 	import RevisionHistory from '#lib/components/RevisionHistory.svelte';
 	import WorkExtraFields from '#lib/components/WorkExtraFields.svelte';
 	import WorkTags from '#lib/components/WorkTags.svelte';
+	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
+	import { ENGAGEMENT_STATUSES } from '#lib/journal.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	const t = pl.works;
+	const j = pl.journal;
 	const work = $derived(data.work);
 	const addedOn = $derived(new Date(work.createdAt).toLocaleDateString('pl-PL'));
 </script>
@@ -62,10 +65,41 @@
 
 	<WorkTags tags={data.tags} error={form?.tagError} />
 
-	<!-- Placeholder: personal engagements and journal arrive in M3. -->
-	<section class="space-y-2 rounded-lg border border-dashed border-stone-300 p-4">
+	<section class="space-y-3 rounded-lg border border-stone-200 p-4">
 		<h2 class="text-lg font-medium text-stone-900">{t.engagementsHeading}</h2>
-		<p class="text-sm text-stone-500">{t.engagementsSoon}</p>
+		{#if data.myEngagements.length === 0}
+			<p class="text-sm text-stone-500">{t.noEngagements}</p>
+		{:else}
+			<ul class="divide-y divide-stone-100">
+				{#each data.myEngagements as engagement (engagement.id)}
+					<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+						<EngagementSummary {engagement} />
+						<a
+							href={resolve('/(app)/engagements/[id]', { id: String(engagement.id) })}
+							class="text-sm text-stone-700 underline hover:text-stone-900"
+						>
+							{j.openEngagement}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<form method="POST" action="?/startEngagement" class="flex flex-wrap items-end gap-2">
+			<label class="flex flex-col gap-1 text-sm text-stone-700">
+				{j.statusLabel}
+				<select name="status" class="rounded border border-stone-300 px-2 py-1.5">
+					{#each ENGAGEMENT_STATUSES as status (status)}
+						<option value={status} selected={status === 'in_progress'}>{j.statuses[status]}</option>
+					{/each}
+				</select>
+			</label>
+			<button class="rounded bg-stone-900 px-3 py-1.5 text-sm text-white hover:bg-stone-700">
+				{j.addToJournal}
+			</button>
+		</form>
+		{#if form?.engagementError}
+			<p role="alert" class="text-sm text-red-700">{form.engagementError}</p>
+		{/if}
 	</section>
 
 	<p class="text-sm text-stone-500">{t.addedBy(work.createdByName, addedOn)}</p>

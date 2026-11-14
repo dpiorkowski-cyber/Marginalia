@@ -1,0 +1,33 @@
+<script lang="ts">
+	import { formatDay } from '#lib/dates.ts';
+	import { pl } from '#lib/i18n/pl.ts';
+	import type { EngagementStatus, Visibility } from '#lib/journal.ts';
+
+	type Summary = {
+		status: EngagementStatus;
+		rating: number | null;
+		startedOn: string | null;
+		finishedOn: string | null;
+		visibility: Visibility;
+	};
+
+	let { engagement }: { engagement: Summary } = $props();
+
+	const j = pl.journal;
+</script>
+
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-700">
+	<span class="rounded bg-stone-100 px-2 py-0.5 font-medium text-stone-900">
+		{j.statuses[engagement.status]}
+	</span>
+	{#if engagement.rating !== null}
+		<span>{j.rating}: {j.ratingValue(String(engagement.rating))}</span>
+	{/if}
+	{#if engagement.startedOn}
+		<span>{j.startedOn}: {formatDay(engagement.startedOn)}</span>
+	{/if}
+	{#if engagement.finishedOn}
+		<span>{j.finishedOn}: {formatDay(engagement.finishedOn)}</span>
+	{/if}
+	<span class="text-stone-500">{j.visibilities[engagement.visibility]}</span>
+</div>

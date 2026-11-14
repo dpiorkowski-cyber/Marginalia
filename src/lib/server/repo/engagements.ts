@@ -1,0 +1,82 @@
+import { and, desc, eq } from 'drizzle-orm';
+import { FINISHED_STATUSES, type EngagementStatus } from '../../journal.ts';
+import type { Db } from '../db/client.ts';
+import { categories, engagements, works, type Engagement } from '../db/schema.ts';
+
+// Every function takes `viewerId`; personal data of other users is never returned here
+// (household visibility is handled by dedicated functions).
+
+export type NewEngagement = { workId: number; status: EngagementStatus };
+
+export function isFinishedStatus(status: EngagementStatus): boolean {
+	return (FINISHED_STATUSES as readonly EngagementStatus[]).includes(status);
+}
+
+/**
+ * Starts a new engagement of the viewer with a work. Starting "in progress" sets `started_on`
+ * to today; starting as completed or dropped sets `finished_on` to today.
+ */
+export function createEngagement(
+	db: Db,
+	viewerId: number,
+	input: NewEngagement,
+	today: string
+): Engagement {
+	return db
+		.insert(engagements)
+		.values({
+			userId: viewerId,
+			workId: input.workId,
+			status: input.status,
+			startedOn: input.status === 'in_progress' ? today : null,
+			finishedOn: isFinishedStatus(input.status) ? today : null
+		})
+		.returning()
+		.get();
+}
+
+/** The viewer's own engagements with a work, newest first. */
+export function listMyEngagementsForWork(db: Db, viewerId: number, workId: number): Engagement[] {
+	return db
+		.select()
+		.from(engagements)
+		.where(and(eq(engagements.userId, viewerId), eq(engagements.workId, workId)))
+		.orderBy(desc(engagements.createdAt), desc(engagements.id))
+		.all();
+}
+
+export type EngagementDetails = Engagement & {
+	work: { id: number; title: string; year: number | null; categoryName: string; hidden: boolean };
+};
+
+/** One of the viewer's own engagements with its work; undefined for anyone else's. */
+export function getMyEngagement(
+	db: Db,
+	viewerId: number,
+	id: number
+): EngagementDetails | undefined {
+	const row = db
+		.select({
+			engagement: engagements,
+			workTitle: works.title,
+			workYear: works.year,
+			workDeletedAt: works.deletedAt,
+			categoryName: categories.name
+		})
+		.from(engagements)
+		.innerJoin(works, eq(works.id, engagements.workId))
+		.innerJoin(categories, eq(categories.id, works.categoryId))
+		.where(and(eq(engagements.id, id), eq(engagements.userId, viewerId)))
+		.get();
+	if (!row) return undefined;
+	return {
+		...row.engagement,
+		work: {
+			id: row.engagement.workId,
+			title: row.workTitle,
+			year: row.workYear,
+			categoryName: row.categoryName,
+			hidden: row.workDeletedAt !== null
+		}
+	};
+}

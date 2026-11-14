@@ -2,7 +2,7 @@
 status: in-progress        # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-14 05:05
+updated: 2026-11-14 05:10
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,19 +10,24 @@ updated: 2026-11-14 05:05
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-11-14: M3 punkt 1 gotowy. Tabele `engagements`, `personal_tags`, `engagement_personal_tags`,
-  `journal_entries` w `schema.ts`, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`
-  (statusy, widoczność, typy wpisów, limity), testy schematu (CHECK-i, kaskada, unikalność tagów osobistych).
-  `check`, `lint`, `test` zielone (140 testów).
+- 2026-11-14: M3 punkty 1-2 gotowe.
+  - Punkt 1: tabele dziennika, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`, testy schematu.
+  - Punkt 2: `src/lib/dates.ts` (`todayIso()` w `Europe/Warsaw`, `formatDay()`), `repo/engagements.ts`
+    (`createEngagement`, `listMyEngagementsForWork`, `getMyEngagement`), akcja `?/startEngagement` na karcie
+    dzieła, komponent `EngagementSummary`, strona `/engagements/[id]` (tylko właściciel, inni 404; ukryte
+    dzieło: tytuł bez linku + komunikat). Teksty w `pl.journal`. Sprawdzone też w przeglądarce (Playwright
+    na testowej bazie). `check`, `lint`, `test` zielone (147 testów).
 
 ## Następny krok
-- M3, punkt 2 planu: "Dodaj do mojego dziennika" na karcie dzieła (`src/routes/(app)/works/[id]`).
-  Utwórz `src/lib/server/repo/engagements.ts` (`createEngagement(db, viewerId, input)`,
-  `listMyEngagementsForWork(db, viewerId, workId)`, `getMyEngagement(db, viewerId, id)`), helper "dziś"
-  w strefie `Europe/Warsaw`, akcję formularza `?/startEngagement` (status domyślnie `in_progress` ->
-  `started_on` = dziś), przekierowanie na `/engagements/[id]` (prosta strona tylko dla właściciela, inni: 404),
-  lista moich podejść na karcie. Teksty w `pl.ts`. Testy izolacji repo na dwóch użytkownikach.
-  Commit `feat: start engagements from the work page`.
+- M3, punkt 3 planu: edycja podejścia na `/engagements/[id]` (akcja `?/update`): status, ocena 1-10
+  (opcjonalna), `started_on`, `finished_on`, widoczność, tagi osobiste. Walidacja zod w `src/lib/validation.ts`
+  albo nowym `src/lib/server/engagement-form.ts` (wzór: `work-form.ts`): zakończenie >= rozpoczęcie, data
+  zakończenia tylko dla `completed`/`dropped`, status zakończony z pustą datą -> serwer wpisuje `todayIso()`;
+  z JS skrypt w formularzu wpisuje dziś przy zmianie statusu. `repo/personal-tags.ts`: normalizacja przez
+  `normalizeTagName` z `src/lib/tags.ts`, `setEngagementTags(db, viewerId, engagementId, names)` sprawdza
+  właściciela podejścia i tagu. `updateEngagement(db, viewerId, id, input)` filtruje po `user_id`.
+  Usuwanie podejścia z polem potwierdzenia (decyzja autora 2). Testy: walidacja, auto-data, B nie edytuje
+  podejścia A i nie podpina swojego tagu. Commit `feat: edit engagement status, rating, dates and tags`.
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,

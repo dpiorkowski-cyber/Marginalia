@@ -80,7 +80,7 @@ export const pl = {
 			description: 'Opis'
 		},
 		engagementsHeading: 'Moje podejścia',
-		engagementsSoon: 'Dziennik podejść pojawi się w kolejnej wersji.',
+		noEngagements: 'Nie masz jeszcze podejść do tego dzieła.',
 		edit: 'Edytuj',
 		hide: 'Ukryj',
 		restore: 'Przywróć',
@@ -196,6 +196,30 @@ export const pl = {
 			'animacja',
 			'indie'
 		]
+	},
+	journal: {
+		statuses: {
+			planned: 'Planowane',
+			in_progress: 'W trakcie',
+			completed: 'Ukończone',
+			dropped: 'Porzucone'
+		},
+		visibilities: {
+			private: 'Prywatne',
+			household: 'Domownicy'
+		},
+		statusLabel: 'Status',
+		addToJournal: 'Dodaj do mojego dziennika',
+		startedOn: 'Rozpoczęte',
+		finishedOn: 'Zakończone',
+		rating: 'Ocena',
+		visibility: 'Widoczność',
+		ratingValue: (rating: string) => `${rating}/10`,
+		noDate: 'brak daty',
+		engagementTitle: (title: string) => `Podejście: ${title}`,
+		openEngagement: 'Otwórz',
+		backToWork: 'Wróć do karty dzieła',
+		workHidden: 'To dzieło zostało ukryte w katalogu; Twoje podejście i wpisy pozostają.'
 	},
 	errors: {
 		forbidden: 'Brak dostępu.',

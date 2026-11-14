@@ -1,10 +1,13 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
+import { todayIso } from '#lib/dates.ts';
 import { pl } from '#lib/i18n/pl.ts';
+import { ENGAGEMENT_STATUSES } from '#lib/journal.ts';
 import { requireAdmin, requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { parseIdParam } from '#lib/server/params.ts';
 import { listCategories } from '#lib/server/repo/categories.ts';
+import { createEngagement, listMyEngagementsForWork } from '#lib/server/repo/engagements.ts';
 import { addTagsToWork, listWorkTags, removeTagFromWork } from '#lib/server/repo/tags.ts';
 import { getWorkDetails, listRevisions, setWorkHidden } from '#lib/server/repo/works.ts';
 import { toRevisionViews } from '#lib/server/revision-display.ts';
@@ -22,10 +25,11 @@ function loadWork(locals: App.Locals, rawId: string) {
 }
 
 export const load: PageServerLoad = ({ locals, params }) => {
-	const { work } = loadWork(locals, params.id);
+	const { user, work } = loadWork(locals, params.id);
 	const db = getDb();
 	return {
 		work,
+		myEngagements: listMyEngagementsForWork(db, user.id, work.id),
 		isAdmin: locals.user?.role === 'admin',
 		tags: listWorkTags(db, work.id),
 		revisions: toRevisionViews(listRevisions(db, work.id), listCategories(db))
@@ -33,8 +37,24 @@ export const load: PageServerLoad = ({ locals, params }) => {
 };
 
 const tagIdSchema = z.coerce.number().int().positive();
+const statusSchema = z.enum(ENGAGEMENT_STATUSES).default('in_progress');
 
 export const actions: Actions = {
+	startEngagement: async ({ locals, params, request }) => {
+		const { user, work } = loadWork(locals, params.id);
+		const form = await request.formData();
+		const status = statusSchema.safeParse(form.get('status') ?? undefined);
+		if (!status.success) return fail(400, { engagementError: pl.errors.generic });
+
+		const engagement = createEngagement(
+			getDb(),
+			user.id,
+			{ workId: work.id, status: status.data },
+			todayIso()
+		);
+		redirect(303, `/engagements/${engagement.id}`);
+	},
+
 	addTags: async ({ locals, params, request }) => {
 		const { user, work } = loadWork(locals, params.id);
 		const form = await request.formData();

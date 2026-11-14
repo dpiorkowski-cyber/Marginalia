@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest';
+import { formatDay, todayIso } from './dates.ts';
+
+describe('todayIso', () => {
+	it('counts the day in Europe/Warsaw, not UTC', () => {
+		// 23:30 UTC in winter is already 00:30 the next day in Warsaw.
+		expect(todayIso(new Date('2026-11-13T23:30:00Z'))).toBe('2026-11-14');
+		expect(todayIso(new Date('2026-11-13T22:59:00Z'))).toBe('2026-11-13');
+		// Summer time: UTC+2.
+		expect(todayIso(new Date('2026-07-01T22:30:00Z'))).toBe('2026-07-02');
+	});
+});
+
+describe('formatDay', () => {
+	it('formats a day date the Polish way', () => {
+		expect(formatDay('2026-11-03')).toBe('03.11.2026');
+	});
+});
