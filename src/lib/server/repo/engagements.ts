@@ -1,16 +1,15 @@
 import { and, desc, eq } from 'drizzle-orm';
-import { FINISHED_STATUSES, type EngagementStatus } from '../../journal.ts';
+import { isFinishedStatus } from '../../engagement-rules.ts';
+import type { EngagementStatus } from '../../journal.ts';
+import type { EngagementFields } from '../../engagement-rules.ts';
 import type { Db } from '../db/client.ts';
+import { setEngagementTags } from './personal-tags.ts';
 import { categories, engagements, works, type Engagement } from '../db/schema.ts';
 
 // Every function takes `viewerId`; personal data of other users is never returned here
 // (household visibility is handled by dedicated functions).
 
 export type NewEngagement = { workId: number; status: EngagementStatus };
-
-export function isFinishedStatus(status: EngagementStatus): boolean {
-	return (FINISHED_STATUSES as readonly EngagementStatus[]).includes(status);
-}
 
 /**
  * Starts a new engagement of the viewer with a work. Starting "in progress" sets `started_on`
@@ -79,4 +78,39 @@ export function getMyEngagement(
 			hidden: row.workDeletedAt !== null
 		}
 	};
+}
+
+/**
+ * Updates the viewer's own engagement and replaces its personal tags, atomically.
+ * Fields must already be resolved by `resolveEngagementFields`. Returns false for anyone else's.
+ */
+export function updateEngagement(
+	db: Db,
+	viewerId: number,
+	id: number,
+	fields: EngagementFields,
+	tagNames: string[],
+	now: Date = new Date()
+): boolean {
+	return db.transaction((tx) => {
+		const updated = tx
+			.update(engagements)
+			.set({ ...fields, updatedAt: now.toISOString() })
+			.where(and(eq(engagements.id, id), eq(engagements.userId, viewerId)))
+			.returning({ id: engagements.id })
+			.get();
+		if (!updated) return false;
+		setEngagementTags(tx, viewerId, id, tagNames);
+		return true;
+	});
+}
+
+/** Deletes the viewer's own engagement with all its entries. Returns false for anyone else's. */
+export function deleteEngagement(db: Db, viewerId: number, id: number): boolean {
+	const deleted = db
+		.delete(engagements)
+		.where(and(eq(engagements.id, id), eq(engagements.userId, viewerId)))
+		.returning({ id: engagements.id })
+		.get();
+	return deleted !== undefined;
 }

@@ -2,7 +2,7 @@
 status: in-progress        # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-14 05:10
+updated: 2026-11-14 05:15
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,24 +10,30 @@ updated: 2026-11-14 05:10
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-11-14: M3 punkty 1-2 gotowe.
+- 2026-11-14: M3 punkty 1-3 gotowe.
   - Punkt 1: tabele dziennika, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`, testy schematu.
-  - Punkt 2: `src/lib/dates.ts` (`todayIso()` w `Europe/Warsaw`, `formatDay()`), `repo/engagements.ts`
-    (`createEngagement`, `listMyEngagementsForWork`, `getMyEngagement`), akcja `?/startEngagement` na karcie
-    dzieła, komponent `EngagementSummary`, strona `/engagements/[id]` (tylko właściciel, inni 404; ukryte
-    dzieło: tytuł bez linku + komunikat). Teksty w `pl.journal`. Sprawdzone też w przeglądarce (Playwright
-    na testowej bazie). `check`, `lint`, `test` zielone (147 testów).
+  - Punkt 2: `src/lib/dates.ts` (`todayIso()` w `Europe/Warsaw`, `formatDay()`), `repo/engagements.ts`,
+    akcja `?/startEngagement` na karcie dzieła, `EngagementSummary`, strona `/engagements/[id]` (tylko właściciel).
+  - Punkt 3: edycja na `/engagements/[id]` (akcje `?/update`, `?/delete` z polem potwierdzenia), komponent
+    `EngagementForm` (z JS podpowiedź daty zakończenia), reguły w `src/lib/engagement-rules.ts`
+    (`resolveEngagementFields`), zod `engagementFormSchema` w `validation.ts`, `repo/personal-tags.ts`
+    (`setEngagementTags`, `linkPersonalTag`, `listEngagementTags`, `NotOwnerError`), `updateEngagement` i
+    `deleteEngagement` w `repo/engagements.ts`. ADR-013 (decyzje autora 2-4 i reguły dat).
+  - Sprawdzone w przeglądarce (Playwright, testowa baza, z JS i bez JS): auto-data, walidacja, tagi, usuwanie,
+    POST innego użytkownika -> 404. `check`, `lint`, `test` zielone (161 testów).
 
 ## Następny krok
-- M3, punkt 3 planu: edycja podejścia na `/engagements/[id]` (akcja `?/update`): status, ocena 1-10
-  (opcjonalna), `started_on`, `finished_on`, widoczność, tagi osobiste. Walidacja zod w `src/lib/validation.ts`
-  albo nowym `src/lib/server/engagement-form.ts` (wzór: `work-form.ts`): zakończenie >= rozpoczęcie, data
-  zakończenia tylko dla `completed`/`dropped`, status zakończony z pustą datą -> serwer wpisuje `todayIso()`;
-  z JS skrypt w formularzu wpisuje dziś przy zmianie statusu. `repo/personal-tags.ts`: normalizacja przez
-  `normalizeTagName` z `src/lib/tags.ts`, `setEngagementTags(db, viewerId, engagementId, names)` sprawdza
-  właściciela podejścia i tagu. `updateEngagement(db, viewerId, id, input)` filtruje po `user_id`.
-  Usuwanie podejścia z polem potwierdzenia (decyzja autora 2). Testy: walidacja, auto-data, B nie edytuje
-  podejścia A i nie podpina swojego tagu. Commit `feat: edit engagement status, rating, dates and tags`.
+- M3, punkt 4 planu: wpisy w Markdownie. `npm install marked sanitize-html` (+ `@types/sanitize-html` w dev),
+  ADR o wyborze bibliotek (decyzja autora 1). `src/lib/markdown.ts`: `renderMarkdown(md)` = `marked` bez
+  surowego HTML (renderer `html` zwraca escapowany tekst) + `sanitize-html` z allowlistą (bez `img`, linki tylko
+  http/https/mailto, `rel="noopener noreferrer"`). Uwaga: plik ma być importowany tylko po stronie serwera
+  (CLAUDE.md wskazuje `src/lib/markdown.ts`; rozważ guard albo komentarz). `repo/journal.ts`
+  (`createEntry`, `updateEntry`, `deleteEntry`, `listEntriesForMyEngagement`, `getMyEntry`; wszystko po
+  `viewerId`). Formularz wpisu na `/engagements/[id]` (data domyślnie `todayIso()`, typ, treść maks. 20 000,
+  ocena chwilowa, widoczność), edycja `/entries/[id]/edit`, usuwanie. Podgląd: `/api/markdown/preview`
+  (POST, wymaga sesji) z JS i przycisk "Podgląd" (`?/preview`) bez JS. Komunikat, gdy wpis `household` jest
+  w prywatnym podejściu. Testy sanityzacji (payloady XSS z planu) i izolacji wpisów.
+  Commit `feat: add journal entries with Markdown`.
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,
@@ -76,4 +82,8 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 - Brak.
 
 ## Do ręcznego sprawdzenia przed merge do main
-- (uzupełniane w trakcie M3)
+- Karta dzieła: "Dodaj do mojego dziennika" (status domyślnie "W trakcie"), lista moich podejść.
+- `/engagements/[id]`: edycja (status, ocena, daty, widoczność, tagi osobiste), podpowiedź daty zakończenia
+  po wybraniu "Ukończone"/"Porzucone", usuwanie z potwierdzeniem; na telefonie (360 px) układ jednokolumnowy.
+- Bez JS: zmiana statusu z "Porzucone" na "W trakcie" przy wypełnionej dacie zakończenia daje błąd walidacji
+  (trzeba wyczyścić datę ręcznie). Zgodne z planem; do oceny, czy serwer ma raczej czyścić datę sam.

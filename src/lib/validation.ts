@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pl } from './i18n/pl.ts';
+import { ENGAGEMENT_STATUSES, RATING_MAX, RATING_MIN, VISIBILITIES } from './journal.ts';
 
 // Shared validation schemas (server actions and CLI). Messages come from the i18n dictionary.
 
@@ -89,3 +90,46 @@ export type WorkFormData = z.infer<typeof workFormSchema>;
 export function firstIssue(error: z.ZodError): string {
 	return error.issues[0]?.message ?? pl.errors.generic;
 }
+
+// ---- Journal ----
+
+/** Optional day date (`YYYY-MM-DD`, a real calendar day); empty string becomes null. */
+export const optionalDaySchema = z
+	.string()
+	.trim()
+	.transform((v, ctx) => {
+		if (v === '') return null;
+		if (!isDayDate(v)) {
+			ctx.addIssue({ code: 'custom', message: pl.validation.dateInvalid });
+			return z.NEVER;
+		}
+		return v;
+	});
+
+/** Optional rating 1-10 as submitted by a form; empty string becomes null. */
+export const optionalRatingSchema = z
+	.string()
+	.trim()
+	.transform((v, ctx) => {
+		if (v === '') return null;
+		const n = Number(v);
+		if (!Number.isInteger(n) || n < RATING_MIN || n > RATING_MAX) {
+			ctx.addIssue({ code: 'custom', message: pl.validation.ratingInvalid });
+			return z.NEVER;
+		}
+		return n;
+	});
+
+export function isDayDate(value: string): boolean {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+	const date = new Date(`${value}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export const engagementFormSchema = z.object({
+	status: z.enum(ENGAGEMENT_STATUSES, { message: pl.validation.statusInvalid }),
+	rating: optionalRatingSchema,
+	startedOn: optionalDaySchema,
+	finishedOn: optionalDaySchema,
+	visibility: z.enum(VISIBILITIES, { message: pl.validation.visibilityInvalid })
+});

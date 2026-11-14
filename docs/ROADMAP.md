@@ -38,7 +38,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M3 - Podejścia i dziennik
 - [x] Tabele `engagements`, `journal_entries`, `personal_tags`, `engagement_personal_tags`
 - [x] "Dodaj do mojego dziennika" na karcie dzieła; wiele podejść do jednego dzieła
-- [ ] Edycja podejścia: status, ocena 1-10, daty (auto-podpowiedź daty zakończenia), widoczność, tagi osobiste
+- [x] Edycja podejścia: status, ocena 1-10, daty (auto-podpowiedź daty zakończenia), widoczność, tagi osobiste
 - [ ] Wpisy: dodawanie, edycja, usuwanie; Markdown z podglądem; renderowanie przez `renderMarkdown`
 - [ ] Zakładka "Domownicy" na karcie dzieła według reguł widoczności
 - [ ] Strona główna: "W trakcie" z szybkim wpisem, ostatnie wpisy
@@ -80,3 +80,4 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - "Rok temu tego dnia" na stronie głównej
 - Motywy kolorystyczne / tryb ciemny
 - Dostęp w LAN bez Tailscale (wymaga ADR)
+- Tagi osobiste: autouzupełnianie w formularzu podejścia, zmiana nazwy i usuwanie nieużywanych

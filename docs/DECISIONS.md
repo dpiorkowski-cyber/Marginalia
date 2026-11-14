@@ -69,3 +69,14 @@ Format: numer, data, decyzja, powód, konsekwencje. Nowe wpisy dopisuj na dole.
 - W M2 do dzieła prowadzą tylko "Dodaj dzieło" i autouzupełnianie; listy i widoki kategorii są w M4.
 **Powód:** najprostsze rozwiązanie spełniające kryteria M2; przy 10 tys. dzieł pełne przejście po tytułach trwa milisekundy.
 **Konsekwencje:** w M4 `suggestWorks` i `findPossibleDuplicates` przechodzą na `works_fts`. Świeża instalacja wymaga `npm run db:seed` (do opisania w README w M6).
+
+## ADR-013 (2026-11-14) Podejścia w M3: "dziś" w `Europe/Warsaw`, usuwanie z potwierdzeniem, ukryte dzieła
+**Decyzja (autor, plan M3):**
+- "Dziś" (domyślna data rozpoczęcia, zakończenia i wpisu) liczy `todayIso()` w `src/lib/dates.ts` w stałej strefie `Europe/Warsaw`, niezależnie od strefy serwera i przeglądarki.
+- Status `completed`/`dropped` z pustą datą zakończenia: skrypt formularza wpisuje dziś, a bez JS robi to serwer przy zapisie (`resolveEngagementFields()` w `src/lib/engagement-rules.ts`, wspólne dla serwera i UI). Data zakończenia tylko dla tych statusów i nie wcześniej niż rozpoczęcie; z JS zmiana na inny status czyści datę zakończenia, bez JS serwer zwraca błąd walidacji.
+- Usuwanie podejścia usuwa też jego wpisy (`ON DELETE CASCADE`) i wymaga zaznaczenia pola potwierdzenia (działa bez JS).
+- Podejście do ukrytego dzieła: właściciel nadal widzi podejście i wpisy, tytuł jest bez linku do karty (karta ukrytego dzieła to 404 dla nie-adminów).
+- Strona `/engagements/[id]` istnieje tylko dla właściciela; inni dostają 404 (bez zdradzania, że podejście istnieje). Repozytoria `engagements.ts` i `personal-tags.ts` filtrują po `user_id = viewerId`; podpięcie tagu osobistego sprawdza, że tag i podejście należą do tej samej osoby (`NotOwnerError`).
+- Tagi osobiste normalizowane jak wspólne (`normalizeTagName`); nieużywane tagi osobiste zostają w bazie.
+**Powód:** jedna strefa domowników, progressive enhancement, obrona w głąb przy izolacji danych.
+**Konsekwencje:** zmiana strefy wymaga zmiany stałej `APP_TIME_ZONE`. Zarządzanie (zmiana nazwy, usuwanie) tagów osobistych to osobna funkcja na później.

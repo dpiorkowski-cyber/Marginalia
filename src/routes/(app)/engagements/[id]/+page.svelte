@@ -1,14 +1,31 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import EngagementForm from '#lib/components/EngagementForm.svelte';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const j = pl.journal;
 	const engagement = $derived(data.engagement);
 	const work = $derived(engagement.work);
+	const formValues = $derived(
+		form && 'values' in form && form.values
+			? form.values
+			: {
+					status: engagement.status,
+					rating: engagement.rating === null ? '' : String(engagement.rating),
+					startedOn: engagement.startedOn ?? '',
+					finishedOn: engagement.finishedOn ?? '',
+					visibility: engagement.visibility,
+					tags: data.personalTags.join(', ')
+				}
+	);
+	const formMessage = $derived(form && 'message' in form ? form.message : undefined);
+	const saved = $derived(form && 'saved' in form ? form.saved : false);
+	const deleteError = $derived(form && 'deleteError' in form ? form.deleteError : undefined);
 </script>
 
 <svelte:head>
@@ -36,5 +53,44 @@
 		</p>
 	{/if}
 
-	<EngagementSummary {engagement} />
+	<div class="space-y-2">
+		<EngagementSummary {engagement} />
+		{#if data.personalTags.length > 0}
+			<ul class="flex flex-wrap gap-1" aria-label={j.personalTags}>
+				{#each data.personalTags as tag (tag)}
+					<li class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-900">{tag}</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
+
+	<details
+		class="rounded-lg border border-stone-200 p-4"
+		open={Boolean(formMessage || deleteError) || saved}
+	>
+		<summary class="cursor-pointer font-medium text-stone-900">{j.editEngagement}</summary>
+		<div class="mt-4 space-y-6">
+			{#key formValues}
+				<EngagementForm values={formValues} today={data.today} message={formMessage} {saved} />
+			{/key}
+
+			<form
+				method="POST"
+				action="?/delete"
+				use:enhance
+				class="space-y-2 border-t border-stone-200 pt-4"
+			>
+				<label class="flex items-start gap-2 text-sm text-stone-700">
+					<input type="checkbox" name="confirm" class="mt-1" />
+					{j.deleteConfirm}
+				</label>
+				{#if deleteError}<p role="alert" class="text-sm text-red-700">{deleteError}</p>{/if}
+				<button
+					class="rounded border border-red-300 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50"
+				>
+					{j.deleteEngagement}
+				</button>
+			</form>
+		</div>
+	</details>
 </article>

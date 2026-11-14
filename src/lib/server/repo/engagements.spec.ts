@@ -1,8 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../db/client.ts';
+import { journalEntries, personalTags } from '../db/schema.ts';
 import { createTestDb } from '../testing/db.ts';
 import { seedBasics } from '../testing/fixtures.ts';
-import { createEngagement, getMyEngagement, listMyEngagementsForWork } from './engagements.ts';
+import {
+	createEngagement,
+	deleteEngagement,
+	getMyEngagement,
+	listMyEngagementsForWork,
+	updateEngagement
+} from './engagements.ts';
+import {
+	linkPersonalTag,
+	listEngagementTags,
+	NotOwnerError,
+	setEngagementTags
+} from './personal-tags.ts';
 import { createWork, setWorkHidden } from './works.ts';
 
 const TODAY = '2026-11-14';
@@ -68,5 +81,106 @@ describe('engagements repository', () => {
 		const engagement = createEngagement(db, ctx.user.id, { workId, status: 'planned' }, TODAY);
 		setWorkHidden(db, workId, true);
 		expect(getMyEngagement(db, ctx.user.id, engagement.id)?.work.hidden).toBe(true);
+	});
+});
+
+describe('editing engagements', () => {
+	let db: Db;
+	let ctx: ReturnType<typeof seedBasics>;
+	let workId: number;
+
+	const fields = {
+		status: 'completed' as const,
+		rating: 8,
+		startedOn: '2026-11-01',
+		finishedOn: '2026-11-10',
+		visibility: 'household' as const
+	};
+
+	beforeEach(() => {
+		db = createTestDb();
+		ctx = seedBasics(db);
+		workId = createWork(db, ctx.user.id, {
+			categoryId: ctx.category('games').id,
+			title: 'Hades',
+			originalTitle: null,
+			creator: null,
+			year: 2020,
+			description: null
+		}).id;
+	});
+
+	afterEach(() => {
+		db.$client.close();
+	});
+
+	it('updates fields and personal tags of the owner’s engagement', () => {
+		const e = createEngagement(db, ctx.user.id, { workId, status: 'in_progress' }, TODAY);
+		expect(updateEngagement(db, ctx.user.id, e.id, fields, ['do powtórki', 'z rodziną'])).toBe(
+			true
+		);
+		expect(getMyEngagement(db, ctx.user.id, e.id)).toMatchObject(fields);
+		expect(listEngagementTags(db, ctx.user.id, e.id).map((t) => t.name)).toEqual([
+			'do powtórki',
+			'z rodziną'
+		]);
+
+		updateEngagement(db, ctx.user.id, e.id, fields, ['z rodziną']);
+		expect(listEngagementTags(db, ctx.user.id, e.id).map((t) => t.name)).toEqual(['z rodziną']);
+		// Tags are reused, not duplicated.
+		expect(db.select().from(personalTags).all()).toHaveLength(2);
+	});
+
+	it('does not let another user update, tag or delete the engagement', () => {
+		const e = createEngagement(db, ctx.admin.id, { workId, status: 'in_progress' }, TODAY);
+		expect(updateEngagement(db, ctx.user.id, e.id, fields, ['moje'])).toBe(false);
+		expect(getMyEngagement(db, ctx.admin.id, e.id)?.status).toBe('in_progress');
+		expect(() => setEngagementTags(db, ctx.user.id, e.id, ['moje'])).toThrow(NotOwnerError);
+		expect(deleteEngagement(db, ctx.user.id, e.id)).toBe(false);
+		expect(getMyEngagement(db, ctx.admin.id, e.id)).toBeDefined();
+		expect(listEngagementTags(db, ctx.user.id, e.id)).toEqual([]);
+	});
+
+	it('refuses to link a personal tag of another user', () => {
+		const mine = createEngagement(db, ctx.admin.id, { workId, status: 'planned' }, TODAY);
+		const theirs = createEngagement(db, ctx.user.id, { workId, status: 'planned' }, TODAY);
+		setEngagementTags(db, ctx.user.id, theirs.id, ['cudzy']);
+		const foreignTag = listEngagementTags(db, ctx.user.id, theirs.id)[0]!;
+
+		expect(() => linkPersonalTag(db, ctx.admin.id, mine.id, foreignTag.id)).toThrow(NotOwnerError);
+		expect(() => linkPersonalTag(db, ctx.user.id, mine.id, foreignTag.id)).toThrow(NotOwnerError);
+		expect(listEngagementTags(db, ctx.admin.id, mine.id)).toEqual([]);
+	});
+
+	it('never lists personal tags to anyone but their owner', () => {
+		const e = createEngagement(db, ctx.user.id, { workId, status: 'planned' }, TODAY);
+		setEngagementTags(db, ctx.user.id, e.id, ['sekret']);
+		expect(listEngagementTags(db, ctx.admin.id, e.id)).toEqual([]);
+	});
+
+	it('keeps personal tag names separate per user', () => {
+		const a = createEngagement(db, ctx.admin.id, { workId, status: 'planned' }, TODAY);
+		const b = createEngagement(db, ctx.user.id, { workId, status: 'planned' }, TODAY);
+		setEngagementTags(db, ctx.admin.id, a.id, ['ulubione']);
+		setEngagementTags(db, ctx.user.id, b.id, ['ulubione']);
+		const tagA = listEngagementTags(db, ctx.admin.id, a.id)[0]!;
+		const tagB = listEngagementTags(db, ctx.user.id, b.id)[0]!;
+		expect(tagA.id).not.toBe(tagB.id);
+	});
+
+	it('deletes the owner’s engagement with its entries', () => {
+		const e = createEngagement(db, ctx.user.id, { workId, status: 'in_progress' }, TODAY);
+		db.insert(journalEntries)
+			.values({
+				engagementId: e.id,
+				userId: ctx.user.id,
+				entryDate: TODAY,
+				kind: 'note',
+				bodyMd: 'x'
+			})
+			.run();
+		expect(deleteEngagement(db, ctx.user.id, e.id)).toBe(true);
+		expect(getMyEngagement(db, ctx.user.id, e.id)).toBeUndefined();
+		expect(db.select().from(journalEntries).all()).toEqual([]);
 	});
 });

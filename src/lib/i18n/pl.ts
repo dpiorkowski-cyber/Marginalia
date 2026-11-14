@@ -37,6 +37,13 @@ export const pl = {
 		creatorTooLong: 'Pole twórcy może mieć najwyżej 200 znaków.',
 		yearInvalid: 'Rok musi być liczbą całkowitą od -3000 do 2100.',
 		descriptionTooLong: 'Opis może mieć najwyżej 2000 znaków.',
+		dateInvalid: 'Podaj poprawną datę.',
+		ratingInvalid: 'Ocena musi być liczbą całkowitą od 1 do 10.',
+		statusInvalid: 'Wybierz status.',
+		visibilityInvalid: 'Wybierz widoczność.',
+		finishedBeforeStarted: 'Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.',
+		finishedOnlyWhenFinished:
+			'Datę zakończenia można podać tylko dla podejścia ukończonego lub porzuconego.',
 		fieldTooLong: (label: string, max: number) => `${label}: najwyżej ${max} znaków.`,
 		fieldNumber: (label: string) => `${label}: podaj liczbę nieujemną.`,
 		fieldUrl: (label: string) =>
@@ -205,7 +212,7 @@ export const pl = {
 			dropped: 'Porzucone'
 		},
 		visibilities: {
-			private: 'Prywatne',
+			private: 'Tylko ja',
 			household: 'Domownicy'
 		},
 		statusLabel: 'Status',
@@ -219,6 +226,16 @@ export const pl = {
 		engagementTitle: (title: string) => `Podejście: ${title}`,
 		openEngagement: 'Otwórz',
 		backToWork: 'Wróć do karty dzieła',
+		editEngagement: 'Edytuj podejście',
+		save: 'Zapisz',
+		saved: 'Zapisano.',
+		noRating: 'bez oceny',
+		finishedOnHint: 'Puste przy statusie ukończone lub porzucone: wpiszemy dzisiejszą datę.',
+		personalTags: 'Tagi osobiste',
+		personalTagsHint: 'Widzisz je tylko Ty. Oddziel przecinkami, np. do powtórki, z rodziną',
+		deleteEngagement: 'Usuń podejście',
+		deleteConfirm: 'Rozumiem, że usunę to podejście razem ze wszystkimi wpisami.',
+		deleteConfirmRequired: 'Zaznacz potwierdzenie, aby usunąć podejście.',
 		workHidden: 'To dzieło zostało ukryte w katalogu; Twoje podejście i wpisy pozostają.'
 	},
 	errors: {
