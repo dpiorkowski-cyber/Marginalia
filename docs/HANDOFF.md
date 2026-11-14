@@ -43,8 +43,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
     `marked`/`sanitize-html` nie trafiają do paczki klienckiej.
 
 ## Następny krok
-- Faza 3 zakończona w zakresie możliwym bez zasobów autora. Autor: ręczne sprawdzenie (niżej), merge `phase-3`
-  do `main`, akceptacja planu M4 (faza 4, gałąź `phase-4`).
+- Faza 3 zakończona i sprawdzona ręcznie przez autora (2026-11-14). Autor: merge `phase-3` do `main`. Potem
+  Claude: propozycja planu M4 (faza 4, gałąź `phase-4` z `main`), pierwszy krok - widok kategorii z listą dzieł.
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,
@@ -98,8 +98,11 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
   telefonie, układ `/engagements/[id]` przy 360 px - działa.
 - Docker: obraz przebudowany, kontener `healthy` na zmigrowanej bazie. 500 (`SQLITE_IOERR_SHMOPEN`) był
   przez równolegle działający serwer dev na tej samej bazie WAL (proces Windows + kontener Linux). `start.bat`
-  teraz tego pilnuje, sam uruchamia Docker Desktop, a dev startuje na `0.0.0.0`. Do sprawdzenia przez autora:
-  logowanie i dane w kontenerze; autostart Docker Desktop. Automatyczne migracje w kontenerze to M6.
+  teraz tego pilnuje, sam uruchamia Docker Desktop, a dev startuje na `0.0.0.0`. Logowanie, wylogowanie i dane
+  w kontenerze sprawdzone przez autora. 403 przy wylogowaniu ("Cross-site POST") był przez `ORIGIN` z `.env`
+  ustawiony na port dev; `ORIGIN` czyta tylko adapter-node, więc w `.env` ma być adres kontenera (teraz
+  `http://localhost:7228`, docelowo `*.ts.net` w M6), a po zmianie kontener trzeba odtworzyć (`docker compose
+  up -d`). Niesprawdzone: autostart Docker Desktop. Automatyczne migracje w kontenerze to M6.
 - Przeniesione do M4 (decyzja autora 2026-11-14): ręczne testy sekcji "Domownicy" na dwóch kontach. Bez listy
   dzieł (widok kategorii w M4) trudno trafić na kartę dzieła drugiego użytkownika; testy automatyczne
   (`household.spec.ts`) zostają w M3.
