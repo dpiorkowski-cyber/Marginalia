@@ -51,6 +51,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [ ] `/search`: tekst + filtry + zakres
 - [ ] `/timeline`: aktywność miesiącami, ładowanie starszych
 - [ ] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
+- [ ] Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3)
 **Akceptacja:** "zolw" znajduje "Żółw", wyszukiwanie po prefiksie działa, cudze prywatne notatki nie pojawiają się w wynikach (test), znaki specjalne w zapytaniu nie wywołują błędu.
 
 ## M5 - Raporty

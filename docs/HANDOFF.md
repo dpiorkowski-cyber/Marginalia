@@ -2,7 +2,7 @@
 status: phase-complete       # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-14 05:40
+updated: 2026-11-14 15:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -93,13 +93,18 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 - Brak.
 
 ## Do ręcznego sprawdzenia przed merge do main
-- Na prawdziwej bazie: `npm run db:migrate` (migracja `0002_journal`), a w Dockerze po przebudowie obrazu.
-- Strona główna: "W trakcie" i szybki wpis w 2 kliknięciach na telefonie, "Ostatnie wpisy".
-- Karta dzieła: "Dodaj do mojego dziennika" (status domyślnie "W trakcie"), lista moich podejść.
-- `/engagements/[id]`: edycja (status, ocena, daty, widoczność, tagi osobiste), podpowiedź daty zakończenia
-  po wybraniu "Ukończone"/"Porzucone", usuwanie z potwierdzeniem; na telefonie (360 px) układ jednokolumnowy.
-- Karta dzieła, sekcja "Domownicy": na dwóch kontach (podejście i wpis `household` widoczne, prywatne nie).
-- Wpisy: dodawanie z podglądem (z JS i bez JS), edycja, usuwanie; wygląd Markdownu (listy, cytaty, kod,
-  tabele) na telefonie.
+- Sprawdzone przez autora 2026-11-14 (prawdziwa baza po `npm run db:migrate`, serwer dev, także telefon w LAN):
+  wpisy (dodawanie, edycja, usuwanie), Markdown, edycja podejścia, usuwanie podejścia - działa.
+- Do sprawdzenia: migracja `0002_journal` w Dockerze po przebudowie obrazu; strona główna ("W trakcie",
+  szybki wpis w 2 kliknięciach, "Ostatnie wpisy") na telefonie; układ `/engagements/[id]` przy 360 px.
+- Przeniesione do M4 (decyzja autora 2026-11-14): ręczne testy sekcji "Domownicy" na dwóch kontach. Bez listy
+  dzieł (widok kategorii w M4) trudno trafić na kartę dzieła drugiego użytkownika; testy automatyczne
+  (`household.spec.ts`) zostają w M3.
 - Bez JS: zmiana statusu z "Porzucone" na "W trakcie" przy wypełnionej dacie zakończenia daje błąd walidacji
   (trzeba wyczyścić datę ręcznie). Zgodne z planem; do oceny, czy serwer ma raczej czyścić datę sam.
+
+## Uwagi z testów autora (do planu M4)
+- Brak listy dzieł: po dodaniu dzieła nie da się do niego wrócić z menu (tylko adres `/works/N`). Widok
+  kategorii z "cały katalog" jako pierwszy krok M4.
+- Wpis "Domownicy" w prywatnym podejściu jest niewidoczny dla innych (efektywna widoczność). Do rozważenia
+  w M4: wyraźniejsza podpowiedź, by udostępnić całe podejście.
