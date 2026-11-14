@@ -10,7 +10,13 @@ export const pl = {
 		intro:
 			'Gry, filmy, filmiki, książki i wiersze w jednym miejscu: wspólny katalog i Twój prywatny dziennik.',
 		greeting: (name: string) => `Cześć, ${name}!`,
-		comingSoon: 'Katalog i dziennik pojawią się w kolejnych wersjach.'
+		inProgressHeading: 'W trakcie',
+		noInProgress: 'Nic nie jest teraz w trakcie. Otwórz dzieło i dodaj je do swojego dziennika.',
+		quickEntry: 'Szybki wpis',
+		quickEntryLabel: (title: string) => `Szybka notatka do: ${title}`,
+		quickEntrySaved: 'Zapisano notatkę.',
+		recentEntriesHeading: 'Ostatnie wpisy',
+		noRecentEntries: 'Nie masz jeszcze wpisów.'
 	},
 	nav: {
 		label: 'Menu główne',

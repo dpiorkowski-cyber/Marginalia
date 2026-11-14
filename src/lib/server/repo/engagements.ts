@@ -151,3 +151,38 @@ export function listHouseholdEngagementsForWork(
 		.orderBy(asc(users.displayName), desc(engagements.createdAt), desc(engagements.id))
 		.all();
 }
+
+export type InProgressItem = {
+	id: number;
+	startedOn: string | null;
+	work: { id: number; title: string; categoryName: string; hidden: boolean };
+};
+
+/** The viewer's in-progress engagements, most recently updated first. */
+export function listMyInProgress(db: Db, viewerId: number): InProgressItem[] {
+	return db
+		.select({
+			id: engagements.id,
+			startedOn: engagements.startedOn,
+			workId: works.id,
+			title: works.title,
+			deletedAt: works.deletedAt,
+			categoryName: categories.name
+		})
+		.from(engagements)
+		.innerJoin(works, eq(works.id, engagements.workId))
+		.innerJoin(categories, eq(categories.id, works.categoryId))
+		.where(and(eq(engagements.userId, viewerId), eq(engagements.status, 'in_progress')))
+		.orderBy(desc(engagements.updatedAt), desc(engagements.id))
+		.all()
+		.map((row) => ({
+			id: row.id,
+			startedOn: row.startedOn,
+			work: {
+				id: row.workId,
+				title: row.title,
+				categoryName: row.categoryName,
+				hidden: row.deletedAt !== null
+			}
+		}));
+}

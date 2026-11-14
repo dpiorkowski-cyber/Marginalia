@@ -1,4 +1,4 @@
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, ne } from 'drizzle-orm';
 import type { EntryKind, Visibility } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import { engagements, journalEntries, works, type JournalEntry } from '../db/schema.ts';
@@ -140,4 +140,20 @@ export function listHouseholdEntriesForWork(
 		)
 		.orderBy(asc(journalEntries.entryDate), asc(journalEntries.id))
 		.all();
+}
+
+export type RecentEntry = JournalEntry & { workTitle: string };
+
+/** The viewer's latest entries (by entry date, then creation), newest first. */
+export function listMyRecentEntries(db: Db, viewerId: number, limit = 10): RecentEntry[] {
+	return db
+		.select({ entry: journalEntries, workTitle: works.title })
+		.from(journalEntries)
+		.innerJoin(engagements, eq(engagements.id, journalEntries.engagementId))
+		.innerJoin(works, eq(works.id, engagements.workId))
+		.where(eq(journalEntries.userId, viewerId))
+		.orderBy(desc(journalEntries.entryDate), desc(journalEntries.id))
+		.limit(limit)
+		.all()
+		.map((row) => ({ ...row.entry, workTitle: row.workTitle }));
 }

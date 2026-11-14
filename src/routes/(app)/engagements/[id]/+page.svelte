@@ -35,7 +35,7 @@
 					kind: 'note',
 					bodyMd: '',
 					ratingSnapshot: '',
-					visibility: engagement.visibility
+					visibility: 'private'
 				}
 	);
 	const entryMessage = $derived(form && 'entryMessage' in form ? form.entryMessage : undefined);

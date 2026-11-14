@@ -1,28 +1,32 @@
-<script lang="ts">
-	// Chronological list of journal entries. `html` must come from renderMarkdown() on the server.
-	import type { Snippet } from 'svelte';
-	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+<script lang="ts" module>
 	import type { EntryKind, Visibility } from '#lib/journal.ts';
 
-	type Entry = {
+	export type ListEntry = {
 		id: number;
 		entryDate: string;
 		kind: EntryKind;
 		ratingSnapshot: number | null;
 		visibility: Visibility;
+		/** Output of renderMarkdown() on the server. */
 		html: string;
 	};
+</script>
+
+<script lang="ts" generics="T extends ListEntry">
+	// List of journal entries in the given order.
+	import type { Snippet } from 'svelte';
+	import { formatDay } from '#lib/dates.ts';
+	import { pl } from '#lib/i18n/pl.ts';
 
 	let {
 		entries,
 		engagementVisibility,
 		actions
 	}: {
-		entries: Entry[];
+		entries: T[];
 		/** Owner view: marks household entries that stay private because of the engagement. */
 		engagementVisibility?: Visibility;
-		actions?: Snippet<[Entry]>;
+		actions?: Snippet<[T]>;
 	} = $props();
 
 	const j = pl.journal;

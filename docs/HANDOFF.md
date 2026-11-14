@@ -1,8 +1,8 @@
 ---
-status: in-progress        # in-progress | blocked | phase-complete
+status: phase-complete       # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-14 05:30
+updated: 2026-11-14 05:40
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,7 +10,7 @@ updated: 2026-11-14 05:30
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-11-14: M3 punkty 1-5 gotowe.
+- 2026-11-14: M3 ukończone (punkty 1-6 planu, wszystkie checkboxy w ROADMAP).
   - Punkt 1: tabele dziennika, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`, testy schematu.
   - Punkt 2: `src/lib/dates.ts` (`todayIso()` w `Europe/Warsaw`, `formatDay()`), `repo/engagements.ts`,
     akcja `?/startEngagement` na karcie dzieła, `EngagementSummary`, strona `/engagements/[id]` (tylko właściciel).
@@ -34,16 +34,17 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
     (bez tagów osobistych, własne dane pominięte). Testy w `repo/household.spec.ts`. Sprawdzone w przeglądarce
     na dwóch kontach. `check`, `lint`, `test` zielone (207 testów).
 
+  - Punkt 6: strona główna. `listMyInProgress` (`repo/engagements.ts`), `listMyRecentEntries`
+    (`repo/journal.ts`), akcja `?/quickEntry` (notatka, dziś, prywatna; `createEntry` sprawdza właściciela),
+    "W trakcie" z `<details>` "Szybki wpis" (2 kliknięcia), "Ostatnie wpisy" (10, z linkiem do podejścia).
+    `EntryList` generyczny. Formularz wpisu domyślnie `private` (zgodnie ze SPEC: wpisy domyślnie prywatne).
+  - Kryteria akceptacji M3: testy izolacji (`engagements.spec.ts`, `journal.spec.ts`, `household.spec.ts`,
+    `home.spec.ts`) i sanityzacji (`markdown.spec.ts`). `check`, `lint`, `test` (210 testów) i `build` zielone;
+    `marked`/`sanitize-html` nie trafiają do paczki klienckiej.
+
 ## Następny krok
-- M3, punkt 6 planu (ostatni): strona główna `src/routes/(app)/+page.server.ts` i `+page.svelte`.
-  `listMyInProgress(db, viewerId)` w `repo/engagements.ts` (moje `in_progress` z tytułem dzieła, kategorią,
-  ukrytym dziełem bez linku; sortowanie po `updated_at` malejąco) i `listMyRecentEntries(db, viewerId, 10)` w
-  `repo/journal.ts` (z tytułem dzieła i `engagementId`). "W trakcie": każda pozycja z `<details>` "Szybki wpis"
-  -> textarea + "Zapisz" (akcja `?/quickEntry` na stronie głównej: typ `note`, data `todayIso()`, widoczność
-  domyślna `private`; `createEntry` sprawdza właściciela). "Ostatnie wpisy": `EntryList` z `renderMarkdown` i
-  linkiem do podejścia. Usuń `pl.home.comingSoon`. Testy: tylko moje dane (B nie widzi A), limit 10, kolejność.
-  Commit `feat: add in-progress list and recent entries to home`. Potem `status: phase-complete` i lista do
-  ręcznego sprawdzenia.
+- Faza 3 zakończona w zakresie możliwym bez zasobów autora. Autor: ręczne sprawdzenie (niżej), merge `phase-3`
+  do `main`, akceptacja planu M4 (faza 4, gałąź `phase-4`).
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,
@@ -92,6 +93,8 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 - Brak.
 
 ## Do ręcznego sprawdzenia przed merge do main
+- Na prawdziwej bazie: `npm run db:migrate` (migracja `0002_journal`), a w Dockerze po przebudowie obrazu.
+- Strona główna: "W trakcie" i szybki wpis w 2 kliknięciach na telefonie, "Ostatnie wpisy".
 - Karta dzieła: "Dodaj do mojego dziennika" (status domyślnie "W trakcie"), lista moich podejść.
 - `/engagements/[id]`: edycja (status, ocena, daty, widoczność, tagi osobiste), podpowiedź daty zakończenia
   po wybraniu "Ukończone"/"Porzucone", usuwanie z potwierdzeniem; na telefonie (360 px) układ jednokolumnowy.
