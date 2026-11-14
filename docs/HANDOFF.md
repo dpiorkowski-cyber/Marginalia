@@ -96,8 +96,10 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 - Sprawdzone przez autora 2026-11-14 (prawdziwa baza po `npm run db:migrate`, serwer dev, także telefon w LAN):
   wpisy (dodawanie, edycja, usuwanie), Markdown, edycja podejścia, usuwanie podejścia, strona główna na
   telefonie, układ `/engagements/[id]` przy 360 px - działa.
-- Do sprawdzenia: przebudowa obrazu Dockera (`SKRYPTY\start.bat docker`) na bazie już zmigrowanej
-  (`./data` wspólne z dev; automatyczne migracje w kontenerze to M6).
+- Docker: obraz przebudowany, kontener `healthy` na zmigrowanej bazie. 500 (`SQLITE_IOERR_SHMOPEN`) był
+  przez równolegle działający serwer dev na tej samej bazie WAL (proces Windows + kontener Linux). `start.bat`
+  teraz tego pilnuje, sam uruchamia Docker Desktop, a dev startuje na `0.0.0.0`. Do sprawdzenia przez autora:
+  logowanie i dane w kontenerze; autostart Docker Desktop. Automatyczne migracje w kontenerze to M6.
 - Przeniesione do M4 (decyzja autora 2026-11-14): ręczne testy sekcji "Domownicy" na dwóch kontach. Bez listy
   dzieł (widok kategorii w M4) trudno trafić na kartę dzieła drugiego użytkownika; testy automatyczne
   (`household.spec.ts`) zostają w M3.
