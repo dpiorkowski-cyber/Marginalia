@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { pl } from './i18n/pl.ts';
-import { ENGAGEMENT_STATUSES, RATING_MAX, RATING_MIN, VISIBILITIES } from './journal.ts';
+import {
+	ENGAGEMENT_STATUSES,
+	ENTRY_BODY_MAX,
+	ENTRY_KINDS,
+	RATING_MAX,
+	RATING_MIN,
+	VISIBILITIES
+} from './journal.ts';
 
 // Shared validation schemas (server actions and CLI). Messages come from the i18n dictionary.
 
@@ -131,5 +138,16 @@ export const engagementFormSchema = z.object({
 	rating: optionalRatingSchema,
 	startedOn: optionalDaySchema,
 	finishedOn: optionalDaySchema,
+	visibility: z.enum(VISIBILITIES, { message: pl.validation.visibilityInvalid })
+});
+
+export const entryFormSchema = z.object({
+	entryDate: z.string().trim().refine(isDayDate, pl.validation.dateInvalid),
+	kind: z.enum(ENTRY_KINDS, { message: pl.validation.kindInvalid }),
+	bodyMd: z
+		.string()
+		.refine((v) => v.trim() !== '', pl.validation.entryBodyRequired)
+		.refine((v) => v.length <= ENTRY_BODY_MAX, pl.validation.entryBodyTooLong(ENTRY_BODY_MAX)),
+	ratingSnapshot: optionalRatingSchema,
 	visibility: z.enum(VISIBILITIES, { message: pl.validation.visibilityInvalid })
 });

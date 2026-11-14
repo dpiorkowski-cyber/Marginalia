@@ -1,0 +1,55 @@
+<script lang="ts">
+	// Chronological list of journal entries. `html` must come from renderMarkdown() on the server.
+	import type { Snippet } from 'svelte';
+	import { formatDay } from '#lib/dates.ts';
+	import { pl } from '#lib/i18n/pl.ts';
+	import type { EntryKind, Visibility } from '#lib/journal.ts';
+
+	type Entry = {
+		id: number;
+		entryDate: string;
+		kind: EntryKind;
+		ratingSnapshot: number | null;
+		visibility: Visibility;
+		html: string;
+	};
+
+	let {
+		entries,
+		engagementVisibility,
+		actions
+	}: {
+		entries: Entry[];
+		/** Owner view: marks household entries that stay private because of the engagement. */
+		engagementVisibility?: Visibility;
+		actions?: Snippet<[Entry]>;
+	} = $props();
+
+	const j = pl.journal;
+</script>
+
+<ol class="space-y-4">
+	{#each entries as entry (entry.id)}
+		<li id="entry-{entry.id}" class="space-y-2 rounded-lg border border-stone-200 p-4">
+			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
+				<time datetime={entry.entryDate} class="font-medium text-stone-900">
+					{formatDay(entry.entryDate)}
+				</time>
+				<span class="rounded bg-stone-100 px-2 py-0.5">{j.kinds[entry.kind]}</span>
+				{#if entry.ratingSnapshot !== null}
+					<span>{j.ratingValue(String(entry.ratingSnapshot))}</span>
+				{/if}
+				{#if engagementVisibility}
+					<span class="text-stone-500">
+						{entry.visibility === 'household' && engagementVisibility === 'private'
+							? `${j.visibilities.household}: ${j.effectivelyPrivate}`
+							: j.visibilities[entry.visibility]}
+					</span>
+				{/if}
+				{#if actions}<span class="ml-auto">{@render actions(entry)}</span>{/if}
+			</div>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized by renderMarkdown() on the server -->
+			<div class="markdown">{@html entry.html}</div>
+		</li>
+	{/each}
+</ol>

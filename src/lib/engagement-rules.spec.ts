@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveEngagementFields, type EngagementFields } from './engagement-rules.ts';
 import { pl } from './i18n/pl.ts';
-import { engagementFormSchema, isDayDate } from './validation.ts';
+import { engagementFormSchema, entryFormSchema, isDayDate } from './validation.ts';
 
 const TODAY = '2026-11-14';
 const base: EngagementFields = {
@@ -94,5 +94,32 @@ describe('isDayDate', () => {
 		expect(isDayDate('2026-02-29')).toBe(false);
 		expect(isDayDate('2026-13-01')).toBe(false);
 		expect(isDayDate('2026-1-01')).toBe(false);
+	});
+});
+
+describe('entryFormSchema', () => {
+	const form = {
+		entryDate: '2026-11-14',
+		kind: 'liked',
+		bodyMd: 'Dobre',
+		ratingSnapshot: '',
+		visibility: 'private'
+	};
+
+	it('accepts a valid entry and keeps the body as written', () => {
+		expect(entryFormSchema.parse({ ...form, bodyMd: '  **a**\n' })).toEqual({
+			...form,
+			bodyMd: '  **a**\n',
+			ratingSnapshot: null
+		});
+	});
+
+	it('requires a date, a known kind and a non-empty body up to 20 000 characters', () => {
+		expect(entryFormSchema.safeParse({ ...form, entryDate: '' }).success).toBe(false);
+		expect(entryFormSchema.safeParse({ ...form, kind: 'rant' }).success).toBe(false);
+		expect(entryFormSchema.safeParse({ ...form, bodyMd: '   ' }).success).toBe(false);
+		expect(entryFormSchema.safeParse({ ...form, bodyMd: 'x'.repeat(20_000) }).success).toBe(true);
+		expect(entryFormSchema.safeParse({ ...form, bodyMd: 'x'.repeat(20_001) }).success).toBe(false);
+		expect(entryFormSchema.safeParse({ ...form, ratingSnapshot: '11' }).success).toBe(false);
 	});
 });

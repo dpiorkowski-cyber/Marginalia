@@ -1,1 +1,53 @@
 @import 'tailwindcss';
+
+/* Rendered Markdown of journal entries (output of renderMarkdown). */
+@layer components {
+	.markdown {
+		@apply space-y-2 break-words text-stone-800;
+	}
+	.markdown h1,
+	.markdown h2,
+	.markdown h3,
+	.markdown h4,
+	.markdown h5,
+	.markdown h6 {
+		@apply font-semibold text-stone-900;
+	}
+	.markdown h1 {
+		@apply text-xl;
+	}
+	.markdown h2 {
+		@apply text-lg;
+	}
+	.markdown a {
+		@apply text-stone-900 underline;
+	}
+	.markdown ul {
+		@apply list-disc pl-5;
+	}
+	.markdown ol {
+		@apply list-decimal pl-5;
+	}
+	.markdown blockquote {
+		@apply border-l-4 border-stone-300 pl-3 text-stone-600 italic;
+	}
+	.markdown code {
+		@apply rounded bg-stone-100 px-1 font-mono text-sm;
+	}
+	.markdown pre {
+		@apply overflow-x-auto rounded bg-stone-100 p-3;
+	}
+	.markdown pre code {
+		@apply bg-transparent p-0;
+	}
+	.markdown table {
+		@apply block overflow-x-auto text-sm;
+	}
+	.markdown th,
+	.markdown td {
+		@apply border border-stone-200 px-2 py-1;
+	}
+	.markdown hr {
+		@apply border-stone-200;
+	}
+}

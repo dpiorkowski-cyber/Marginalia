@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { todayIso } from '#lib/dates.ts';
 import { resolveEngagementFields } from '#lib/engagement-rules.ts';
 import { pl } from '#lib/i18n/pl.ts';
+import { renderMarkdown } from '#lib/markdown.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { parseIdParam } from '#lib/server/params.ts';
@@ -10,6 +11,8 @@ import {
 	getMyEngagement,
 	updateEngagement
 } from '#lib/server/repo/engagements.ts';
+import { isPreviewRequest, parseEntrySubmission } from '#lib/server/entry-form.ts';
+import { createEntry, listEntriesForMyEngagement } from '#lib/server/repo/journal.ts';
 import { listEngagementTags } from '#lib/server/repo/personal-tags.ts';
 import { parseTagList } from '#lib/tags.ts';
 import { engagementFormSchema, firstIssue } from '#lib/validation.ts';
@@ -25,9 +28,14 @@ function loadMyEngagement(locals: App.Locals, rawId: string) {
 
 export const load: PageServerLoad = ({ locals, params }) => {
 	const { user, engagement } = loadMyEngagement(locals, params.id);
+	const db = getDb();
 	return {
 		engagement,
-		personalTags: listEngagementTags(getDb(), user.id, engagement.id).map((t) => t.name),
+		personalTags: listEngagementTags(db, user.id, engagement.id).map((t) => t.name),
+		entries: listEntriesForMyEngagement(db, user.id, engagement.id).map((entry) => ({
+			...entry,
+			html: renderMarkdown(entry.bodyMd)
+		})),
 		today: todayIso()
 	};
 };
@@ -66,6 +74,25 @@ export const actions: Actions = {
 			error(404, pl.errors.notFound);
 		}
 		return { saved: true };
+	},
+
+	addEntry: async ({ locals, params, request }) => {
+		const { user, engagement } = loadMyEngagement(locals, params.id);
+		const form = await request.formData();
+		const submission = parseEntrySubmission(form);
+		if (isPreviewRequest(form)) {
+			return {
+				entryValues: submission.values,
+				previewHtml: renderMarkdown(submission.values.bodyMd)
+			};
+		}
+		if (!submission.ok) {
+			return fail(400, { entryValues: submission.values, entryMessage: submission.message });
+		}
+		if (!createEntry(getDb(), user.id, engagement.id, submission.data)) {
+			error(404, pl.errors.notFound);
+		}
+		return { entrySaved: true };
 	},
 
 	delete: async ({ locals, params, request }) => {

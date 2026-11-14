@@ -2,7 +2,7 @@
 status: in-progress        # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-14 05:15
+updated: 2026-11-14 05:25
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,7 +10,7 @@ updated: 2026-11-14 05:15
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-11-14: M3 punkty 1-3 gotowe.
+- 2026-11-14: M3 punkty 1-4 gotowe.
   - Punkt 1: tabele dziennika, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`, testy schematu.
   - Punkt 2: `src/lib/dates.ts` (`todayIso()` w `Europe/Warsaw`, `formatDay()`), `repo/engagements.ts`,
     akcja `?/startEngagement` na karcie dzieła, `EngagementSummary`, strona `/engagements/[id]` (tylko właściciel).
@@ -22,18 +22,22 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   - Sprawdzone w przeglądarce (Playwright, testowa baza, z JS i bez JS): auto-data, walidacja, tagi, usuwanie,
     POST innego użytkownika -> 404. `check`, `lint`, `test` zielone (161 testów).
 
+  - Punkt 4: wpisy. `src/lib/markdown.ts` (`renderMarkdown`, ADR-014), `repo/journal.ts` (`createEntry`,
+    `listEntriesForMyEngagement`, `getMyEntry`, `updateEntry`, `deleteEntry`, `effectiveVisibility`),
+    `server/entry-form.ts`, `entryFormSchema`, komponenty `EntryForm` i `EntryList`, style `.markdown` w
+    `layout.css`, akcja `?/addEntry` na `/engagements/[id]`, strona `/entries/[id]/edit` (zapis, podgląd,
+    usuwanie), `POST /api/markdown/preview`. Testy XSS (27 payloadów) i izolacji wpisów. Sprawdzone w
+    przeglądarce z JS i bez JS. `check`, `lint`, `test` zielone (201 testów).
+
 ## Następny krok
-- M3, punkt 4 planu: wpisy w Markdownie. `npm install marked sanitize-html` (+ `@types/sanitize-html` w dev),
-  ADR o wyborze bibliotek (decyzja autora 1). `src/lib/markdown.ts`: `renderMarkdown(md)` = `marked` bez
-  surowego HTML (renderer `html` zwraca escapowany tekst) + `sanitize-html` z allowlistą (bez `img`, linki tylko
-  http/https/mailto, `rel="noopener noreferrer"`). Uwaga: plik ma być importowany tylko po stronie serwera
-  (CLAUDE.md wskazuje `src/lib/markdown.ts`; rozważ guard albo komentarz). `repo/journal.ts`
-  (`createEntry`, `updateEntry`, `deleteEntry`, `listEntriesForMyEngagement`, `getMyEntry`; wszystko po
-  `viewerId`). Formularz wpisu na `/engagements/[id]` (data domyślnie `todayIso()`, typ, treść maks. 20 000,
-  ocena chwilowa, widoczność), edycja `/entries/[id]/edit`, usuwanie. Podgląd: `/api/markdown/preview`
-  (POST, wymaga sesji) z JS i przycisk "Podgląd" (`?/preview`) bez JS. Komunikat, gdy wpis `household` jest
-  w prywatnym podejściu. Testy sanityzacji (payloady XSS z planu) i izolacji wpisów.
-  Commit `feat: add journal entries with Markdown`.
+- M3, punkt 5 planu: "Domownicy" na karcie dzieła. W `repo/engagements.ts` funkcja
+  `listHouseholdEngagementsForWork(db, viewerId, workId)`: podejścia innych użytkowników (`user_id != viewerId`)
+  z `visibility = 'household'`, z `display_name`, statusem, oceną, datami (bez tagów osobistych). W
+  `repo/journal.ts` `listHouseholdEntriesForWork(db, viewerId, workId)`: wpisy innych z `visibility = 'household'`
+  i podejściem `household` (join z `engagements`). Na karcie dzieła sekcja "Domownicy" (render Markdownu w `load`
+  przez `renderMarkdown`, komponent `EntryList` bez `engagementVisibility`). Testy izolacji: prywatne A
+  niewidoczne dla B, `household` widoczne, wpis `household` w prywatnym podejściu niewidoczny, wpis prywatny
+  w podejściu `household` niewidoczny, tagi osobiste nigdy. Commit `feat: show household engagements on the work page`.
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,
@@ -85,5 +89,7 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 - Karta dzieła: "Dodaj do mojego dziennika" (status domyślnie "W trakcie"), lista moich podejść.
 - `/engagements/[id]`: edycja (status, ocena, daty, widoczność, tagi osobiste), podpowiedź daty zakończenia
   po wybraniu "Ukończone"/"Porzucone", usuwanie z potwierdzeniem; na telefonie (360 px) układ jednokolumnowy.
+- Wpisy: dodawanie z podglądem (z JS i bez JS), edycja, usuwanie; wygląd Markdownu (listy, cytaty, kod,
+  tabele) na telefonie.
 - Bez JS: zmiana statusu z "Porzucone" na "W trakcie" przy wypełnionej dacie zakończenia daje błąd walidacji
   (trzeba wyczyścić datę ręcznie). Zgodne z planem; do oceny, czy serwer ma raczej czyścić datę sam.

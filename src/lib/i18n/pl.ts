@@ -41,6 +41,10 @@ export const pl = {
 		ratingInvalid: 'Ocena musi być liczbą całkowitą od 1 do 10.',
 		statusInvalid: 'Wybierz status.',
 		visibilityInvalid: 'Wybierz widoczność.',
+		kindInvalid: 'Wybierz typ wpisu.',
+		entryBodyRequired: 'Wpisz treść wpisu.',
+		entryBodyTooLong: (max: number) =>
+			`Wpis może mieć najwyżej ${max.toLocaleString('pl-PL')} znaków.`,
 		finishedBeforeStarted: 'Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.',
 		finishedOnlyWhenFinished:
 			'Datę zakończenia można podać tylko dla podejścia ukończonego lub porzuconego.',
@@ -236,6 +240,33 @@ export const pl = {
 		deleteEngagement: 'Usuń podejście',
 		deleteConfirm: 'Rozumiem, że usunę to podejście razem ze wszystkimi wpisami.',
 		deleteConfirmRequired: 'Zaznacz potwierdzenie, aby usunąć podejście.',
+		kinds: {
+			liked: 'Podobało mi się',
+			disliked: 'Nie podobało mi się',
+			thought: 'Przemyślenie',
+			quote: 'Cytat',
+			note: 'Notatka'
+		},
+		entriesHeading: 'Dziennik',
+		noEntries: 'Brak wpisów. Dodaj pierwszy poniżej.',
+		addEntry: 'Nowy wpis',
+		entryDate: 'Data',
+		entryKind: 'Typ',
+		entryBody: 'Treść',
+		entryBodyHint: 'Markdown: **pogrubienie**, _kursywa_, > cytat, - lista, [link](https://…).',
+		momentRating: 'Ocena chwilowa',
+		saveEntry: 'Zapisz wpis',
+		preview: 'Podgląd',
+		previewHeading: 'Podgląd wpisu',
+		previewEmpty: 'Nic do pokazania.',
+		editEntry: 'Edytuj wpis',
+		editEntryTitle: (title: string) => `Edycja wpisu: ${title}`,
+		deleteEntry: 'Usuń wpis',
+		cancel: 'Anuluj',
+		privateEngagementNote:
+			'To podejście jest prywatne, więc jego wpisy widzisz tylko Ty, nawet z widocznością "Domownicy".',
+		effectivelyPrivate: 'widoczny tylko dla Ciebie (podejście prywatne)',
+		edited: 'edytowano',
 		workHidden: 'To dzieło zostało ukryte w katalogu; Twoje podejście i wpisy pozostają.'
 	},
 	errors: {

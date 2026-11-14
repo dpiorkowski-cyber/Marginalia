@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import EngagementForm from '#lib/components/EngagementForm.svelte';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
+	import EntryForm from '#lib/components/EntryForm.svelte';
+	import EntryList from '#lib/components/EntryList.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
 
@@ -25,6 +27,19 @@
 	);
 	const formMessage = $derived(form && 'message' in form ? form.message : undefined);
 	const saved = $derived(form && 'saved' in form ? form.saved : false);
+	const entryValues = $derived(
+		form && 'entryValues' in form && form.entryValues
+			? form.entryValues
+			: {
+					entryDate: data.today,
+					kind: 'note',
+					bodyMd: '',
+					ratingSnapshot: '',
+					visibility: engagement.visibility
+				}
+	);
+	const entryMessage = $derived(form && 'entryMessage' in form ? form.entryMessage : undefined);
+	const previewHtml = $derived(form && 'previewHtml' in form ? form.previewHtml : undefined);
 	const deleteError = $derived(form && 'deleteError' in form ? form.deleteError : undefined);
 </script>
 
@@ -93,4 +108,37 @@
 			</form>
 		</div>
 	</details>
+
+	<section class="space-y-4">
+		<h2 class="text-xl font-semibold text-stone-900">{j.entriesHeading}</h2>
+		{#if data.entries.length === 0}
+			<p class="text-sm text-stone-500">{j.noEntries}</p>
+		{:else}
+			<EntryList entries={data.entries} engagementVisibility={engagement.visibility}>
+				{#snippet actions(entry)}
+					<a
+						href={resolve('/(app)/entries/[id]/edit', { id: String(entry.id) })}
+						class="text-stone-700 underline hover:text-stone-900"
+					>
+						{j.editEntry}
+					</a>
+				{/snippet}
+			</EntryList>
+		{/if}
+
+		<div class="rounded-lg border border-stone-200 p-4">
+			<h3 class="mb-3 font-medium text-stone-900">{j.addEntry}</h3>
+			{#key [entryValues, data.entries.length]}
+				<EntryForm
+					id="new-entry"
+					action="?/addEntry"
+					values={entryValues}
+					submitLabel={j.saveEntry}
+					engagementPrivate={engagement.visibility === 'private'}
+					message={entryMessage}
+					{previewHtml}
+				/>
+			{/key}
+		</div>
+	</section>
 </article>
