@@ -10,7 +10,7 @@ Aplikacja odpowiada na pytania:
 ## 2. Użytkownicy i role
 - **Admin** zakłada i blokuje konta, ukrywa dzieła i ma wszystkie uprawnienia użytkownika.
 - **Użytkownik** (domownik) prowadzi własny dziennik i współtworzy wspólny katalog.
-- Nie ma publicznej rejestracji. Pierwsze konto (admin) powstaje przez CLI `npm run user:create`.
+- Nie ma publicznej rejestracji. Pierwsze konto (admin) powstaje przez CLI `pnpm user:create`.
 
 ## 3. Pojęcia
 | Pojęcie | Opis | Własność |

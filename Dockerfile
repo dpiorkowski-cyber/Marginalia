@@ -11,11 +11,11 @@ RUN apt-get update \
 # Use the headers bundled with the image instead of downloading them from nodejs.org.
 ENV npm_config_nodedir=/usr/local
 
-COPY package.json package-lock.json .npmrc ./
-RUN npm ci
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
 
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN pnpm build && pnpm prune --prod
 
 # ---- runtime: only the build output and production dependencies ----
 FROM node:24-bookworm-slim AS runtime

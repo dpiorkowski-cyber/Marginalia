@@ -17,11 +17,11 @@ Samodzielnie hostowana (Docker), dostępna w sieci lokalnej i przez Tailscale.
 ## Szybki start (deweloperski)
 ```bash
 cp .env.example .env
-npm install
-npm run db:migrate
-npm run db:seed
-npm run user:create   # pierwsze konto = admin
-npm run dev
+pnpm install
+pnpm db:migrate
+pnpm db:seed
+pnpm user:create   # pierwsze konto = admin
+pnpm dev
 ```
 
 ## Uruchomienie produkcyjne

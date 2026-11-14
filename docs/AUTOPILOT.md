@@ -36,10 +36,10 @@ Uwaga: od tej chwili także autor wprowadza zmiany na `main` przez PR (np. prze�
 ### 3. Środowisko w chmurze
 [claude.ai/code](https://claude.ai/code) -> wybór środowiska -> nowe środowisko `Marginalia`:
 - **Network access:** Trusted
-- **Setup script** (Node 24 jest wymagany: `engine-strict` w `.npmrc`):
+- **Setup script** (Node 24 jest wymagany: `engineStrict` w `pnpm-workspace.yaml`; pnpm przez corepack):
   ```bash
   node -v | grep -q '^v24\.' || { npm install -g n && n 24 && hash -r; }
-  npm ci && npm run db:migrate && npm run db:seed
+  corepack enable && pnpm install --frozen-lockfile && pnpm db:migrate && pnpm db:seed
   ```
 - **Environment variables** (wyłącznie wartości testowe; projekt nie ma sekretów):
   ```
@@ -65,12 +65,12 @@ Jesteś autopilotem projektu Marginalia i pracujesz bez nadzoru. Nikt nie odpowi
 3. Przeczytaj docs/HANDOFF.md. Jeśli status to phase-complete albo blocked, zakończ bez zmian.
 4. Przeczytaj CLAUDE.md, docs/ARCHITECTURE.md, kamień milowy MN w docs/ROADMAP.md (N = pole phase w HANDOFF.md, np. phase: 3 -> M3) oraz dokumenty, których dotyczy (docs/SPEC.md, docs/DATA_MODEL.md).
 5. Jeśli w HANDOFF.md nie ma sekcji "Zatwierdzony plan" dla tej fazy: zapisz propozycję planu w sekcji "Proponowany plan", ustaw status: blocked z blokerem "plan czeka na akceptację autora", zrób commit i push na <branch>, zakończ. Nie pisz kodu.
-6. Wykonaj zadanie z sekcji "Następny krok", a potem kolejne punkty zatwierdzonego planu, w rozsądnym zakresie na jedną sesję. Po każdym punkcie: npm run check && npm run lint && npm run test, odhaczenie checkboxa w docs/ROADMAP.md, aktualizacja docs/HANDOFF.md, commit (Conventional Commits).
+6. Wykonaj zadanie z sekcji "Następny krok", a potem kolejne punkty zatwierdzonego planu, w rozsądnym zakresie na jedną sesję. Po każdym punkcie: pnpm check && pnpm lint && pnpm test, odhaczenie checkboxa w docs/ROADMAP.md, aktualizacja docs/HANDOFF.md, commit (Conventional Commits).
 7. Zasady:
    - pracuj w trybie testowym: Docker, Tailscale, prawdziwa baza data/ i plik .env autora nie są dostępne;
    - testy i lint przed każdym commitem; zadanie nie jest skończone, jeśli któraś komenda zwraca błąd;
    - pushuj wyłącznie na gałąź <branch>; nigdy na main, nigdy nie mergeuj, nie otwieraj PR do main;
-   - nie zmieniaj autopilot.yml, CLAUDE.md, docs/SPEC.md, docs/DATA_MODEL.md, .claude/, plików .env*, katalogu data/ ani zastosowanych migracji w drizzle/ (nowe migracje tylko przez npm run db:generate);
+   - nie zmieniaj autopilot.yml, CLAUDE.md, docs/SPEC.md, docs/DATA_MODEL.md, .claude/, plików .env*, katalogu data/ ani zastosowanych migracji w drizzle/ (nowe migracje tylko przez pnpm db:generate);
    - jeśli kod i dokumentacja się rozjeżdżają albo plan nie rozstrzyga sprawy, wpisz to do "Blokery / do sprawdzenia przez autora" i pomiń ten wątek zamiast zgadywać;
    - kroki wymagające zasobów autora wpisz do "Blokery / do sprawdzenia przez autora" zamiast je obchodzić;
    - nie wychodź poza zakres kamienia; pomysły dopisz do "Pomysły / później" w ROADMAP;
@@ -91,7 +91,7 @@ Zadanie: routines -> New -> `dpiorkowski-cyber/marginalia`, Environment `Margina
 Pracujesz bez nadzoru nad projektem Marginalia. Nikt nie odpowie na pytania.
 
 PRZYGOTOWANIE
-0. Jeśli brakuje zależności, uruchom: node -v | grep -q '^v24\.' || { npm install -g n && n 24 && hash -r; }; npm ci && npm run db:migrate && npm run db:seed. Konfiguracja pochodzi ze zmiennych środowiska; nie twórz ani nie commituj pliku .env.
+0. Jeśli brakuje zależności, uruchom: node -v | grep -q '^v24\.' || { npm install -g n && n 24 && hash -r; }; corepack enable && pnpm install --frozen-lockfile && pnpm db:migrate && pnpm db:seed. Konfiguracja pochodzi ze zmiennych środowiska; nie twórz ani nie commituj pliku .env.
 
 USTALENIE FAZY (faza N = kamień milowy MN z docs/ROADMAP.md, gałąź phase-N)
 1. git fetch origin --prune. Znajdź gałąź origin/phase-N z najwyższym N.
@@ -104,7 +104,7 @@ USTALENIE FAZY (faza N = kamień milowy MN z docs/ROADMAP.md, gałąź phase-N)
 
 PRACA
 5. Przeczytaj CLAUDE.md, docs/HANDOFF.md, docs/ARCHITECTURE.md, kamień MN w docs/ROADMAP.md (N z nazwy gałęzi phase-N) i dokumenty, których dotyczy (docs/SPEC.md, docs/DATA_MODEL.md).
-5a. git log -5, npm run check && npm run lint && npm run test. Jeśli ostatni commit zaczyna się od "WIP:" albo testy nie przechodzą: najpierw porównaj HANDOFF z kodem, napraw, uzupełnij HANDOFF, commit.
+5a. git log -5, pnpm check && pnpm lint && pnpm test. Jeśli ostatni commit zaczyna się od "WIP:" albo testy nie przechodzą: najpierw porównaj HANDOFF z kodem, napraw, uzupełnij HANDOFF, commit.
 5b. Jeśli w HANDOFF.md nie ma sekcji "Zatwierdzony plan" dla tej fazy: zapisz propozycję w sekcji "Proponowany plan", ustaw status: blocked z blokerem "plan czeka na akceptację autora", commit, push na gałąź fazy i zakończ. Nie pisz kodu.
 6. Zapisz w HANDOFF.md ("Następny krok"), od którego punktu zatwierdzonego planu zaczynasz, commit i działaj według planu. Po każdym punkcie: check, lint, test, odhaczenie w ROADMAP, aktualizacja HANDOFF, commit (Conventional Commits).
 7. Zasady: tryb testowy (bez Dockera, Tailscale, prawdziwej bazy data/ i .env autora); testy i lint przed każdym commitem; małe commity i push na gałąź fazy; nigdy push na main, merge ani PR do main; nie zmieniaj autopilot.yml, CLAUDE.md, docs/SPEC.md, docs/DATA_MODEL.md, .claude/, plików .env*, katalogu data/ ani zastosowanych migracji w drizzle/; rozjazd kodu z dokumentacją i kroki wymagające zasobów autora do "Blokery"; nie zaczynaj kolejnej fazy.

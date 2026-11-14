@@ -25,3 +25,7 @@ vite.config.ts.timestamp-*
 
 # Local drafts/templates
 ROBOCZY/
+
+# Other package managers (this project uses pnpm)
+package-lock.json
+yarn.lock

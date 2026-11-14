@@ -7,7 +7,7 @@ export const MIGRATIONS_FOLDER = './drizzle';
 
 /**
  * Applies pending Drizzle migrations. Returns false when there are no migrations yet
- * (the journal is created by `npm run db:generate`).
+ * (the journal is created by `pnpm db:generate`).
  */
 export function runMigrations(db: Db, migrationsFolder: string = MIGRATIONS_FOLDER): boolean {
 	if (!existsSync(join(migrationsFolder, 'meta', '_journal.json'))) {
@@ -17,7 +17,7 @@ export function runMigrations(db: Db, migrationsFolder: string = MIGRATIONS_FOLD
 	return true;
 }
 
-// CLI: `npm run db:migrate`
+// CLI: `pnpm db:migrate`
 if (import.meta.main) {
 	const path = process.env.DATABASE_PATH || DEFAULT_DATABASE_PATH;
 	const db = openDatabase(path);

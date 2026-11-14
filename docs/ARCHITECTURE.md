@@ -19,7 +19,7 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 ├── docs/
 ├── drizzle/                     # wygenerowane migracje (+ ręczna migracja FTS)
 ├── scripts/
-│   ├── create-user.ts           # npm run user:create
+│   ├── create-user.ts           # pnpm user:create
 │   ├── backup.ts                # kopia bazy przez SQLite backup API
 │   └── export-user.ts           # eksport JSON jednego użytkownika
 ├── src/

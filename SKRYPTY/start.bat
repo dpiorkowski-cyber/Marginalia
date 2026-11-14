@@ -1,6 +1,6 @@
 @echo off
 rem Starts Marginalia.
-rem   start.bat          - dev server (npm run dev) on port 7227, all interfaces (LAN), in a separate minimized window
+rem   start.bat          - dev server (pnpm dev) on port 7227, all interfaces (LAN), in a separate minimized window
 rem   start.bat docker   - Docker Compose container on http://localhost:7228 (starts Docker Desktop if needed)
 rem Dev and Docker share data\marginalia.db (WAL), so only one of them may run at a time.
 setlocal
@@ -30,12 +30,12 @@ if not errorlevel 1 (
 )
 
 if not exist "node_modules\" (
-	echo Brak node_modules - uruchamiam npm install...
-	call npm install || exit /b 1
+	echo Brak node_modules - uruchamiam pnpm install...
+	call pnpm install || exit /b 1
 )
 
 echo Uruchamiam serwer deweloperski Marginalii...
-start "Marginalia (dev)" /min cmd /c "npm run dev -- --host 0.0.0.0"
+start "Marginalia (dev)" /min cmd /c "pnpm dev --host 0.0.0.0"
 
 rem Wait up to 60 s for the server to listen.
 set /a TRIES=0

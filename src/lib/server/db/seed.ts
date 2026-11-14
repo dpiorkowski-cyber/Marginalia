@@ -1,4 +1,4 @@
-// `npm run db:seed` - starter categories and genre tags. Safe to run repeatedly:
+// `pnpm db:seed` - starter categories and genre tags. Safe to run repeatedly:
 // categories are upserted by slug, existing tags are left alone.
 import type { FieldDefinition } from '../../catalog.ts';
 import { pl } from '../../i18n/pl.ts';

@@ -5,7 +5,7 @@ import { runMigrations } from '../db/migrate.ts';
 export function createTestDb(): Db {
 	const db = openDatabase(':memory:');
 	if (!runMigrations(db)) {
-		throw new Error('No migrations found; run `npm run db:generate` first.');
+		throw new Error('No migrations found; run `pnpm db:generate` first.');
 	}
 	return db;
 }

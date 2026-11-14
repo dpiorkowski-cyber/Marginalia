@@ -1,4 +1,4 @@
-// CLI: `npm run user:create` - interactive account creation. The first account becomes an admin.
+// CLI: `pnpm user:create` - interactive account creation. The first account becomes an admin.
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import type { ZodType } from 'zod';

@@ -1,13 +1,23 @@
 ---
 status: phase-complete       # in-progress | blocked | phase-complete
-phase: 3
-branch: phase-3
-updated: 2026-11-14 15:30
+phase: 3.1
+branch: phase-3.1-pnpm
+updated: 2026-11-14 21:40
 ---
 
 # HANDOFF - stan prac między sesjami
 
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
+
+## Faza 3.1 - migracja na pnpm (gałąź `phase-3.1-pnpm`)
+- 2026-11-14: npm -> pnpm 12.18.0 (ADR-016). `pnpm import` z `package-lock.json`, te same wersje zależności.
+  `pnpm-workspace.yaml`: `allowBuilds: esbuild` (zgoda autora), `engineStrict: true`. Usunięte
+  `package-lock.json`, `.npmrc`, pole `allowScripts`. Zamienione odwołania npm/npx w dokumentacji, `CLAUDE.md`,
+  `SKRYPTY/start.bat`, `Dockerfile`, `docs/AUTOPILOT.md`, `.claude/settings.json`, komunikatach i komentarzach.
+  `lint`, `check`, `test` (211), `build`, `pnpm dev`, `docker build` + `/healthz` zielone.
+- Autor: zaktualizować skrypt startowy środowiska autopilota na claude.ai (wg `docs/AUTOPILOT.md`), włączyć
+  z powrotem rozszerzenie Tailwind CSS w VS Code, przebudować kontener (`SKRYPTY\start.bat docker`), push i
+  merge `phase-3.1-pnpm` do `main`. Potem plan M4 (niżej).
 
 ## Ostatnia sesja
 - 2026-11-14: M3 ukończone (punkty 1-6 planu, wszystkie checkboxy w ROADMAP).

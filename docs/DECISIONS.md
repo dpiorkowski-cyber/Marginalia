@@ -90,3 +90,8 @@ Format: numer, data, decyzja, powód, konsekwencje. Nowe wpisy dopisuj na dole.
 **Decyzja (autor, po testach M3):** `resolveEngagementFields()` przy statusie `planned`/`in_progress` ustawia `finished_on` na `NULL` zamiast zwracać błąd walidacji. Zmienia regułę z ADR-013 ("bez JS serwer zwraca błąd walidacji").
 **Powód:** bez JS zmiana statusu z "Porzucone" na "W trakcie" wymagała ręcznego czyszczenia daty; teraz zachowanie jest takie samo z JS i bez JS.
 **Konsekwencje:** usunięty komunikat `finishedOnlyWhenFinished`. Stara data zakończenia przepada przy zmianie statusu (tak samo jak dotąd z JS).
+
+## ADR-016 (2026-11-14) Menedżer pakietów: pnpm zamiast npm
+**Decyzja (autor):** projekt przechodzi na pnpm (wersja przypięta w `package.json`, pole `packageManager`). Lockfile `pnpm-lock.yaml` powstał przez `pnpm import` z `package-lock.json`, bez zmiany wersji zależności. Ustawienia pnpm są w `pnpm-workspace.yaml` (projekt nie jest monorepo): `allowBuilds` (skrypty instalacyjne tylko dla `esbuild`, zgoda autora) i `engineStrict: true` (pnpm 12 nie czyta tego z `.npmrc`).
+**Powód:** decyzja autora; ścisły `node_modules` pnpm wyłapuje niezadeklarowane zależności (phantom dependencies).
+**Konsekwencje:** zastępuje część ADR-007 o zatwierdzaniu skryptów: zamiast `allowScripts` w `package.json` jest `allowBuilds` w `pnpm-workspace.yaml`; nowy pakiet ze skryptem instalacyjnym przerywa `pnpm install` (`ERR_PNPM_IGNORED_BUILDS`), dopóki autor go nie zatwierdzi. `better-sqlite3` 13 ma gotowe binarki (`prebuilds`), więc nie potrzebuje skryptu. Na Windowsie rozszerzenia VS Code (Tailwind, Svelte) blokują pliki `.node` w `node_modules`; przed jego usunięciem trzeba zatrzymać ich serwery.

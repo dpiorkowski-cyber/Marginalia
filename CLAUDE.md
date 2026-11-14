@@ -27,23 +27,29 @@ Jeśli kod i dokumentacja się rozjadą, zatrzymaj się i zapytaj, zamiast zgady
 - Testy: Vitest (unit/integracyjne), Playwright (e2e, od M4)
 - Docker Compose, obrazy multi-arch (amd64 + arm64)
 
+## Package manager
+- Ten projekt używa **pnpm**, nie npm.
+- Nigdy nie używaj `npm install`, `npm ci` ani `npx`. Używaj `pnpm add`, `pnpm install`, `pnpm exec`, `pnpm dlx`.
+- Lockfile: `pnpm-lock.yaml`. Nigdy nie twórz `package-lock.json`.
+- Nowe zależności dodawaj jawnie przez `pnpm add` (lub `pnpm add -D` dla dev dependencies).
+
 Instalując zależności, używaj aktualnych stabilnych wersji. Nie dodawaj nowych zależności bez potrzeby: każdą nową bibliotekę uzasadnij w `docs/DECISIONS.md`.
 
 ## Komendy
 ```bash
-npm run dev            # serwer deweloperski
-npm run build          # build produkcyjny
-npm run check          # svelte-check + TypeScript
-npm run lint           # ESLint + Prettier --check
-npm run format         # Prettier --write
-npm run test           # Vitest
-npm run test:e2e       # Playwright (od M4)
-npm run db:generate    # drizzle-kit generate (nowa migracja ze schematu)
-npm run db:migrate     # zastosuj migracje
-npm run db:seed        # kategorie i tagi startowe
-npm run user:create    # CLI: utworzenie użytkownika (pierwszy = admin)
+pnpm dev            # serwer deweloperski
+pnpm build          # build produkcyjny
+pnpm check          # svelte-check + TypeScript
+pnpm lint           # ESLint + Prettier --check
+pnpm format         # Prettier --write
+pnpm test           # Vitest
+pnpm test:e2e       # Playwright (od M4)
+pnpm db:generate    # drizzle-kit generate (nowa migracja ze schematu)
+pnpm db:migrate     # zastosuj migracje
+pnpm db:seed        # kategorie i tagi startowe
+pnpm user:create    # CLI: utworzenie użytkownika (pierwszy = admin)
 ```
-Po każdej zmianie: `npm run check && npm run lint && npm run test`. Zadanie nie jest skończone, jeśli któraś z tych komend zwraca błąd.
+Po każdej zmianie: `pnpm check && pnpm lint && pnpm test`. Zadanie nie jest skończone, jeśli któraś z tych komend zwraca błąd.
 
 ## Struktura (skrót, pełna w ARCHITECTURE.md)
 ```

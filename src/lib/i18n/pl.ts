@@ -71,7 +71,7 @@ export const pl = {
 		descriptionHint: 'Ogólny opis dzieła, bez spoilerów i osobistych wrażeń (maks. 2000 znaków).',
 		save: 'Zapisz dzieło',
 		cancel: 'Anuluj',
-		noCategories: 'Brak kategorii w bazie. Administrator musi uruchomić: npm run db:seed',
+		noCategories: 'Brak kategorii w bazie. Administrator musi uruchomić: pnpm db:seed',
 		alreadyInCatalog: 'Już w katalogu:',
 		duplicateWarning:
 			'W tej kategorii jest już dzieło o takim tytule. Otwórz istniejące albo potwierdź, że to inne dzieło.',
@@ -291,7 +291,7 @@ export const pl = {
 			confirmPassword: 'Powtórz hasło: ',
 			usernameTaken: 'Ten login jest już zajęty.',
 			created: (username: string, role: string) => `Utworzono konto ${username} (rola: ${role}).`,
-			noMigrations: 'Brak migracji. Uruchom najpierw: npm run db:migrate',
+			noMigrations: 'Brak migracji. Uruchom najpierw: pnpm db:migrate',
 			noTty: 'To polecenie wymaga interaktywnego terminala.'
 		}
 	}
