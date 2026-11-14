@@ -52,8 +52,6 @@ export const pl = {
 		entryBodyTooLong: (max: number) =>
 			`Wpis może mieć najwyżej ${max.toLocaleString('pl-PL')} znaków.`,
 		finishedBeforeStarted: 'Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.',
-		finishedOnlyWhenFinished:
-			'Datę zakończenia można podać tylko dla podejścia ukończonego lub porzuconego.',
 		fieldTooLong: (label: string, max: number) => `${label}: najwyżej ${max} znaków.`,
 		fieldNumber: (label: string) => `${label}: podaj liczbę nieujemną.`,
 		fieldUrl: (label: string) =>

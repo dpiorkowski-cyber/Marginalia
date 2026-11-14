@@ -94,14 +94,15 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 
 ## Do ręcznego sprawdzenia przed merge do main
 - Sprawdzone przez autora 2026-11-14 (prawdziwa baza po `npm run db:migrate`, serwer dev, także telefon w LAN):
-  wpisy (dodawanie, edycja, usuwanie), Markdown, edycja podejścia, usuwanie podejścia - działa.
-- Do sprawdzenia: migracja `0002_journal` w Dockerze po przebudowie obrazu; strona główna ("W trakcie",
-  szybki wpis w 2 kliknięciach, "Ostatnie wpisy") na telefonie; układ `/engagements/[id]` przy 360 px.
+  wpisy (dodawanie, edycja, usuwanie), Markdown, edycja podejścia, usuwanie podejścia, strona główna na
+  telefonie, układ `/engagements/[id]` przy 360 px - działa.
+- Do sprawdzenia: przebudowa obrazu Dockera (`SKRYPTY\start.bat docker`) na bazie już zmigrowanej
+  (`./data` wspólne z dev; automatyczne migracje w kontenerze to M6).
 - Przeniesione do M4 (decyzja autora 2026-11-14): ręczne testy sekcji "Domownicy" na dwóch kontach. Bez listy
   dzieł (widok kategorii w M4) trudno trafić na kartę dzieła drugiego użytkownika; testy automatyczne
   (`household.spec.ts`) zostają w M3.
-- Bez JS: zmiana statusu z "Porzucone" na "W trakcie" przy wypełnionej dacie zakończenia daje błąd walidacji
-  (trzeba wyczyścić datę ręcznie). Zgodne z planem; do oceny, czy serwer ma raczej czyścić datę sam.
+- Zrobione 2026-11-14 (ADR-015): serwer sam czyści datę zakończenia przy statusie innym niż
+  ukończone/porzucone (wcześniej bez JS był błąd walidacji).
 
 ## Uwagi z testów autora (do planu M4)
 - Brak listy dzieł: po dodaniu dzieła nie da się do niego wrócić z menu (tylko adres `/works/N`). Widok

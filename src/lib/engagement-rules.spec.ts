@@ -28,13 +28,21 @@ describe('resolveEngagementFields', () => {
 		expect(result.ok && result.data.finishedOn).toBe('2026-11-05');
 	});
 
-	it('rejects an end date for planned or in-progress engagements', () => {
+	it('clears the end date of planned or in-progress engagements', () => {
 		for (const status of ['planned', 'in_progress'] as const) {
 			expect(resolveEngagementFields({ ...base, status, finishedOn: TODAY }, TODAY)).toEqual({
-				ok: false,
-				message: pl.validation.finishedOnlyWhenFinished
+				ok: true,
+				data: { ...base, status, finishedOn: null }
 			});
 		}
+	});
+
+	it('does not reject a stale end date before the start when the date is cleared', () => {
+		const result = resolveEngagementFields(
+			{ ...base, status: 'in_progress', finishedOn: '2026-10-01' },
+			TODAY
+		);
+		expect(result).toEqual({ ok: true, data: { ...base, finishedOn: null } });
 	});
 
 	it('rejects an end before the start, also when the end is filled automatically', () => {
