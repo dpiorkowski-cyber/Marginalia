@@ -2,7 +2,7 @@
 status: in-progress        # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-14 05:25
+updated: 2026-11-14 05:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,7 +10,7 @@ updated: 2026-11-14 05:25
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-11-14: M3 punkty 1-4 gotowe.
+- 2026-11-14: M3 punkty 1-5 gotowe.
   - Punkt 1: tabele dziennika, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`, testy schematu.
   - Punkt 2: `src/lib/dates.ts` (`todayIso()` w `Europe/Warsaw`, `formatDay()`), `repo/engagements.ts`,
     akcja `?/startEngagement` na karcie dzieła, `EngagementSummary`, strona `/engagements/[id]` (tylko właściciel).
@@ -29,15 +29,21 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
     usuwanie), `POST /api/markdown/preview`. Testy XSS (27 payloadów) i izolacji wpisów. Sprawdzone w
     przeglądarce z JS i bez JS. `check`, `lint`, `test` zielone (201 testów).
 
+  - Punkt 5: `listHouseholdEngagementsForWork` (`repo/engagements.ts`) i `listHouseholdEntriesForWork`
+    (`repo/journal.ts`, efektywna widoczność: wpis i podejście `household`), sekcja "Domownicy" na karcie dzieła
+    (bez tagów osobistych, własne dane pominięte). Testy w `repo/household.spec.ts`. Sprawdzone w przeglądarce
+    na dwóch kontach. `check`, `lint`, `test` zielone (207 testów).
+
 ## Następny krok
-- M3, punkt 5 planu: "Domownicy" na karcie dzieła. W `repo/engagements.ts` funkcja
-  `listHouseholdEngagementsForWork(db, viewerId, workId)`: podejścia innych użytkowników (`user_id != viewerId`)
-  z `visibility = 'household'`, z `display_name`, statusem, oceną, datami (bez tagów osobistych). W
-  `repo/journal.ts` `listHouseholdEntriesForWork(db, viewerId, workId)`: wpisy innych z `visibility = 'household'`
-  i podejściem `household` (join z `engagements`). Na karcie dzieła sekcja "Domownicy" (render Markdownu w `load`
-  przez `renderMarkdown`, komponent `EntryList` bez `engagementVisibility`). Testy izolacji: prywatne A
-  niewidoczne dla B, `household` widoczne, wpis `household` w prywatnym podejściu niewidoczny, wpis prywatny
-  w podejściu `household` niewidoczny, tagi osobiste nigdy. Commit `feat: show household engagements on the work page`.
+- M3, punkt 6 planu (ostatni): strona główna `src/routes/(app)/+page.server.ts` i `+page.svelte`.
+  `listMyInProgress(db, viewerId)` w `repo/engagements.ts` (moje `in_progress` z tytułem dzieła, kategorią,
+  ukrytym dziełem bez linku; sortowanie po `updated_at` malejąco) i `listMyRecentEntries(db, viewerId, 10)` w
+  `repo/journal.ts` (z tytułem dzieła i `engagementId`). "W trakcie": każda pozycja z `<details>` "Szybki wpis"
+  -> textarea + "Zapisz" (akcja `?/quickEntry` na stronie głównej: typ `note`, data `todayIso()`, widoczność
+  domyślna `private`; `createEntry` sprawdza właściciela). "Ostatnie wpisy": `EntryList` z `renderMarkdown` i
+  linkiem do podejścia. Usuń `pl.home.comingSoon`. Testy: tylko moje dane (B nie widzi A), limit 10, kolejność.
+  Commit `feat: add in-progress list and recent entries to home`. Potem `status: phase-complete` i lista do
+  ręcznego sprawdzenia.
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,
@@ -89,6 +95,7 @@ data zakończenia, normalizacja tagów osobistych, "W trakcie" i ostatnie wpisy 
 - Karta dzieła: "Dodaj do mojego dziennika" (status domyślnie "W trakcie"), lista moich podejść.
 - `/engagements/[id]`: edycja (status, ocena, daty, widoczność, tagi osobiste), podpowiedź daty zakończenia
   po wybraniu "Ukończone"/"Porzucone", usuwanie z potwierdzeniem; na telefonie (360 px) układ jednokolumnowy.
+- Karta dzieła, sekcja "Domownicy": na dwóch kontach (podejście i wpis `household` widoczne, prywatne nie).
 - Wpisy: dodawanie z podglądem (z JS i bez JS), edycja, usuwanie; wygląd Markdownu (listy, cytaty, kod,
   tabele) na telefonie.
 - Bez JS: zmiana statusu z "Porzucone" na "W trakcie" przy wypełnionej dacie zakończenia daje błąd walidacji

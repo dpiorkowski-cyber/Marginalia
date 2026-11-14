@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import type { EntryKind, Visibility } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import { engagements, journalEntries, works, type JournalEntry } from '../db/schema.ts';
@@ -101,4 +101,43 @@ export function deleteEntry(db: Db, viewerId: number, id: number): number | unde
 /** Effective visibility of an entry: the stricter of the entry's and its engagement's. */
 export function effectiveVisibility(entry: Visibility, engagement: Visibility): Visibility {
 	return entry === 'household' && engagement === 'household' ? 'household' : 'private';
+}
+
+export type HouseholdEntry = Pick<
+	JournalEntry,
+	'id' | 'engagementId' | 'entryDate' | 'kind' | 'ratingSnapshot' | 'visibility' | 'bodyMd'
+>;
+
+/**
+ * Other users' entries about a work whose effective visibility is household: both the entry
+ * and its engagement must be shared.
+ */
+export function listHouseholdEntriesForWork(
+	db: Db,
+	viewerId: number,
+	workId: number
+): HouseholdEntry[] {
+	return db
+		.select({
+			id: journalEntries.id,
+			engagementId: journalEntries.engagementId,
+			entryDate: journalEntries.entryDate,
+			kind: journalEntries.kind,
+			ratingSnapshot: journalEntries.ratingSnapshot,
+			visibility: journalEntries.visibility,
+			bodyMd: journalEntries.bodyMd
+		})
+		.from(journalEntries)
+		.innerJoin(engagements, eq(engagements.id, journalEntries.engagementId))
+		.where(
+			and(
+				eq(engagements.workId, workId),
+				ne(journalEntries.userId, viewerId),
+				eq(engagements.userId, journalEntries.userId),
+				eq(engagements.visibility, 'household'),
+				eq(journalEntries.visibility, 'household')
+			)
+		)
+		.orderBy(asc(journalEntries.entryDate), asc(journalEntries.id))
+		.all();
 }

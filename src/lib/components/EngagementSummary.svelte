@@ -11,7 +11,8 @@
 		visibility: Visibility;
 	};
 
-	let { engagement }: { engagement: Summary } = $props();
+	let { engagement, showVisibility = true }: { engagement: Summary; showVisibility?: boolean } =
+		$props();
 
 	const j = pl.journal;
 </script>
@@ -29,5 +30,7 @@
 	{#if engagement.finishedOn}
 		<span>{j.finishedOn}: {formatDay(engagement.finishedOn)}</span>
 	{/if}
-	<span class="text-stone-500">{j.visibilities[engagement.visibility]}</span>
+	{#if showVisibility}
+		<span class="text-stone-500">{j.visibilities[engagement.visibility]}</span>
+	{/if}
 </div>

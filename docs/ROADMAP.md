@@ -40,7 +40,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] "Dodaj do mojego dziennika" na karcie dzieła; wiele podejść do jednego dzieła
 - [x] Edycja podejścia: status, ocena 1-10, daty (auto-podpowiedź daty zakończenia), widoczność, tagi osobiste
 - [x] Wpisy: dodawanie, edycja, usuwanie; Markdown z podglądem; renderowanie przez `renderMarkdown`
-- [ ] Zakładka "Domownicy" na karcie dzieła według reguł widoczności
+- [x] Zakładka "Domownicy" na karcie dzieła według reguł widoczności
 - [ ] Strona główna: "W trakcie" z szybkim wpisem, ostatnie wpisy
 **Akceptacja:** testy izolacji danych (prywatne niewidoczne dla innych, `household` widoczne, efektywna widoczność wpisu), test sanityzacji Markdownu (payloady XSS).
 

@@ -92,6 +92,8 @@ export const pl = {
 		},
 		engagementsHeading: 'Moje podejścia',
 		noEngagements: 'Nie masz jeszcze podejść do tego dzieła.',
+		householdHeading: 'Domownicy',
+		noHousehold: 'Nikt z domowników nie udostępnił swojego podejścia do tego dzieła.',
 		edit: 'Edytuj',
 		hide: 'Ukryj',
 		restore: 'Przywróć',

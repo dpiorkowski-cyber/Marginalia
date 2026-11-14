@@ -3,11 +3,17 @@ import { z } from 'zod';
 import { todayIso } from '#lib/dates.ts';
 import { pl } from '#lib/i18n/pl.ts';
 import { ENGAGEMENT_STATUSES } from '#lib/journal.ts';
+import { renderMarkdown } from '#lib/markdown.ts';
 import { requireAdmin, requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { parseIdParam } from '#lib/server/params.ts';
 import { listCategories } from '#lib/server/repo/categories.ts';
-import { createEngagement, listMyEngagementsForWork } from '#lib/server/repo/engagements.ts';
+import {
+	createEngagement,
+	listHouseholdEngagementsForWork,
+	listMyEngagementsForWork
+} from '#lib/server/repo/engagements.ts';
+import { listHouseholdEntriesForWork } from '#lib/server/repo/journal.ts';
 import { addTagsToWork, listWorkTags, removeTagFromWork } from '#lib/server/repo/tags.ts';
 import { getWorkDetails, listRevisions, setWorkHidden } from '#lib/server/repo/works.ts';
 import { toRevisionViews } from '#lib/server/revision-display.ts';
@@ -27,7 +33,14 @@ function loadWork(locals: App.Locals, rawId: string) {
 export const load: PageServerLoad = ({ locals, params }) => {
 	const { user, work } = loadWork(locals, params.id);
 	const db = getDb();
+	const householdEntries = listHouseholdEntriesForWork(db, user.id, work.id);
 	return {
+		household: listHouseholdEngagementsForWork(db, user.id, work.id).map((engagement) => ({
+			...engagement,
+			entries: householdEntries
+				.filter((entry) => entry.engagementId === engagement.id)
+				.map(({ bodyMd, ...entry }) => ({ ...entry, html: renderMarkdown(bodyMd) }))
+		})),
 		work,
 		myEngagements: listMyEngagementsForWork(db, user.id, work.id),
 		isAdmin: locals.user?.role === 'admin',

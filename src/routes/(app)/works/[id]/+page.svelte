@@ -5,6 +5,7 @@
 	import WorkExtraFields from '#lib/components/WorkExtraFields.svelte';
 	import WorkTags from '#lib/components/WorkTags.svelte';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
+	import EntryList from '#lib/components/EntryList.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import { ENGAGEMENT_STATUSES } from '#lib/journal.ts';
 	import type { PageProps } from './$types';
@@ -99,6 +100,27 @@
 		</form>
 		{#if form?.engagementError}
 			<p role="alert" class="text-sm text-red-700">{form.engagementError}</p>
+		{/if}
+	</section>
+
+	<section class="space-y-3 rounded-lg border border-stone-200 p-4">
+		<h2 class="text-lg font-medium text-stone-900">{t.householdHeading}</h2>
+		{#if data.household.length === 0}
+			<p class="text-sm text-stone-500">{t.noHousehold}</p>
+		{:else}
+			<ul class="space-y-4">
+				{#each data.household as engagement (engagement.id)}
+					<li class="space-y-2">
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="font-medium text-stone-900">{engagement.userName}</span>
+							<EngagementSummary {engagement} showVisibility={false} />
+						</div>
+						{#if engagement.entries.length > 0}
+							<EntryList entries={engagement.entries} />
+						{/if}
+					</li>
+				{/each}
+			</ul>
 		{/if}
 	</section>
 

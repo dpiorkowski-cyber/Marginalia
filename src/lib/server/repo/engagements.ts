@@ -1,10 +1,10 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, ne } from 'drizzle-orm';
 import { isFinishedStatus } from '../../engagement-rules.ts';
 import type { EngagementStatus } from '../../journal.ts';
 import type { EngagementFields } from '../../engagement-rules.ts';
 import type { Db } from '../db/client.ts';
 import { setEngagementTags } from './personal-tags.ts';
-import { categories, engagements, works, type Engagement } from '../db/schema.ts';
+import { categories, engagements, users, works, type Engagement } from '../db/schema.ts';
 
 // Every function takes `viewerId`; personal data of other users is never returned here
 // (household visibility is handled by dedicated functions).
@@ -113,4 +113,41 @@ export function deleteEngagement(db: Db, viewerId: number, id: number): boolean 
 		.returning({ id: engagements.id })
 		.get();
 	return deleted !== undefined;
+}
+
+export type HouseholdEngagement = Pick<
+	Engagement,
+	'id' | 'status' | 'rating' | 'startedOn' | 'finishedOn' | 'visibility'
+> & { userName: string };
+
+/**
+ * Other users' engagements with a work that they share with the household. Personal tags are
+ * never included.
+ */
+export function listHouseholdEngagementsForWork(
+	db: Db,
+	viewerId: number,
+	workId: number
+): HouseholdEngagement[] {
+	return db
+		.select({
+			id: engagements.id,
+			status: engagements.status,
+			rating: engagements.rating,
+			startedOn: engagements.startedOn,
+			finishedOn: engagements.finishedOn,
+			visibility: engagements.visibility,
+			userName: users.displayName
+		})
+		.from(engagements)
+		.innerJoin(users, eq(users.id, engagements.userId))
+		.where(
+			and(
+				eq(engagements.workId, workId),
+				ne(engagements.userId, viewerId),
+				eq(engagements.visibility, 'household')
+			)
+		)
+		.orderBy(asc(users.displayName), desc(engagements.createdAt), desc(engagements.id))
+		.all();
 }
