@@ -1,6 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+	check,
+	index,
+	integer,
+	primaryKey,
+	sqliteTable,
+	text,
+	uniqueIndex
+} from 'drizzle-orm/sqlite-core';
 import { TAG_GROUPS, type FieldDefinition, type WorkExtra } from '../../catalog.ts';
+import { ENGAGEMENT_STATUSES, ENTRY_KINDS, VISIBILITIES } from '../../journal.ts';
 
 // Timestamps are ISO 8601 UTC strings (see DATA_MODEL.md).
 const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
@@ -147,3 +156,111 @@ export type Category = typeof categories.$inferSelect;
 export type Work = typeof works.$inferSelect;
 export type WorkRevision = typeof workRevisions.$inferSelect;
 export type Tag = typeof tags.$inferSelect;
+
+// ---- Personal journal (per user; see the visibility rules in DATA_MODEL.md) ----
+
+export const engagements = sqliteTable(
+	'engagements',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id),
+		workId: integer('work_id')
+			.notNull()
+			.references(() => works.id),
+		status: text('status', { enum: ENGAGEMENT_STATUSES }).notNull(),
+		rating: integer('rating'),
+		startedOn: text('started_on'),
+		// Date of completion or of dropping the work.
+		finishedOn: text('finished_on'),
+		visibility: text('visibility', { enum: VISIBILITIES }).notNull().default('private'),
+		createdAt: text('created_at').notNull().default(nowIso),
+		updatedAt: text('updated_at').notNull().default(nowIso)
+	},
+	(table) => [
+		index('engagements_user_status_idx').on(table.userId, table.status),
+		index('engagements_user_finished_idx').on(table.userId, table.finishedOn),
+		index('engagements_user_started_idx').on(table.userId, table.startedOn),
+		index('engagements_work_id_idx').on(table.workId),
+		check(
+			'engagements_status_check',
+			sql`${table.status} IN ('planned', 'in_progress', 'completed', 'dropped')`
+		),
+		check('engagements_visibility_check', sql`${table.visibility} IN ('private', 'household')`),
+		check(
+			'engagements_rating_check',
+			sql`${table.rating} IS NULL OR ${table.rating} BETWEEN 1 AND 10`
+		)
+	]
+);
+
+export const personalTags = sqliteTable(
+	'personal_tags',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id),
+		// Normalized like shared tags (see normalizeTagName).
+		name: text('name').notNull()
+	},
+	(table) => [uniqueIndex('personal_tags_user_name_unique').on(table.userId, table.name)]
+);
+
+/** Tag and engagement must belong to the same user (enforced in the repository). */
+export const engagementPersonalTags = sqliteTable(
+	'engagement_personal_tags',
+	{
+		engagementId: integer('engagement_id')
+			.notNull()
+			.references(() => engagements.id, { onDelete: 'cascade' }),
+		personalTagId: integer('personal_tag_id')
+			.notNull()
+			.references(() => personalTags.id, { onDelete: 'cascade' })
+	},
+	(table) => [
+		primaryKey({ columns: [table.engagementId, table.personalTagId] }),
+		index('engagement_personal_tags_tag_idx').on(table.personalTagId)
+	]
+);
+
+export const journalEntries = sqliteTable(
+	'journal_entries',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		engagementId: integer('engagement_id')
+			.notNull()
+			.references(() => engagements.id, { onDelete: 'cascade' }),
+		// Denormalized owner of the engagement, for fast per-user filtering.
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id),
+		entryDate: text('entry_date').notNull(),
+		kind: text('kind', { enum: ENTRY_KINDS }).notNull(),
+		bodyMd: text('body_md').notNull(),
+		ratingSnapshot: integer('rating_snapshot'),
+		// Effective visibility = min(entry, engagement).
+		visibility: text('visibility', { enum: VISIBILITIES }).notNull().default('private'),
+		createdAt: text('created_at').notNull().default(nowIso),
+		updatedAt: text('updated_at').notNull().default(nowIso)
+	},
+	(table) => [
+		index('journal_entries_user_date_idx').on(table.userId, table.entryDate),
+		index('journal_entries_engagement_date_idx').on(table.engagementId, table.entryDate),
+		check(
+			'journal_entries_kind_check',
+			sql`${table.kind} IN ('liked', 'disliked', 'thought', 'quote', 'note')`
+		),
+		check('journal_entries_visibility_check', sql`${table.visibility} IN ('private', 'household')`),
+		check(
+			'journal_entries_rating_check',
+			sql`${table.ratingSnapshot} IS NULL OR ${table.ratingSnapshot} BETWEEN 1 AND 10`
+		),
+		check('journal_entries_body_length_check', sql`length(${table.bodyMd}) <= 20000`)
+	]
+);
+
+export type Engagement = typeof engagements.$inferSelect;
+export type PersonalTag = typeof personalTags.$inferSelect;
+export type JournalEntry = typeof journalEntries.$inferSelect;

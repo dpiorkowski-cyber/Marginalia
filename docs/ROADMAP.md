@@ -36,7 +36,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** testy normalizacji tagów, zapisu rewizji, walidacji pól kategorii.
 
 ## M3 - Podejścia i dziennik
-- [ ] Tabele `engagements`, `journal_entries`, `personal_tags`, `engagement_personal_tags`
+- [x] Tabele `engagements`, `journal_entries`, `personal_tags`, `engagement_personal_tags`
 - [ ] "Dodaj do mojego dziennika" na karcie dzieła; wiele podejść do jednego dzieła
 - [ ] Edycja podejścia: status, ocena 1-10, daty (auto-podpowiedź daty zakończenia), widoczność, tagi osobiste
 - [ ] Wpisy: dodawanie, edycja, usuwanie; Markdown z podglądem; renderowanie przez `renderMarkdown`

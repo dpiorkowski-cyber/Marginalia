@@ -2,7 +2,7 @@
 status: in-progress        # in-progress | blocked | phase-complete
 phase: 3
 branch: phase-3
-updated: 2026-11-13 01:19
+updated: 2026-11-14 05:05
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,17 +10,19 @@ updated: 2026-11-13 01:19
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- M0, M1 i M2 ukończone (wszystkie punkty odhaczone w ROADMAP, `check`, `lint`, `test` zielone, 134 testy).
-- Plan M3 zaakceptowany przez autora (sekcja "Zatwierdzony plan" niżej).
-- Skonfigurowany autopilot: `autopilot.yml`, `docs/AUTOPILOT.md`, sekcja "Ciągłość pracy" w `CLAUDE.md`.
+- 2026-11-14: M3 punkt 1 gotowy. Tabele `engagements`, `personal_tags`, `engagement_personal_tags`,
+  `journal_entries` w `schema.ts`, migracja `drizzle/0002_journal.sql`, stałe w `src/lib/journal.ts`
+  (statusy, widoczność, typy wpisów, limity), testy schematu (CHECK-i, kaskada, unikalność tagów osobistych).
+  `check`, `lint`, `test` zielone (140 testów).
 
 ## Następny krok
-- M3, punkt 1 planu: tabele `engagements`, `journal_entries`, `personal_tags`, `engagement_personal_tags`.
-  Dopisz je w `src/lib/server/db/schema.ts` zgodnie z `docs/DATA_MODEL.md` (indeksy, CHECK dla `status`,
-  `visibility`, `kind`, `rating` 1-10, `journal_entries.engagement_id` z `ON DELETE CASCADE`), wygeneruj
-  migrację `npx drizzle-kit generate --name journal` (powstanie `drizzle/0002_journal.sql`), dodaj test
-  schematu w `src/lib/server/db/schema.spec.ts` (CHECK-i, kaskada), `npm run check && npm run lint && npm run test`,
-  odhacz punkt w ROADMAP, commit `feat: add engagements and journal tables`.
+- M3, punkt 2 planu: "Dodaj do mojego dziennika" na karcie dzieła (`src/routes/(app)/works/[id]`).
+  Utwórz `src/lib/server/repo/engagements.ts` (`createEngagement(db, viewerId, input)`,
+  `listMyEngagementsForWork(db, viewerId, workId)`, `getMyEngagement(db, viewerId, id)`), helper "dziś"
+  w strefie `Europe/Warsaw`, akcję formularza `?/startEngagement` (status domyślnie `in_progress` ->
+  `started_on` = dziś), przekierowanie na `/engagements/[id]` (prosta strona tylko dla właściciela, inni: 404),
+  lista moich podejść na karcie. Teksty w `pl.ts`. Testy izolacji repo na dwóch użytkownikach.
+  Commit `feat: start engagements from the work page`.
 
 ## Zatwierdzony plan
 Zatwierdzony przez autora 2026-11-13. Kroki realizuj po kolei; po każdym: `check`, `lint`, `test`,
