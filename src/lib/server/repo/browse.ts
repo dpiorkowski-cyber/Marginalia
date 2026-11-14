@@ -1,7 +1,8 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm';
+import type { BrowseQuery } from '../../browse-query.ts';
 import type { EngagementStatus, Visibility } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
-import { engagements, journalEntries, works } from '../db/schema.ts';
+import { engagements, works } from '../db/schema.ts';
 
 // Category view. Personal data is always filtered by `viewerId`.
 
@@ -26,26 +27,83 @@ export type CatalogRow = {
 	myStatus: EngagementStatus | null;
 };
 
+export type MyFilters = Pick<
+	BrowseQuery,
+	'statuses' | 'tags' | 'ratingMin' | 'ratingMax' | 'year' | 'sort'
+>;
+export type CatalogFilters = Pick<BrowseQuery, 'tags'>;
+
+const NO_FILTERS: MyFilters = {
+	statuses: [],
+	tags: [],
+	ratingMin: null,
+	ratingMax: null,
+	year: null,
+	sort: 'activity'
+};
+
+// Raw SQL below names tables explicitly: in a single-table query Drizzle renders columns
+// unqualified, which inside a subquery would point at the subquery's own table.
+
+/** The work has every one of the given shared tags. */
+function hasAllTags(tagNames: string[]): SQL[] {
+	return tagNames.map(
+		(name) => sql`exists (
+			select 1 from work_tags wt join tags t on t.id = wt.tag_id
+			where wt.work_id = "works"."id" and t.name = ${name}
+		)`
+	);
+}
+
 const lastEntryDate = sql<string | null>`(
-	select max(${journalEntries.entryDate}) from ${journalEntries}
-	where ${journalEntries.engagementId} = ${engagements.id}
+	select max(je.entry_date) from journal_entries je where je.engagement_id = "engagements"."id"
 )`;
 
-/** The viewer's engagements in a category (also with hidden works), most recently active first. */
+const lastActivity = sql<string>`coalesce(
+	nullif(max(
+		coalesce(${lastEntryDate}, ''),
+		coalesce(${engagements.startedOn}, ''),
+		coalesce(${engagements.finishedOn}, '')
+	), ''),
+	substr(${engagements.createdAt}, 1, 10)
+)`;
+
+const byPolishTitle = <T extends { title: string; id: number }>(a: T, b: T) =>
+	a.title.localeCompare(b.title, 'pl') || a.id - b.id;
+
+/** The viewer's engagements in a category (also with hidden works), filtered and sorted. */
 export function listMyEngagementsInCategory(
 	db: Db,
 	viewerId: number,
-	categoryId: number
+	categoryId: number,
+	filters: MyFilters = NO_FILTERS
 ): MyEngagementRow[] {
-	const lastActivity = sql<string>`coalesce(
-		nullif(max(
-			coalesce(${lastEntryDate}, ''),
-			coalesce(${engagements.startedOn}, ''),
-			coalesce(${engagements.finishedOn}, '')
-		), ''),
-		substr(${engagements.createdAt}, 1, 10)
-	)`;
-	return db
+	const conditions: (SQL | undefined)[] = [
+		eq(engagements.userId, viewerId),
+		eq(works.categoryId, categoryId),
+		filters.statuses.length > 0 ? inArray(engagements.status, filters.statuses) : undefined,
+		filters.ratingMin !== null ? gte(engagements.rating, filters.ratingMin) : undefined,
+		filters.ratingMax !== null ? lte(engagements.rating, filters.ratingMax) : undefined,
+		filters.year !== null
+			? and(
+					gte(engagements.finishedOn, `${filters.year}-01-01`),
+					lte(engagements.finishedOn, `${filters.year}-12-31`)
+				)
+			: undefined,
+		...hasAllTags(filters.tags)
+	];
+	const order: SQL[] = {
+		activity: [desc(lastActivity)],
+		rating: [sql`${engagements.rating} is null`, desc(engagements.rating), desc(lastActivity)],
+		finished: [
+			sql`${engagements.finishedOn} is null`,
+			desc(engagements.finishedOn),
+			desc(lastActivity)
+		],
+		title: [asc(works.title)]
+	}[filters.sort];
+
+	const rows = db
 		.select({
 			id: engagements.id,
 			status: engagements.status,
@@ -62,19 +120,26 @@ export function listMyEngagementsInCategory(
 		})
 		.from(engagements)
 		.innerJoin(works, eq(works.id, engagements.workId))
-		.where(and(eq(engagements.userId, viewerId), eq(works.categoryId, categoryId)))
-		.orderBy(desc(lastActivity), desc(engagements.id))
+		.where(and(...conditions))
+		.orderBy(...order, desc(engagements.id))
 		.all()
 		.map(({ workId, title, creator, year, deletedAt, ...engagement }) => ({
 			...engagement,
 			work: { id: workId, title, creator, year, hidden: deletedAt !== null }
 		}));
+	// SQLite cannot sort Polish letters (Ł after Z), so the title order is done here.
+	return filters.sort === 'title'
+		? rows.sort((a, b) => byPolishTitle({ ...a.work, id: a.id }, { ...b.work, id: b.id }))
+		: rows;
 }
 
 /** Visible works of a category, by title (Polish collation), with the viewer's latest status. */
-export function listCatalogWorks(db: Db, viewerId: number, categoryId: number): CatalogRow[] {
-	// Written out with explicit table names: in a single-table query Drizzle renders `works.id`
-	// unqualified, which inside this subquery would mean `engagements.id`.
+export function listCatalogWorks(
+	db: Db,
+	viewerId: number,
+	categoryId: number,
+	filters: CatalogFilters = { tags: [] }
+): CatalogRow[] {
 	const myStatus = sql<EngagementStatus | null>`(
 		select e.status from engagements e
 		where e.work_id = "works"."id" and e.user_id = ${viewerId}
@@ -90,7 +155,9 @@ export function listCatalogWorks(db: Db, viewerId: number, categoryId: number): 
 			myStatus
 		})
 		.from(works)
-		.where(and(eq(works.categoryId, categoryId), isNull(works.deletedAt)))
+		.where(
+			and(eq(works.categoryId, categoryId), isNull(works.deletedAt), ...hasAllTags(filters.tags))
+		)
 		.all()
-		.sort((a, b) => a.title.localeCompare(b.title, 'pl') || a.id - b.id);
+		.sort(byPolishTitle);
 }

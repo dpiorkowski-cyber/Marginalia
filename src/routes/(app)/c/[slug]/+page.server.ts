@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { browseQueryString, hasFilters, parseBrowseQuery } from '#lib/browse-query.ts';
 import { pl } from '#lib/i18n/pl.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
@@ -12,19 +13,28 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 	const category = getCategoryBySlug(db, params.slug);
 	if (!category) error(404, pl.errors.notFound);
 
-	const categoryView = { slug: category.slug, name: category.name };
-	if (url.searchParams.get('scope') === 'all') {
-		return {
-			category: categoryView,
-			scope: 'all' as const,
-			works: listCatalogWorks(db, user.id, category.id),
-			engagements: []
-		};
-	}
+	const query = parseBrowseQuery(url.searchParams);
+	const mine = query.scope === 'mine';
 	return {
-		category: categoryView,
-		scope: 'mine' as const,
-		works: [],
-		engagements: listMyEngagementsInCategory(db, user.id, category.id)
+		category: { slug: category.slug, name: category.name },
+		query,
+		filtered: hasFilters(query),
+		// Query strings for the scope and view switches; other state is kept.
+		links: {
+			mine: browseQueryString({ ...query, scope: 'mine', sort: 'activity' }),
+			all: browseQueryString({ ...query, scope: 'all', sort: 'title' }),
+			tiles: browseQueryString({ ...query, view: 'tiles' }),
+			table: browseQueryString({ ...query, view: 'table' }),
+			clear: browseQueryString({
+				...query,
+				statuses: [],
+				tags: [],
+				ratingMin: null,
+				ratingMax: null,
+				year: null
+			})
+		},
+		engagements: mine ? listMyEngagementsInCategory(db, user.id, category.id, query) : [],
+		works: mine ? [] : listCatalogWorks(db, user.id, category.id, query)
 	};
 };

@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { plural } from '../../i18n/pl.ts';
+import type { EngagementStatus } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import { createTestDb } from '../testing/db.ts';
 import { seedBasics } from '../testing/fixtures.ts';
-import { listCatalogWorks, listMyEngagementsInCategory } from './browse.ts';
+import { listCatalogWorks, listMyEngagementsInCategory, type MyFilters } from './browse.ts';
 import { countMyEngagementsByCategory, getCategoryBySlug } from './categories.ts';
 import { createEngagement, updateEngagement } from './engagements.ts';
 import { createEntry } from './journal.ts';
+import { addTagsToWork } from './tags.ts';
 import { createWork, setWorkHidden } from './works.ts';
 
 describe('category view', () => {
@@ -130,6 +132,125 @@ describe('category view', () => {
 	it('finds categories by slug', () => {
 		expect(getCategoryBySlug(db, 'books')?.id).toBe(books);
 		expect(getCategoryBySlug(db, 'nope')).toBeUndefined();
+	});
+});
+
+describe('category view filters', () => {
+	let db: Db;
+	let ctx: ReturnType<typeof seedBasics>;
+	let books: number;
+	const ids: Record<string, number> = {};
+
+	/** Creates a book with tags and a finished-or-not engagement of bob. */
+	function book(
+		title: string,
+		tags: string[],
+		fields: { status: EngagementStatus; rating: number | null; finishedOn: string | null }
+	) {
+		const workId = createWork(db, ctx.admin.id, {
+			categoryId: books,
+			title,
+			originalTitle: null,
+			creator: null,
+			year: null,
+			description: null
+		}).id;
+		addTagsToWork(db, workId, ctx.admin.id, tags);
+		const engagement = createEngagement(
+			db,
+			ctx.user.id,
+			{ workId, status: 'planned' },
+			'2020-01-01'
+		);
+		updateEngagement(
+			db,
+			ctx.user.id,
+			engagement.id,
+			{ ...fields, startedOn: '2020-01-01', visibility: 'private' },
+			[]
+		);
+		ids[title] = engagement.id;
+		return workId;
+	}
+
+	const titles = (filters: Partial<MyFilters>) =>
+		listMyEngagementsInCategory(db, ctx.user.id, books, {
+			statuses: [],
+			tags: [],
+			ratingMin: null,
+			ratingMax: null,
+			year: null,
+			sort: 'title',
+			...filters
+		}).map((row) => row.work.title);
+
+	beforeEach(() => {
+		db = createTestDb();
+		ctx = seedBasics(db);
+		books = ctx.category('books').id;
+		book('Lśnienie', ['horror', 'klasyka'], {
+			status: 'completed',
+			rating: 9,
+			finishedOn: '2025-03-01'
+		});
+		book('To', ['horror'], { status: 'dropped', rating: 4, finishedOn: '2024-07-01' });
+		book('Diuna', ['sci-fi', 'klasyka'], {
+			status: 'completed',
+			rating: 10,
+			finishedOn: '2025-12-31'
+		});
+		book('Łowca', ['sci-fi'], { status: 'in_progress', rating: null, finishedOn: null });
+	});
+
+	afterEach(() => {
+		db.$client.close();
+	});
+
+	it('filters by status, rating range and finish year', () => {
+		expect(titles({ statuses: ['completed'] })).toEqual(['Diuna', 'Lśnienie']);
+		expect(titles({ statuses: ['completed', 'in_progress'] })).toEqual([
+			'Diuna',
+			'Lśnienie',
+			'Łowca'
+		]);
+		expect(titles({ ratingMin: 5 })).toEqual(['Diuna', 'Lśnienie']);
+		expect(titles({ ratingMin: 4, ratingMax: 9 })).toEqual(['Lśnienie', 'To']);
+		expect(titles({ year: 2025 })).toEqual(['Diuna', 'Lśnienie']);
+		expect(titles({ year: 2023 })).toEqual([]);
+	});
+
+	it('requires every selected tag (AND)', () => {
+		expect(titles({ tags: ['horror'] })).toEqual(['Lśnienie', 'To']);
+		expect(titles({ tags: ['horror', 'klasyka'] })).toEqual(['Lśnienie']);
+		expect(titles({ tags: ['horror', 'sci-fi'] })).toEqual([]);
+		expect(titles({ tags: ['nieznany'] })).toEqual([]);
+	});
+
+	it('sorts by title (Polish), rating, finish date and activity', () => {
+		expect(titles({})).toEqual(['Diuna', 'Lśnienie', 'Łowca', 'To']);
+		expect(titles({ sort: 'rating' })).toEqual(['Diuna', 'Lśnienie', 'To', 'Łowca']);
+		expect(titles({ sort: 'finished' })).toEqual(['Diuna', 'Lśnienie', 'To', 'Łowca']);
+		expect(titles({ sort: 'activity' })).toEqual(['Diuna', 'Lśnienie', 'To', 'Łowca']);
+	});
+
+	it('never lists other users engagements, whatever the filters', () => {
+		const alien = createWork(db, ctx.admin.id, {
+			categoryId: books,
+			title: 'Cudza',
+			originalTitle: null,
+			creator: null,
+			year: null,
+			description: null
+		}).id;
+		addTagsToWork(db, alien, ctx.admin.id, ['horror']);
+		createEngagement(db, ctx.admin.id, { workId: alien, status: 'completed' }, '2025-05-05');
+		expect(titles({ tags: ['horror'], statuses: ['completed'], year: 2025 })).toEqual(['Lśnienie']);
+	});
+
+	it('filters the catalog by tags', () => {
+		const rows = listCatalogWorks(db, ctx.admin.id, books, { tags: ['klasyka'] });
+		expect(rows.map((row) => row.title)).toEqual(['Diuna', 'Lśnienie']);
+		expect(rows.every((row) => row.myStatus === null)).toBe(true);
 	});
 });
 

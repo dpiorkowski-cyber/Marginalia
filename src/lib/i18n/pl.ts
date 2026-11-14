@@ -52,7 +52,37 @@ export const pl = {
 		openWork: 'Karta dzieła',
 		hiddenWork: 'dzieło ukryte',
 		lastActivity: 'Ostatnia aktywność',
-		notInJournal: 'Nie w moim dzienniku'
+		notInJournal: 'Nie w moim dzienniku',
+		filters: 'Filtry',
+		filtersActive: 'Filtry (aktywne)',
+		status: 'Status',
+		tags: 'Tagi (wszystkie naraz, oddzielone przecinkami)',
+		ratingFrom: 'Ocena od',
+		ratingTo: 'Ocena do',
+		year: 'Rok ukończenia',
+		sort: 'Sortowanie',
+		sorts: {
+			activity: 'Ostatnia aktywność',
+			rating: 'Ocena',
+			title: 'Tytuł',
+			finished: 'Data ukończenia'
+		},
+		apply: 'Pokaż',
+		clear: 'Wyczyść filtry',
+		viewLabel: 'Widok',
+		views: { tiles: 'Kafelki', table: 'Tabela' },
+		emptyFiltered: 'Nic nie pasuje do wybranych filtrów.',
+		resultCount: (n: number) => `${n} ${plural(n, 'pozycja', 'pozycje', 'pozycji')}`,
+		columns: {
+			title: 'Tytuł',
+			creator: 'Twórca',
+			year: 'Rok',
+			status: 'Status',
+			rating: 'Ocena',
+			started: 'Rozpoczęte',
+			finished: 'Zakończone',
+			myStatus: 'Mój status'
+		}
 	},
 	validation: {
 		username: 'Login: 3-32 znaki, małe litery, cyfry, kropka, myślnik lub podkreślenie.',
