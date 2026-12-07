@@ -2,7 +2,7 @@
 status: in-progress  # in-progress | blocked | phase-complete
 phase: 6
 branch: phase-6
-updated: 2026-12-08 12:30
+updated: 2026-12-08 13:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,9 @@ updated: 2026-12-08 12:30
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-08: punkt 2 M6. README: budowanie obrazu natywnie (`docker compose up -d --build`) i przez `buildx` dla
+  innej architektury lub obu naraz (`--load`, `docker save | ssh ... docker load`, `--push`). Dockerfile bez zmian:
+  `node:24-bookworm-slim` ma amd64 i arm64, `better-sqlite3` kompiluje się w etapie build docelowej architektury.
 - 2026-12-08: punkt 1 M6. Dockerfile: obraz zawiera `drizzle/`, `src/`, `scripts/`; `CMD` uruchamia migracje, seed i
   serwer (`sh -c ... && exec node build`). CLI migracji kończy się kodem 1 bez migracji. Test `migrate.spec.ts`
   uruchamia oba CLI dwa razy na bazie plikowej. ADR-024, ARCHITECTURE "Wdrożenie". Seed przy starcie bezpieczny:
@@ -17,7 +20,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: plan M6 i decyzje 1-7 zatwierdzone przez autora ("ok"). M5 zmergowane przez PR #2 (`d12269c`).
 
 ## Następny krok
-- Punkt 2 M6: multi-arch w README (komenda `buildx`), sprawdzenie Dockerfile pod arm64; potem punkt 3 (backup).
+- Punkt 3 M6: `scripts/backup.ts`, `BACKUP_DIR` w `env.ts`, retencja w `src/lib/server/backup.ts` z testami.
 
 ## Zatwierdzony plan
 Plan M6 zatwierdzony przez autora 2026-12-08 razem z decyzjami 1-7 ("ok").
@@ -74,6 +77,7 @@ Migracje schematu: brak (M6 nie zmienia bazy).
    wejście przez `*.ts.net`, przejście instalacji z README od zera, odtworzenie backupu na prawdziwym kontenerze.
 
 ## Blokery / do sprawdzenia przez autora
+- Zbudowanie obrazu arm64 przez `buildx` (np. na Mac mini lub Raspberry Pi) i uruchomienie go.
 - Zbudowanie obrazu i start kontenera (migracje przy starcie): `docker compose up -d --build`, w logach "Migrations
   applied" i "Seed", potem `/healthz`.
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.

@@ -66,7 +66,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** dane z fixtury dają oczekiwane liczby; raporty czytelne na 390 px.
 
 ## M6 - Wdrożenie i dane
-- [ ] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
+- [x] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
 - [x] Automatyczne migracje przy starcie
 - [ ] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
 - [ ] Eksport moich danych do JSON w `/settings`
