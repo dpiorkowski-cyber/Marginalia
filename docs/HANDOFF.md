@@ -30,7 +30,9 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: plan M6 i decyzje 1-7 zatwierdzone przez autora ("ok"). M5 zmergowane przez PR #2 (`d12269c`).
 
 ## Następny krok
-- Punkt 4 M6: `exportUserData(db, viewerId)` w `repo/export.ts`, endpoint `/settings/export`, przycisk w `/settings`,`n  testy izolacji i e2e.
+- Uruchomić `pnpm test:e2e` (nowy test eksportu), potem punkt 5 M6: README produkcyjne (instalacja, pierwszy admin,
+  `tailscale serve`, cron i Harmonogram zadań, odtworzenie, przeprowadzka) i testy ręczne M6 w `docs/TESTS-TODO.md`;
+  wtedy odhaczyć checkboxy backupu i README w ROADMAP.
 
 ## Zatwierdzony plan
 Plan M6 zatwierdzony przez autora 2026-12-08 razem z decyzjami 1-7 ("ok").
