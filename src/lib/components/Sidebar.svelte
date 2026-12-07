@@ -26,9 +26,10 @@
 		}))
 	);
 
-	// More entries (timeline, search, reports) are added as their routes are built.
+	// More entries (timeline, reports) are added as their routes are built.
 	// Hiding the admin link is cosmetic; /admin is guarded on the server.
 	const links = $derived([
+		{ href: resolve('/(app)/search'), label: pl.nav.search },
 		{ href: resolve('/(app)/works/new'), label: pl.nav.addWork },
 		{ href: resolve('/(app)/settings'), label: pl.nav.settings },
 		...(user.role === 'admin'

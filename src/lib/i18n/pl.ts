@@ -38,6 +38,7 @@ export const pl = {
 		logout: 'Wyloguj',
 		signedInAs: 'Zalogowano jako',
 		categories: 'Kategorie',
+		search: 'Wyszukiwarka',
 		engagementCount: (n: number) =>
 			`${n} ${plural(n, 'moje podejście', 'moje podejścia', 'moich podejść')}`
 	},
@@ -83,6 +84,37 @@ export const pl = {
 			finished: 'Zakończone',
 			myStatus: 'Mój status'
 		}
+	},
+	search: {
+		title: 'Wyszukiwarka',
+		text: 'Szukaj',
+		textPlaceholder: 'Tytuł, twórca, opis albo słowa z moich notatek',
+		textHint: 'Wystarczy początek słowa, polskie znaki są opcjonalne ("zolw" znajdzie "Żółw").',
+		scopeLabel: 'Zakres',
+		scopeMine: 'Tylko moje',
+		scopeAll: 'Cały katalog',
+		scopeAllHint:
+			'Szukam w całym katalogu i w moich notatkach. Status, ocena i daty dotyczą tylko zakresu "Tylko moje".',
+		category: 'Kategoria',
+		anyCategory: 'Wszystkie kategorie',
+		tags: 'Tagi (wszystkie naraz, oddzielone przecinkami)',
+		status: 'Status',
+		ratingFrom: 'Ocena od',
+		ratingTo: 'Ocena do',
+		dateFrom: 'Od dnia',
+		dateTo: 'Do dnia',
+		datesHint:
+			'Podejście pasuje, gdy jego rozpoczęcie, zakończenie albo mój wpis wypada w zakresie.',
+		submit: 'Szukaj',
+		clear: 'Wyczyść',
+		prompt: 'Wpisz tekst albo wybierz filtry.',
+		noResults: 'Nic nie znaleziono.',
+		resultCount: (n: number) => `${n} ${plural(n, 'dzieło', 'dzieła', 'dzieł')}`,
+		truncated: (n: number) => `Pokazuję pierwsze ${n}. Zawęź wyszukiwanie, aby zobaczyć resztę.`,
+		notInJournal: 'Nie w moim dzienniku',
+		hiddenWork: 'dzieło ukryte',
+		openEngagement: 'Otwórz podejście',
+		notesHeading: 'Z moich notatek'
 	},
 	validation: {
 		username: 'Login: 3-32 znaki, małe litery, cyfry, kropka, myślnik lub podkreślenie.',

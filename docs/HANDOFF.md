@@ -10,6 +10,7 @@ updated: 2026-12-07 21:15
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 4 M4. `src/lib/search-query.ts` (`parseSearchQuery`, `hasCriteria`, `searchQueryString`), `src/lib/snippet.ts` (`makeSnippet`, fragment notatki w JS), `repo/search.ts` (`search`, zakresy "tylko moje"/"cały katalog", notatki wyłącznie własne), strona `(app)/search/` (formularz GET, przełącznik zakresu jak w widoku kategorii) i link w menu. ADR-018. Testy: `search.spec.ts` (cudze notatki prywatne i `household` nigdy w wynikach, znaki specjalne, filtry, daty), `search-query.spec.ts`, `snippet.spec.ts`. `check`, `lint`, `test` (261) zielone.
 - 2026-12-07: punkt 3 M4. Ręczna migracja `drizzle/0003_fts.sql` (contentless `works_fts`, `journal_fts`, triggery insert/update/delete, wypełnienie istniejących wierszy), `src/lib/server/fts.ts` (`FTS_FOLDS`, `foldForFts`, `ftsTerms`, `toFtsQuery`, `toFtsPhrase`), `suggestWorks`/`findPossibleDuplicates` na `works_fts`. Okazało się, że tokenizer nie upraszcza też "ø", "đ", "ß", więc zamiana obejmuje ten sam zestaw co `foldText()` (ADR-017). DATA_MODEL zaktualizowany. Testy w `fts.spec.ts` (w tym migracja na bazie z danymi sprzed 0003) i `works.spec.ts`. `check`, `lint`, `test` (241) zielone.
 - 2026-11-14: punkt 2 M4. `src/lib/browse-query.ts` (`parseBrowseQuery`, `browseQueryString`, `hasFilters`; złe wartości -> domyślne), filtry w `listMyEngagementsInCategory` (status, tagi AND, ocena od-do, rok ukończenia; sortowanie aktywność/ocena/tytuł/data ukończenia, tytuł po polsku w JS) i tagi w `listCatalogWorks`; formularz GET w `<details>`, przełączniki zakresu i widoku (kafelki/tabela) zachowują pozostałe parametry. `check`, `lint`, `test` (227) zielone.
 - 2026-11-14: punkt 1 M4. `/c/[slug]` (moje podejścia / cały katalog, `?scope=all`), `repo/browse.ts` (`listMyEngagementsInCategory`, `listCatalogWorks`), `countMyEngagementsByCategory` i `getCategoryBySlug` w `repo/categories.ts`, kategorie z licznikami w menu, `plural()` w `pl.ts`. "Ostatnia aktywność" = najpóźniejsza z dat: rozpoczęcie, zakończenie, wpis; bez nich dzień utworzenia. Testy w `repo/browse.spec.ts`. `check`, `lint`, `test` (216) zielone. Uwaga: w podzapytaniach SQL w zapytaniu jednotabelowym Drizzle nie kwalifikuje kolumn nazwą tabeli.
@@ -20,7 +21,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Punkt 4 planu: `src/lib/server/repo/search.ts` + `(app)/search/` (tekst przez `toFtsQuery`, filtry, zakres "tylko moje"/"cały katalog", notatki tylko własne, fragment notatki wycinany w JS, bo FTS jest contentless), link w menu, testy izolacji cudzych notatek.
+- Punkt 5 planu: `repo/timeline.ts` + `(app)/timeline/` (moje rozpoczęcia, ukończenia/porzucenia i wpisy pogrupowane po miesiącach, po 3 miesiące z aktywnością, link "Starsze" `?before=YYYY-MM`), link w menu, testy.
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.

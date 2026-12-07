@@ -48,7 +48,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Liczniki moich podejść w menu kategorii
 - [x] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
 - [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
-- [ ] `/search`: tekst + filtry + zakres
+- [x] `/search`: tekst + filtry + zakres
 - [ ] `/timeline`: aktywność miesiącami, ładowanie starszych
 - [ ] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
 - [ ] Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3)
@@ -85,3 +85,4 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - Filtr po tagach osobistych w widoku kategorii i wyszukiwarce (M4: tylko tagi wspólne)
 - Podpowiedź przy wpisie "Domownicy" w prywatnym podejściu: od razu udostępnij całe podejście
 - Strona główna: skrót bieżącego miesiąca (SPEC 4.3; po raportach z M5)
+- Wyszukiwarka: ranking trafności zamiast kolejności alfabetycznej, stronicowanie wyników ponad 100
