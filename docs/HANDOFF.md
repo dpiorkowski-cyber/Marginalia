@@ -10,6 +10,11 @@ updated: 2026-12-07 23:50
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 3 M5. `/reports` (przekierowanie na bieżący miesiąc), `/reports/[year]/[month]`
+  (zły parametr -> 404, bez linku w przyszłe miesiące), komponenty `ReportItemList.svelte` i
+  `ReportNav.svelte` (eksport opcjonalny, dojdzie w punkcie 5), link "Raporty" w menu, teksty
+  `pl.reports` (także dla raportu rocznego). `parseYearMonth`, `yearMonthOf`, `compareMonths`. E2E: raport
+  bieżącego miesiąca pokazuje rozpoczęte dzieło i najdłuższy wpis. Link "Cały rok" dojdzie w punkcie 4.
 - 2026-12-07: punkt 2 M5. `getYearlyReport` (sumy, liczby per kategoria, top 5 per kategoria z oceną,
   aktywność 12 miesięcy, tagi wspólne i osobiste top 10 per podejście ukończone lub aktywne, rozkład ocen
   1-10). Testy w `reports.spec.ts` (w tym izolacja: cudze tagi osobiste nigdy). `check`, `lint`, `test`
@@ -23,7 +28,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Punkt 3 planu: strona `/reports/[year]/[month]`, `/reports` -> bieżący miesiąc, link w menu.
+- Punkt 4 planu: `/reports/[year]` z Chart.js (ADR), tabele pod wykresami, link "Cały rok" w raporcie
+  miesięcznym.
 
 ## Zatwierdzony plan
 Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").

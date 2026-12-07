@@ -76,6 +76,13 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	await page.goto('/timeline');
 	await expect(page.getByRole('link', { name: title }).first()).toBeVisible();
 	await expect(page.getByText(pl.timeline.events.entry).first()).toBeVisible();
+
+	// Reports: "Raporty" opens this month, where the work was started and journaled today.
+	await page.goto('/reports');
+	await expect(page).toHaveURL(/\/reports\/\d{4}\/\d{2}$/);
+	const started = page.getByRole('region', { name: pl.reports.started });
+	await expect(started.getByRole('link', { name: title })).toBeVisible();
+	await expect(page.getByRole('region', { name: pl.reports.longestEntry })).toContainText(title);
 });
 
 test('special characters in the search box do not break the page', async ({ page }) => {

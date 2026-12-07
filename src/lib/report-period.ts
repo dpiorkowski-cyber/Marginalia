@@ -19,6 +19,23 @@ export function parseReportMonth(value: string): number | null {
 	return /^(0[1-9]|1[0-2])$/.test(value) ? Number(value) : null;
 }
 
+/** Route params `[year]/[month]` as a year-month, or null. */
+export function parseYearMonth(year: string, month: string): YearMonth | null {
+	const y = parseReportYear(year);
+	const m = parseReportMonth(month);
+	return y === null || m === null ? null : { year: y, month: m };
+}
+
+/** The year-month of a `YYYY-MM-DD` day. */
+export function yearMonthOf(day: string): YearMonth {
+	return { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) };
+}
+
+/** Negative, zero or positive, like a comparator. */
+export function compareMonths(a: YearMonth, b: YearMonth): number {
+	return a.year - b.year || a.month - b.month;
+}
+
 const pad = (month: number) => String(month).padStart(2, '0');
 
 /** `YYYY-MM`. */

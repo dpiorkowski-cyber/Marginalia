@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+	compareMonths,
+	parseYearMonth,
+	yearMonthOf,
 	monthKey,
 	monthPeriod,
 	parseReportMonth,
@@ -26,6 +29,15 @@ describe('report periods', () => {
 			to: '2027-01-01'
 		});
 		expect(yearPeriod(2026)).toEqual({ from: '2026-01-01', to: '2027-01-01' });
+	});
+
+	it('reads route params and compares months', () => {
+		expect(parseYearMonth('2026', '03')).toEqual({ year: 2026, month: 3 });
+		expect(parseYearMonth('2026', '3')).toBeNull();
+		expect(parseYearMonth('1899', '01')).toBeNull();
+		expect(yearMonthOf('2026-12-07')).toEqual({ year: 2026, month: 12 });
+		expect(compareMonths({ year: 2026, month: 1 }, { year: 2025, month: 12 })).toBeGreaterThan(0);
+		expect(compareMonths({ year: 2026, month: 3 }, { year: 2026, month: 3 })).toBe(0);
 	});
 
 	it('moves between months', () => {
