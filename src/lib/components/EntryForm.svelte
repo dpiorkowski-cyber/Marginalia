@@ -66,7 +66,7 @@
 			update({ reset: false })}
 	class="space-y-3"
 >
-	<div class="grid gap-3 sm:grid-cols-4">
+	<div class="grid gap-3 {engagementPrivate ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}">
 		<label class="flex flex-col gap-1 text-sm text-stone-700">
 			{j.entryDate}
 			<input type="date" name="entryDate" value={values.entryDate} required class={inputClass} />
@@ -88,14 +88,20 @@
 				{/each}
 			</select>
 		</label>
-		<label class="flex flex-col gap-1 text-sm text-stone-700">
-			{j.visibility}
-			<select name="visibility" class={inputClass}>
-				{#each VISIBILITIES as v (v)}
-					<option value={v} selected={values.visibility === v}>{j.visibilities[v]}</option>
-				{/each}
-			</select>
-		</label>
+		{#if engagementPrivate}
+			<!-- In a private engagement the entry's own visibility has no effect (ADR-021):
+			     keep the stored value instead of offering a choice that does nothing. -->
+			<input type="hidden" name="visibility" value={values.visibility} />
+		{:else}
+			<label class="flex flex-col gap-1 text-sm text-stone-700">
+				{j.visibility}
+				<select name="visibility" class={inputClass}>
+					{#each VISIBILITIES as v (v)}
+						<option value={v} selected={values.visibility === v}>{j.visibilities[v]}</option>
+					{/each}
+				</select>
+			</label>
+		{/if}
 	</div>
 
 	{#if engagementPrivate}

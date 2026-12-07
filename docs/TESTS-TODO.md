@@ -24,15 +24,21 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
       Jak przygotować dane: w edycji podejścia ustaw datę rozpoczęcia sprzed kilku miesięcy albo dodaj wpisy
       z datami z różnych miesięcy (pole "Data" we wpisie można zmienić).
 
+### Prywatne podejście i przycisk "Udostępnij" (zmiana z 2026-12-07, ADR-021)
+
+- [ ] W prywatnym podejściu formularz "Dodaj wpis" nie ma pola "Widoczność", tylko informację, że wpisy widzisz tylko Ty.
+- [ ] Nad dziennikiem prywatnego podejścia jest informacja i przycisk "Udostępnij podejście domownikom"; po kliknięciu pojawia się potwierdzenie, a w formularzu wpisu wraca pole "Widoczność".
+- [ ] Edycja wpisu w prywatnym podejściu też nie pokazuje pola "Widoczność" i nie zmienia zapisanej widoczności.
+- [ ] Po udostępnieniu wpisy dodane wcześniej (jako "Tylko ja") nadal są niewidoczne dla innego konta.
+
 ### Domownicy (dwa konta, A i B)
 
 Sprawdzone w bazie 2026-12-07: oba podejścia konta "test" mają widoczność "Tylko ja", więc FurrPuff nic od
-niego nie widzi; to zgodne z regułami. Udostępnia się całe podejście: strona podejścia, "Edytuj podejście",
-"Widoczność: Domownicy". Wpis "Domownicy" w prywatnym podejściu zostaje prywatny.
+niego nie widzi; to zgodne z regułami. Udostępnia się całe podejście: przycisk "Udostępnij podejście
+domownikom" nad dziennikiem albo "Edytuj podejście" i "Widoczność: Domownicy".
 
-- [ ] Konto A zmienia widoczność podejścia na "Domownicy" i dodaje wpis z widocznością "Domownicy": B widzi podejście i wpis na karcie dzieła w sekcji "Domownicy".
+- [ ] Konto A udostępnia podejście i dodaje wpis z widocznością "Domownicy": B widzi podejście i wpis na karcie dzieła w sekcji "Domownicy".
 - [ ] Prywatne podejście i prywatne wpisy A są niewidoczne dla B (karta dzieła, wyszukiwarka, oś czasu).
-- [ ] Wpis "Domownicy" w prywatnym podejściu A jest niewidoczny dla B.
 - [ ] Odwrotnie: "test" widzi na karcie "Enshrouded" podejście FurrPuff i wpis "dobre" (oba "Domownicy").
 
 ## Backlog (odłożone przez autora 2026-12-07)

@@ -8,6 +8,7 @@ import {
 	deleteEngagement,
 	getMyEngagement,
 	listMyEngagementsForWork,
+	shareEngagement,
 	updateEngagement
 } from './engagements.ts';
 import {
@@ -139,6 +140,21 @@ describe('editing engagements', () => {
 		expect(deleteEngagement(db, ctx.user.id, e.id)).toBe(false);
 		expect(getMyEngagement(db, ctx.admin.id, e.id)).toBeDefined();
 		expect(listEngagementTags(db, ctx.user.id, e.id)).toEqual([]);
+	});
+
+	it('shares only the owner’s engagement and leaves its other fields alone', () => {
+		const e = createEngagement(db, ctx.user.id, { workId, status: 'in_progress' }, TODAY);
+		const others = createEngagement(db, ctx.admin.id, { workId, status: 'planned' }, TODAY);
+
+		expect(shareEngagement(db, ctx.user.id, e.id)).toBe(true);
+		expect(getMyEngagement(db, ctx.user.id, e.id)).toMatchObject({
+			visibility: 'household',
+			status: 'in_progress',
+			startedOn: TODAY
+		});
+
+		expect(shareEngagement(db, ctx.user.id, others.id)).toBe(false);
+		expect(getMyEngagement(db, ctx.admin.id, others.id)?.visibility).toBe('private');
 	});
 
 	it('refuses to link a personal tag of another user', () => {

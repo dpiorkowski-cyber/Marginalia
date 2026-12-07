@@ -105,6 +105,25 @@ export function updateEngagement(
 	});
 }
 
+/**
+ * Shares the viewer's own engagement with the household (visibility only; entries keep their
+ * own visibility, so private entries stay private). Returns false for anyone else's.
+ */
+export function shareEngagement(
+	db: Db,
+	viewerId: number,
+	id: number,
+	now: Date = new Date()
+): boolean {
+	const updated = db
+		.update(engagements)
+		.set({ visibility: 'household', updatedAt: now.toISOString() })
+		.where(and(eq(engagements.id, id), eq(engagements.userId, viewerId)))
+		.returning({ id: engagements.id })
+		.get();
+	return updated !== undefined;
+}
+
 /** Deletes the viewer's own engagement with all its entries. Returns false for anyone else's. */
 export function deleteEngagement(db: Db, viewerId: number, id: number): boolean {
 	const deleted = db

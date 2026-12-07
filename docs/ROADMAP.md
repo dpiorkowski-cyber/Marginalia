@@ -49,6 +49,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
 - [x] Menu "Moje dzieła" / "Wszystkie dzieła" z zakładkami kategorii (decyzja autora po testach, ADR-020)
 - [x] Wyszukiwarka: status z listy rozwijanej, wyniki od najnowszych (decyzja autora po testach)
+- [x] Prywatne podejście: bez wyboru widoczności wpisu, przycisk "Udostępnij podejście domownikom" (decyzja autora po testach, ADR-021)
 - [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
 - [x] `/search`: tekst + filtry + zakres
 - [x] `/timeline`: aktywność miesiącami, ładowanie starszych
@@ -85,6 +86,5 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - Dostęp w LAN bez Tailscale (wymaga ADR)
 - Tagi osobiste: autouzupełnianie w formularzu podejścia, zmiana nazwy i usuwanie nieużywanych
 - Filtr po tagach osobistych w widoku kategorii i wyszukiwarce (M4: tylko tagi wspólne)
-- Podpowiedź przy wpisie "Domownicy" w prywatnym podejściu: od razu udostępnij całe podejście
 - Strona główna: skrót bieżącego miesiąca (SPEC 4.3; po raportach z M5)
 - Wyszukiwarka: ranking trafności zamiast kolejności alfabetycznej, stronicowanie wyników ponad 100

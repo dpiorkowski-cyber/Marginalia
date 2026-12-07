@@ -9,6 +9,7 @@ import { parseIdParam } from '#lib/server/params.ts';
 import {
 	deleteEngagement,
 	getMyEngagement,
+	shareEngagement,
 	updateEngagement
 } from '#lib/server/repo/engagements.ts';
 import { isPreviewRequest, parseEntrySubmission } from '#lib/server/entry-form.ts';
@@ -93,6 +94,12 @@ export const actions: Actions = {
 			error(404, pl.errors.notFound);
 		}
 		return { entrySaved: true };
+	},
+
+	share: ({ locals, params }) => {
+		const { user, engagement } = loadMyEngagement(locals, params.id);
+		if (!shareEngagement(getDb(), user.id, engagement.id)) error(404, pl.errors.notFound);
+		return { shared: true };
 	},
 
 	delete: async ({ locals, params, request }) => {

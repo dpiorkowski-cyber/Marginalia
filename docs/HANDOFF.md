@@ -2,7 +2,7 @@
 status: phase-complete       # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
-updated: 2026-12-07 22:00
+updated: 2026-12-07 23:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,10 @@ updated: 2026-12-07 22:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: ADR-021 (decyzja autora). W prywatnym podejściu `EntryForm` nie pokazuje wyboru widoczności
+  (ukryte pole z dotychczasową wartością); nad dziennikiem informacja i przycisk "Udostępnij podejście
+  domownikom" (akcja `?/share`, `shareEngagement` w `repo/engagements.ts`, tylko właściciel, test w
+  `engagements.spec.ts`). Pomysł z "Pomysły / później" zrealizowany. Testy ręczne dopisane do TESTS-TODO.
 - 2026-12-07: punkt 9 (ADR-020). Menu: "Moje dzieła" (`/mine/[[slug]]`) i "Wszystkie dzieła"
   (`/catalog/[[slug]]`), zakładki kategorii z licznikami ("Wszystkie" domyślna), wspólny `load`
   (`src/lib/server/browse-page.ts`) i widok (`BrowseView.svelte`); `parseBrowseQuery(params, scope)` bez

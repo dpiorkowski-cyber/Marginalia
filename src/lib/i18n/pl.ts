@@ -388,7 +388,12 @@ export const pl = {
 		deleteEntry: 'Usuń wpis',
 		cancel: 'Anuluj',
 		privateEngagementNote:
-			'To podejście jest prywatne, więc jego wpisy widzisz tylko Ty, nawet z widocznością "Domownicy".',
+			'Podejście jest prywatne, więc wpisy widzisz tylko Ty. Widoczność wpisu wybierzesz po udostępnieniu podejścia.',
+		privateEngagementBanner:
+			'To podejście jest prywatne: domownicy nie widzą ani jego, ani wpisów.',
+		shareEngagement: 'Udostępnij podejście domownikom',
+		engagementShared:
+			'Podejście udostępnione. Domownicy widzą status, ocenę i daty; wpisy "Tylko ja" nadal widzisz tylko Ty. Przy wpisie możesz wybrać "Domownicy".',
 		effectivelyPrivate: 'widoczny tylko dla Ciebie (podejście prywatne)',
 		edited: 'edytowano',
 		workHidden: 'To dzieło zostało ukryte w katalogu; Twoje podejście i wpisy pozostają.'
