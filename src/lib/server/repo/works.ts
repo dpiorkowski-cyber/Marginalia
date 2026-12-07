@@ -1,7 +1,8 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { FieldDefinition, WorkExtra } from '../../catalog.ts';
 import { foldText } from '../../text.ts';
 import type { Db } from '../db/client.ts';
+import { toFtsPhrase, toFtsQuery } from '../fts.ts';
 import {
 	categories,
 	users,
@@ -12,7 +13,7 @@ import {
 } from '../db/schema.ts';
 
 // Shared catalog of works. Works are visible to every signed-in user unless hidden (deleted_at).
-// Title matching folds case and diacritics in JS; replaced by FTS5 in M4 (ADR-012).
+// Title matching goes through works_fts (ADR-017); duplicates are then confirmed with foldText().
 
 export type NewWork = {
 	categoryId: number;
@@ -152,8 +153,18 @@ export function getWorkDetails(
 	};
 }
 
-function visibleTitles(db: Db, categoryId?: number) {
-	const conditions = [isNull(works.deletedAt)];
+const TITLE_COLUMNS = ['title', 'original_title'];
+
+/** Visible works whose titles match any of the FTS5 expressions (built by fts.ts helpers). */
+function visibleTitles(db: Db, matches: string[], categoryId?: number) {
+	const conditions = [
+		isNull(works.deletedAt),
+		or(
+			...matches.map(
+				(match) => sql`${works.id} IN (SELECT rowid FROM works_fts WHERE works_fts MATCH ${match})`
+			)
+		)
+	];
 	if (categoryId !== undefined) conditions.push(eq(works.categoryId, categoryId));
 	return db
 		.select({
@@ -183,8 +194,12 @@ export function findPossibleDuplicates(
 			.map(foldText)
 			.filter(Boolean)
 	);
-	if (wanted.size === 0) return [];
-	return visibleTitles(db, input.categoryId).filter(
+	const phrases = [input.title, input.originalTitle]
+		.map((t) => (t ? toFtsPhrase(t, { columns: TITLE_COLUMNS }) : null))
+		.filter((p): p is string => p !== null);
+	if (wanted.size === 0 || phrases.length === 0) return [];
+	// FTS narrows the candidates; equality of folded titles decides.
+	return visibleTitles(db, phrases, input.categoryId).filter(
 		(w) =>
 			w.id !== input.excludeId &&
 			(wanted.has(foldText(w.title)) ||
@@ -194,16 +209,14 @@ export function findPossibleDuplicates(
 
 /** Title suggestions for autocomplete: every query word must appear in the title (prefix-first). */
 export function suggestWorks(db: Db, query: string, limit = 8): WorkMatch[] {
-	const words = foldText(query).split(' ').filter(Boolean);
-	if (words.length === 0) return [];
+	const match = toFtsQuery(query, { columns: TITLE_COLUMNS });
+	if (!match) return [];
+	const first = foldText(query).split(' ')[0];
 
-	const scored: Array<{ match: WorkMatch; score: number }> = [];
-	for (const w of visibleTitles(db)) {
-		const haystack = `${foldText(w.title)} ${w.originalTitle ? foldText(w.originalTitle) : ''}`;
-		if (!words.every((word) => haystack.includes(word))) continue;
-		const startsWith = haystack.startsWith(words[0]) ? 0 : 1;
-		scored.push({ match: w, score: startsWith });
-	}
+	const scored = visibleTitles(db, [match]).map((w) => ({
+		match: w,
+		score: foldText(w.title).startsWith(first) ? 0 : 1
+	}));
 	return scored
 		.sort((a, b) => a.score - b.score || a.match.title.localeCompare(b.match.title, 'pl'))
 		.slice(0, limit)

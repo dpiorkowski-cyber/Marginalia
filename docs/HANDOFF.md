@@ -2,7 +2,7 @@
 status: in-progress          # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
-updated: 2026-11-14 23:00
+updated: 2026-12-07 21:15
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,7 @@ updated: 2026-11-14 23:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 3 M4. Ręczna migracja `drizzle/0003_fts.sql` (contentless `works_fts`, `journal_fts`, triggery insert/update/delete, wypełnienie istniejących wierszy), `src/lib/server/fts.ts` (`FTS_FOLDS`, `foldForFts`, `ftsTerms`, `toFtsQuery`, `toFtsPhrase`), `suggestWorks`/`findPossibleDuplicates` na `works_fts`. Okazało się, że tokenizer nie upraszcza też "ø", "đ", "ß", więc zamiana obejmuje ten sam zestaw co `foldText()` (ADR-017). DATA_MODEL zaktualizowany. Testy w `fts.spec.ts` (w tym migracja na bazie z danymi sprzed 0003) i `works.spec.ts`. `check`, `lint`, `test` (241) zielone.
 - 2026-11-14: punkt 2 M4. `src/lib/browse-query.ts` (`parseBrowseQuery`, `browseQueryString`, `hasFilters`; złe wartości -> domyślne), filtry w `listMyEngagementsInCategory` (status, tagi AND, ocena od-do, rok ukończenia; sortowanie aktywność/ocena/tytuł/data ukończenia, tytuł po polsku w JS) i tagi w `listCatalogWorks`; formularz GET w `<details>`, przełączniki zakresu i widoku (kafelki/tabela) zachowują pozostałe parametry. `check`, `lint`, `test` (227) zielone.
 - 2026-11-14: punkt 1 M4. `/c/[slug]` (moje podejścia / cały katalog, `?scope=all`), `repo/browse.ts` (`listMyEngagementsInCategory`, `listCatalogWorks`), `countMyEngagementsByCategory` i `getCategoryBySlug` w `repo/categories.ts`, kategorie z licznikami w menu, `plural()` w `pl.ts`. "Ostatnia aktywność" = najpóźniejsza z dat: rozpoczęcie, zakończenie, wpis; bez nich dzień utworzenia. Testy w `repo/browse.spec.ts`. `check`, `lint`, `test` (216) zielone. Uwaga: w podzapytaniach SQL w zapytaniu jednotabelowym Drizzle nie kwalifikuje kolumn nazwą tabeli.
 - 2026-11-14: M3 sprawdzone ręcznie przez autora i na `main` (ADR-013..015). Faza 3.1: migracja npm -> pnpm
@@ -19,7 +20,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Punkt 3 planu: migracja FTS5 `drizzle/0003_fts.sql` (contentless, "ł"->"l"), `src/lib/server/fts.ts` (`foldForFts`, `toFtsQuery`), `suggestWorks`/`findPossibleDuplicates` na `works_fts`, aktualizacja DATA_MODEL i ADR.
+- Punkt 4 planu: `src/lib/server/repo/search.ts` + `(app)/search/` (tekst przez `toFtsQuery`, filtry, zakres "tylko moje"/"cały katalog", notatki tylko własne, fragment notatki wycinany w JS, bo FTS jest contentless), link w menu, testy izolacji cudzych notatek.
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.
@@ -82,3 +83,5 @@ Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`
 ## Blokery / do sprawdzenia przez autora
 - Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3), po punkcie 1.
 - Niesprawdzone z fazy 3: autostart Docker Desktop w `SKRYPTY\start.bat docker`.
+- Po pobraniu `phase-4`: `pnpm db:migrate` na własnej bazie (migracja 0003 wypełnia FTS istniejącymi danymi);
+  potem w formularzu dodawania dzieła sprawdzić podpowiedzi typu "lodz" -> "Łódź".

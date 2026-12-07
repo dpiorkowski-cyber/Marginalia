@@ -133,17 +133,20 @@ Indeksy: `(user_id, entry_date)`, `(engagement_id, entry_date)`.
 ```sql
 CREATE VIRTUAL TABLE works_fts USING fts5(
   title, original_title, creator, description,
-  content='works', content_rowid='id',
-  tokenize = "unicode61 remove_diacritics 2"
+  content = '', contentless_delete = 1,
+  tokenize = 'unicode61 remove_diacritics 2'
 );
 CREATE VIRTUAL TABLE journal_fts USING fts5(
   body_md,
-  content='journal_entries', content_rowid='id',
-  tokenize = "unicode61 remove_diacritics 2"
+  content = '', contentless_delete = 1,
+  tokenize = 'unicode61 remove_diacritics 2'
 );
 ```
-- Triggery `AFTER INSERT / UPDATE / DELETE` utrzymują obie tabele w synchronizacji (wzorzec external content z dokumentacji SQLite). Tworzone w migracji SQL (drizzle-kit nie generuje FTS, więc to jest migracja ręczna, opisana w DECISIONS).
-- `toFtsQuery(input)`: dzieli tekst na słowa, usuwa znaki specjalne FTS, każde słowo opakowuje w cudzysłów i dodaje `*` (prefiks), a słowa łączy przez AND.
+- Tabele **contentless** (ADR-017): `rowid` = `works.id` / `journal_entries.id`, z FTS czytamy tylko `rowid`, treść zawsze z tabel źródłowych.
+- Tokenizer nie zamienia liter `ł Ł ø Ø đ Đ ß`, więc triggery zapisują tekst po zamianie na `l L o O d D ss` (zagnieżdżone `replace()`). Ta sama zamiana jest w `foldForFts()` (`src/lib/server/fts.ts`, `FTS_FOLDS`); test pilnuje zgodności z migracją.
+- Triggery `AFTER INSERT / UPDATE OF ... / DELETE` (usunięcie + wstawienie przy zmianie) utrzymują obie tabele w synchronizacji, także przy kaskadowym usunięciu wpisów. Migracja `drizzle/0003_fts.sql` jest ręczna (drizzle-kit nie generuje FTS) i wypełnia tabele istniejącymi wierszami.
+- `toFtsQuery(input, { columns })`: dzieli tekst na słowa (litery i cyfry, maks. 16), stosuje `foldForFts()`, każde słowo opakowuje w cudzysłów i dodaje `*` (prefiks), słowa łączy przez AND; opcjonalnie zawęża do kolumn (`{title original_title} : (...)`). Dla tekstu bez słów zwraca `null` i zapytania nie wykonujemy. `toFtsPhrase()` buduje frazę bez prefiksu (kandydaci na duplikaty).
+- Ukryte dzieła (`deleted_at`) są w indeksie; filtrujemy je przy złączeniu z `works`.
 - Wyniki z `journal_fts` **zawsze** łączone z `journal_entries` i filtrowane po `user_id = viewer` (w trybie "tylko moje").
 - Do rozważenia przy optymalizacji: `prefix='2 3'` w definicji FTS.
 

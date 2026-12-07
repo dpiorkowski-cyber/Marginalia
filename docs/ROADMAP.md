@@ -47,7 +47,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M4 - Nawigacja, listy, wyszukiwanie, oś czasu
 - [x] Liczniki moich podejść w menu kategorii
 - [x] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
-- [ ] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
+- [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
 - [ ] `/search`: tekst + filtry + zakres
 - [ ] `/timeline`: aktywność miesiącami, ładowanie starszych
 - [ ] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
