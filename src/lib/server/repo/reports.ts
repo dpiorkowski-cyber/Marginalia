@@ -1,5 +1,12 @@
 import { sql, type SQL } from 'drizzle-orm';
-import { monthPeriod, type Period, type YearMonth } from '../../report-period.ts';
+import { RATING_MAX, RATING_MIN } from '../../journal.ts';
+import {
+	monthKey,
+	monthPeriod,
+	yearPeriod,
+	type Period,
+	type YearMonth
+} from '../../report-period.ts';
 import { makeExcerpt } from '../../snippet.ts';
 import type { Db } from '../db/client.ts';
 
@@ -209,5 +216,177 @@ export function getMonthlyReport(db: Db, viewerId: number, ym: YearMonth): Month
 		averageRating: averageRating(rated),
 		ratedCount: rated.length,
 		topRated: rated.sort(byRank)[0] ?? null
+	};
+}
+
+// Yearly report.
+
+export const TOP_PER_CATEGORY = 5;
+export const TOP_TAGS = 10;
+
+export type CategoryCounts = {
+	categoryId: number;
+	categoryName: string;
+	completed: number;
+	started: number;
+	dropped: number;
+};
+
+export type MonthActivity = { month: string; completed: number; entries: number };
+export type TagCount = { name: string; count: number };
+export type RatingCount = { rating: number; count: number };
+
+export type YearlyReport = {
+	year: number;
+	period: Period;
+	totals: {
+		completed: number;
+		started: number;
+		dropped: number;
+		entries: number;
+		averageRating: number | null;
+		ratedCount: number;
+	};
+	/** Categories with any completed, started or dropped engagement, in category order. */
+	byCategory: CategoryCounts[];
+	/** Best rated completions per category (rated only), at most TOP_PER_CATEGORY each. */
+	topByCategory: CategoryGroup[];
+	/** January to December, months without activity included. */
+	activity: MonthActivity[];
+	sharedTags: TagCount[];
+	personalTags: TagCount[];
+	/** Completed in the year with a rating, for every rating RATING_MIN..RATING_MAX. */
+	ratings: RatingCount[];
+};
+
+/** The viewer's engagements completed in the period or with an entry in it (each once). */
+const countedIn = (viewerId: number, period: Period) => sql`
+	(${completedIn(period)}) or exists (
+		select 1 from journal_entries je
+		where je.engagement_id = e.id and je.user_id = ${viewerId}
+			and ${inPeriod(sql`je.entry_date`, period)}
+	)
+`;
+
+/** Most frequent first, ties by the Polish name. */
+function topTags(rows: TagCount[]): TagCount[] {
+	return rows
+		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pl'))
+		.slice(0, TOP_TAGS);
+}
+
+function sharedTagCounts(db: Db, viewerId: number, period: Period): TagCount[] {
+	return topTags(
+		db.all<TagCount>(sql`
+			select t.name, count(distinct e.id) as count
+			from engagements e
+			join work_tags wt on wt.work_id = e.work_id
+			join tags t on t.id = wt.tag_id
+			where e.user_id = ${viewerId} and (${countedIn(viewerId, period)})
+			group by t.name
+		`)
+	);
+}
+
+function personalTagCounts(db: Db, viewerId: number, period: Period): TagCount[] {
+	return topTags(
+		db.all<TagCount>(sql`
+			select pt.name, count(distinct e.id) as count
+			from engagements e
+			join engagement_personal_tags ept on ept.engagement_id = e.id
+			join personal_tags pt on pt.id = ept.personal_tag_id and pt.user_id = ${viewerId}
+			where e.user_id = ${viewerId} and (${countedIn(viewerId, period)})
+			group by pt.name
+		`)
+	);
+}
+
+function monthlyActivity(db: Db, viewerId: number, year: number): MonthActivity[] {
+	const period = yearPeriod(year);
+	const completed = db.all<{ month: string; count: number }>(sql`
+		select substr(e.finished_on, 1, 7) as month, count(*) as count
+		from engagements e
+		where e.user_id = ${viewerId} and ${completedIn(period)}
+		group by month
+	`);
+	const entries = db.all<{ month: string; count: number }>(sql`
+		select substr(je.entry_date, 1, 7) as month, count(*) as count
+		from journal_entries je
+		where je.user_id = ${viewerId} and ${inPeriod(sql`je.entry_date`, period)}
+		group by month
+	`);
+	const lookup = (rows: { month: string; count: number }[], month: string) =>
+		rows.find((row) => row.month === month)?.count ?? 0;
+	return Array.from({ length: 12 }, (_, index) => {
+		const month = monthKey({ year, month: index + 1 });
+		return { month, completed: lookup(completed, month), entries: lookup(entries, month) };
+	});
+}
+
+/** The viewer's report for one calendar year. */
+export function getYearlyReport(db: Db, viewerId: number, year: number): YearlyReport {
+	const period = yearPeriod(year);
+	const completed = myEngagements(db, viewerId, sql`e.finished_on`, completedIn(period));
+	const started = myEngagements(db, viewerId, sql`e.started_on`, startedIn(period));
+	const dropped = myEngagements(db, viewerId, sql`e.finished_on`, droppedIn(period));
+
+	const counts = new Map<number, CategoryCounts & { sort: number }>();
+	const tally = (rows: ReportItemRow[], key: 'completed' | 'started' | 'dropped') => {
+		for (const { categorySort, item } of rows) {
+			const { categoryId, categoryName } = item.work;
+			let entry = counts.get(categoryId);
+			if (!entry) {
+				entry = {
+					categoryId,
+					categoryName,
+					sort: categorySort,
+					completed: 0,
+					started: 0,
+					dropped: 0
+				};
+				counts.set(categoryId, entry);
+			}
+			entry[key] += 1;
+		}
+	};
+	tally(completed, 'completed');
+	tally(started, 'started');
+	tally(dropped, 'dropped');
+
+	const rated = completed.filter((row) => row.item.rating !== null);
+	const ratedItems = rated.map((row) => row.item);
+	const { entries } = countEntries(db, viewerId, period);
+
+	return {
+		year,
+		period,
+		totals: {
+			completed: completed.length,
+			started: started.length,
+			dropped: dropped.length,
+			entries,
+			averageRating: averageRating(ratedItems),
+			ratedCount: ratedItems.length
+		},
+		byCategory: [...counts.values()]
+			.sort((a, b) => a.sort - b.sort || a.categoryId - b.categoryId)
+			.map(({ categoryId, categoryName, completed, started, dropped }) => ({
+				categoryId,
+				categoryName,
+				completed,
+				started,
+				dropped
+			})),
+		topByCategory: groupByCategory(rated, byRank).map((group) => ({
+			...group,
+			items: group.items.slice(0, TOP_PER_CATEGORY)
+		})),
+		activity: monthlyActivity(db, viewerId, year),
+		sharedTags: sharedTagCounts(db, viewerId, period),
+		personalTags: personalTagCounts(db, viewerId, period),
+		ratings: Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, index) => {
+			const rating = RATING_MIN + index;
+			return { rating, count: ratedItems.filter((item) => item.rating === rating).length };
+		})
 	};
 }

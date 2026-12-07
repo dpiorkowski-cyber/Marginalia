@@ -10,6 +10,10 @@ updated: 2026-12-07 23:50
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 2 M5. `getYearlyReport` (sumy, liczby per kategoria, top 5 per kategoria z oceną,
+  aktywność 12 miesięcy, tagi wspólne i osobiste top 10 per podejście ukończone lub aktywne, rozkład ocen
+  1-10). Testy w `reports.spec.ts` (w tym izolacja: cudze tagi osobiste nigdy). `check`, `lint`, `test`
+  zielone.
 - 2026-12-07: punkt 1 M5. `src/lib/report-period.ts` (`parseReportYear`, `parseReportMonth`, `monthPeriod`,
   `yearPeriod`, `shiftMonth`, `monthKey`), `repo/reports.ts` (`getMonthlyReport`, `byRank`, `byDay`,
   `averageRating`; surowe SQL z parametrami, zawsze `user_id = viewer`), fixtura
@@ -19,7 +23,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Punkt 2 planu: `getYearlyReport` w `repo/reports.ts` + testy na tej samej fixturze.
+- Punkt 3 planu: strona `/reports/[year]/[month]`, `/reports` -> bieżący miesiąc, link w menu.
 
 ## Zatwierdzony plan
 Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").
