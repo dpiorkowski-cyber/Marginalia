@@ -84,7 +84,7 @@ Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`
 
 
 ## Blokery / do sprawdzenia przez autora
-Testy ręczne autora są w `TESTS-TODO.md` (zaliczone przenoszone do `TESTS-DONE.md`). Przed merge do `main`
+Testy ręczne autora są w `docs/TESTS-TODO.md` (zaliczone przenoszone do `docs/TESTS-DONE.md`). Przed merge do `main`
 wszystkie punkty fazy 4, w tym test "Domownicy" na dwóch kontach (punkt 7 planu).
 - Lokalna baza `data/marginalia.db` jest już po migracji 0003; `@playwright/test` i Chromium zainstalowane.
 - Na innym komputerze po pobraniu `phase-4`: `pnpm install`, `pnpm exec playwright install chromium`,
