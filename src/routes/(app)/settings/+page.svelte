@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
 
@@ -92,4 +93,14 @@
 			<button class={buttonClass}>{pl.settings.savePassword}</button>
 		</form>
 	</section>
+
+	{#if !data.mustChangePassword}
+		<section class="space-y-4 rounded-lg border border-stone-200 bg-white p-6">
+			<h2 class="text-lg font-medium text-stone-900">{pl.settings.exportHeading}</h2>
+			<p class="text-sm text-stone-600">{pl.settings.exportDescription}</p>
+			<a href={resolve('/(app)/settings/export')} download class="inline-block {buttonClass}"
+				>{pl.settings.exportDownload}</a
+			>
+		</section>
+	{/if}
 </div>

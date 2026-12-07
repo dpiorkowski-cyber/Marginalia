@@ -69,13 +69,14 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
 - [x] Automatyczne migracje przy starcie
 - [ ] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
-- [ ] Eksport moich danych do JSON w `/settings`
+- [x] Eksport moich danych do JSON w `/settings`
 - [ ] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host
 **Akceptacja:** świeża instalacja z README od zera do działającej aplikacji przez `*.ts.net`; odtworzenie z backupu działa.
 
 ---
 
 ## Pomysły / później
+- `scripts/export-user.ts`: eksport JSON jednego użytkownika z CLI (w M6 wystarczył eksport w `/settings`, ADR-026)
 - Okładki (upload z walidacją typu i rozmiaru albo pobieranie z API)
 - Scalanie duplikatów dzieł (admin)
 - Raport domowy: wspólnie obejrzane, zgodność ocen

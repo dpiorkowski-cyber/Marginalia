@@ -327,7 +327,11 @@ export const pl = {
 		savePassword: 'Zmień hasło',
 		passwordSaved: 'Hasło zmienione. Pozostałe sesje zostały wylogowane.',
 		currentPasswordInvalid: 'Obecne hasło jest nieprawidłowe.',
-		passwordUnchanged: 'Nowe hasło musi się różnić od obecnego.'
+		passwordUnchanged: 'Nowe hasło musi się różnić od obecnego.',
+		exportHeading: 'Eksport moich danych',
+		exportDescription:
+			'Plik JSON z Twoimi podejściami (razem z danymi dzieł), wpisami dziennika i tagami osobistymi. Także prywatnymi.',
+		exportDownload: 'Pobierz moje dane (JSON)'
 	},
 	adminUsers: {
 		title: 'Użytkownicy',

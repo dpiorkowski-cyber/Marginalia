@@ -166,6 +166,28 @@ test('reports export to Markdown and fit the screen', async ({ page, request }) 
 	expect((await page.goto('/reports/2026/13'))?.status()).toBe(404);
 });
 
+test('exports my data as JSON from the settings', async ({ page, request }) => {
+	await signIn(page, 'bob');
+	await page.goto('/settings');
+	const download = page.waitForEvent('download');
+	await page.getByRole('link', { name: pl.settings.exportDownload }).click();
+	const file = await download;
+	expect(file.suggestedFilename()).toMatch(/^marginalia-eksport-bob-\d{8}\.json$/);
+	const chunks = await (await file.createReadStream()).toArray();
+	const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+	expect(data).toMatchObject({
+		format: 'marginalia-export',
+		version: 1,
+		user: { username: 'bob' }
+	});
+	// Bob's own work from the first test is there; Ala's private notes never are.
+	expect(JSON.stringify(data)).not.toContain('tajemnica');
+
+	const response = await request.get('/settings/export', { maxRedirects: 0 });
+	expect(response.status()).toBe(303);
+	expect(response.headers().location).toMatch(/^\/login\b/);
+});
+
 test('the menu works as a drawer on a phone', async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== 'phone', 'Drawer only on narrow screens');
 	await signIn(page, 'bob');

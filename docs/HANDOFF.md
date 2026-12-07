@@ -2,7 +2,7 @@
 status: in-progress  # in-progress | blocked | phase-complete
 phase: 6
 branch: phase-6
-updated: 2026-12-08 13:45
+updated: 2026-12-08 14:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,11 @@ updated: 2026-12-08 13:45
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-08: punkt 4 M6. `repo/export.ts` (`exportUserData`, `exportFileName`), endpoint `/settings/export`, sekcja
+  "Eksport moich danych" w `/settings` (ukryta przy haśle tymczasowym), teksty w `pl.settings`. ADR-026, ARCHITECTURE
+  bez `export-user.ts` (do "Pomysły / później"). Testy: zawartość, izolacja (cudze dane `household` nigdy), ukryte
+  dzieło, pusty użytkownik. `check`, `lint`, `test` (316) zielone. Dopisany e2e `exports my data as JSON from the
+  settings` - **jeszcze nieuruchomiony** (`pnpm test:e2e` do zrobienia na starcie następnej sesji).
 - 2026-12-08: punkt 3 M6. `src/lib/server/backup.ts` (`backupFileName`, `selectBackupsToDelete`, `runBackup`: kopia
   przez `db.backup()` do `*.partial` i rename, potem retencja), `scripts/backup.ts`, `pnpm backup`, `formatTime` w
   `dates.ts`. ADR-025. Odstępstwa od planu: `BACKUP_DIR` tylko w skrypcie (nie w `env.ts`, aplikacja go nie używa),
