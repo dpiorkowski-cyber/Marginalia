@@ -2,7 +2,7 @@
 status: in-progress  # in-progress | blocked | phase-complete
 phase: 6
 branch: phase-6
-updated: 2026-12-08 13:00
+updated: 2026-12-08 13:45
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,11 @@ updated: 2026-12-08 13:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-08: punkt 3 M6. `src/lib/server/backup.ts` (`backupFileName`, `selectBackupsToDelete`, `runBackup`: kopia
+  przez `db.backup()` do `*.partial` i rename, potem retencja), `scripts/backup.ts`, `pnpm backup`, `formatTime` w
+  `dates.ts`. ADR-025. Odstępstwa od planu: `BACKUP_DIR` tylko w skrypcie (nie w `env.ts`, aplikacja go nie używa),
+  retencja bez parametru `now` (liczy dni i miesiące, które mają kopię). Testy: retencja, odtworzenie danych z kopii
+  działającej bazy WAL, brak bazy. Checkbox backupu w ROADMAP odhaczę po instrukcji crona w README (punkt 5).
 - 2026-12-08: punkt 2 M6. README: budowanie obrazu natywnie (`docker compose up -d --build`) i przez `buildx` dla
   innej architektury lub obu naraz (`--load`, `docker save | ssh ... docker load`, `--push`). Dockerfile bez zmian:
   `node:24-bookworm-slim` ma amd64 i arm64, `better-sqlite3` kompiluje się w etapie build docelowej architektury.
@@ -20,7 +25,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: plan M6 i decyzje 1-7 zatwierdzone przez autora ("ok"). M5 zmergowane przez PR #2 (`d12269c`).
 
 ## Następny krok
-- Punkt 3 M6: `scripts/backup.ts`, `BACKUP_DIR` w `env.ts`, retencja w `src/lib/server/backup.ts` z testami.
+- Punkt 4 M6: `exportUserData(db, viewerId)` w `repo/export.ts`, endpoint `/settings/export`, przycisk w `/settings`,`n  testy izolacji i e2e.
 
 ## Zatwierdzony plan
 Plan M6 zatwierdzony przez autora 2026-12-08 razem z decyzjami 1-7 ("ok").

@@ -22,9 +22,14 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
 	hourCycle: 'h23'
 });
 
+/** A moment's time of day as `09:05` in `APP_TIME_ZONE`. */
+export function formatTime(moment: Date): string {
+	return timeFormatter.format(moment);
+}
+
 /** A moment as `13.11.2026, 09:05` in `APP_TIME_ZONE`. */
 export function formatDateTime(moment: Date): string {
-	return `${formatDay(todayIso(moment))}, ${timeFormatter.format(moment)}`;
+	return `${formatDay(todayIso(moment))}, ${formatTime(moment)}`;
 }
 
 /** Formats a `YYYY-MM-DD` day date for display, e.g. `13.11.2026`. */

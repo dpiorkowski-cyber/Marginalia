@@ -99,8 +99,8 @@ Jeśli potrzebny jest dostęp bez Tailscale w LAN (`http://192.168.x.x:7228`), t
 - **Przeprowadzka na inny host:** zatrzymaj kontener, skopiuj katalog `data/`, na nowym hoście `docker compose up -d` i `tailscale serve`. Po przeniesieniu nazwy maszyny w Tailscale `ORIGIN` zostaje bez zmian.
 
 ## Backup
-- `scripts/backup.ts` używa SQLite online backup API (`db.backup()` w better-sqlite3), więc kopia jest spójna przy działającej aplikacji. Plik ma nazwę `marginalia-YYYYMMDD-HHmm.db`, a skrypt trzyma 14 dziennych i 12 miesięcznych kopii.
-- Uruchamiany z crona hosta: `docker compose exec app node build/scripts/backup.js` (lub Harmonogram zadań na Windows).
+- `scripts/backup.ts` (`pnpm backup`, logika w `src/lib/server/backup.ts`) używa SQLite online backup API (`db.backup()` w better-sqlite3), więc kopia jest spójna przy działającej aplikacji. Plik ma nazwę `marginalia-YYYYMMDD-HHmm.db` (czas polski), a skrypt trzyma najnowszą kopię z 14 ostatnich dni i z 12 ostatnich miesięcy (ADR-025).
+- Uruchamiany z crona hosta: `docker compose exec app node scripts/backup.ts` (lub Harmonogram zadań na Windows).
 - Zalecane: synchronizacja `data/backups` poza maszynę (NAS, dysk zewnętrzny).
 
 ## Testy
