@@ -43,3 +43,10 @@ Testy przeniesione z `TESTS-TODO.md` po oznaczeniu `[x]`, z datą przeniesienia.
 - [x] "Wszystkie dzieła": filtr "Mój status" (w tym "Nie w moim dzienniku") i tagi działają; przy zmianie zakładki zostają.
 - [x] "Wszystkie dzieła": domyślnie najnowsze dzieła na górze; sortowanie "Tytuł" (polskie litery) i "Rok wydania" (dzieła bez roku na końcu).
 - [x] Wyszukiwarka: pola "Kategoria", "Tagi" i "Status" są w jednej linii.
+
+### Zaliczone przez autora 2026-12-07 (czwarta runda)
+
+- [x] "Moje dzieła": zaznaczenie statusu i zmiana sortowania od razu odświeżają listę; panel filtrów zostaje otwarty, strona nie skacze na górę.
+- [x] "Wszystkie dzieła": "Mój status" i sortowanie działają od razu; po powrocie do "Dowolny" panel filtrów zostaje otwarty.
+- [x] Wyszukiwarka: zmiana "Kategoria" lub "Status" od razu odświeża wyniki.
+- [x] Pola tekstowe (tagi, ocena, rok, daty) nadal zatwierdza się przyciskiem albo Enterem.

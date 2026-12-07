@@ -2,7 +2,7 @@
 status: phase-complete       # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
-updated: 2026-12-07 23:00
+updated: 2026-12-07 23:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -56,8 +56,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Autor: testy ręczne z `docs/TESTS-TODO.md` (sekcja fazy 4), potem merge `phase-4` do `main`.
-  Następna faza: M5 (raporty), plan przez `/milestone`.
+- Autor: merge `phase-4` do `main` (wszystkie testy ręczne fazy 4 zaliczone 2026-12-07; w TESTS-TODO
+  został tylko backlog). Następna faza: M5 (raporty), gałąź `phase-5` z `main`, plan przez `/milestone`.
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.
@@ -129,8 +129,8 @@ Dopisane przez autora 2026-12-07 po testach ręcznych:
 
 
 ## Blokery / do sprawdzenia przez autora
-Testy ręczne autora są w `docs/TESTS-TODO.md` (zaliczone przenoszone do `docs/TESTS-DONE.md`). Przed merge do `main`
-wszystkie punkty fazy 4, w tym test "Domownicy" na dwóch kontach (punkt 7 planu).
+Testy ręczne fazy 4 zaliczone (`docs/TESTS-DONE.md`); w `docs/TESTS-TODO.md` został backlog odłożony przez
+autora (bez JS, telefon, Safari, Docker).
 - Lokalna baza `data/marginalia.db` jest już po migracji 0003; `@playwright/test` i Chromium zainstalowane.
 - Na innym komputerze po pobraniu `phase-4`: `pnpm install`, `pnpm exec playwright install chromium`,
   `pnpm db:migrate`.
