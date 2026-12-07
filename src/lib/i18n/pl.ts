@@ -39,6 +39,7 @@ export const pl = {
 		signedInAs: 'Zalogowano jako',
 		categories: 'Kategorie',
 		search: 'Wyszukiwarka',
+		timeline: 'Oś czasu',
 		engagementCount: (n: number) =>
 			`${n} ${plural(n, 'moje podejście', 'moje podejścia', 'moich podejść')}`
 	},
@@ -115,6 +116,37 @@ export const pl = {
 		hiddenWork: 'dzieło ukryte',
 		openEngagement: 'Otwórz podejście',
 		notesHeading: 'Z moich notatek'
+	},
+	timeline: {
+		title: 'Oś czasu',
+		intro: 'Moja aktywność miesiąc po miesiącu: rozpoczęcia, ukończenia, porzucenia i wpisy.',
+		empty: 'Nie ma jeszcze aktywności. Rozpocznij podejście albo dodaj wpis, a pojawią się tutaj.',
+		emptyOlder: 'Nie ma starszej aktywności.',
+		older: 'Starsze',
+		newest: 'Wróć do najnowszych',
+		hiddenWork: 'dzieło ukryte',
+		events: {
+			started: 'Rozpoczęte',
+			completed: 'Ukończone',
+			dropped: 'Porzucone',
+			entry: 'Wpis'
+		},
+		monthNames: [
+			'styczeń',
+			'luty',
+			'marzec',
+			'kwiecień',
+			'maj',
+			'czerwiec',
+			'lipiec',
+			'sierpień',
+			'wrzesień',
+			'październik',
+			'listopad',
+			'grudzień'
+		],
+		monthHeading: (name: string, year: string) => `${name} ${year}`,
+		eventCount: (n: number) => `${n} ${plural(n, 'zdarzenie', 'zdarzenia', 'zdarzeń')}`
 	},
 	validation: {
 		username: 'Login: 3-32 znaki, małe litery, cyfry, kropka, myślnik lub podkreślenie.',
