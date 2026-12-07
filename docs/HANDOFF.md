@@ -1,8 +1,8 @@
 ---
-status: phase-complete  # in-progress | blocked | phase-complete
-phase: 5
-branch: phase-5
-updated: 2026-12-08 10:30
+status: blocked  # in-progress | blocked | phase-complete
+phase: 6
+branch: phase-6
+updated: 2026-12-08 12:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,92 +10,71 @@ updated: 2026-12-08 10:30
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-12-08: testy ręczne M5 zaliczone (`docs/TESTS-DONE.md`, telefon do backlogu). Na prośbę autora eksport ma pod
-  tytułem "Wygenerowano: DD.MM.RRRR, GG:MM" (`formatDateTime` w `dates.ts`, strefa `Europe/Warsaw`), żeby odróżnić
-  stare pobrane pliki. `check`, `lint`, `test` (302), `test:e2e` (9) zielone.
-- 2026-12-08: punkt 6 M5. E2E `reports export to Markdown and fit the screen` (pobranie `.md` miesiąca i roku,
-  brak przewijania w bok na 1280 i 390 px, eksport bez sesji -> 303 na `/login`, zły miesiąc -> 404).
-  ARCHITECTURE: drzewo tras i plików. Testy ręczne M5 w `docs/TESTS-TODO.md`. `check`, `lint`, `test`,
-  `test:e2e` zielone. Faza zakończona w zakresie bez zasobów autora.
-- 2026-12-07: punkt 5 M5. `src/lib/server/report-markdown.ts` (w `server/`, nie w `src/lib/` jak w planie:
-  używa typów repozytorium i tylko endpointów; `monthlyReportMarkdown`, `yearlyReportMarkdown`,
-  `escapeMarkdown` dla tekstu użytkownika, `reportFileName`, `markdownDownloadHeaders`), endpointy
-  `reports/[year]/export` i `reports/[year]/[month]/export` (`requireUser`, zły parametr -> 404,
-  `attachment`), link "Pobierz jako Markdown" w `ReportNav`. Testy w `report-markdown.spec.ts` (w tym
-  escapowanie linków i HTML w tytułach).
-- 2026-12-07: punkt 4 M5. `chart.js` 4.6 (ADR-023), `BarChart.svelte` (dynamiczny import, tabela w
-  `<details>` jako zapas), `/reports/[year]` (sumy, tabela per kategoria, dwa wykresy aktywności zamiast
-  jednego z dwiema seriami - ADR-022 poprawiony, top 5, rozkład ocen, tagi, linki do miesięcy do bieżącego),
-  link "Cały rok" w raporcie miesięcznym. E2E: 3 wykresy narysowane, brak błędów w konsoli (CSP).
-  Zrzuty 1280 i 390 px obejrzane (poprawione: etykiety miesięcy poziomo, ciaśniejsza tabela na telefonie).
-- 2026-12-07: punkt 3 M5. `/reports` (przekierowanie na bieżący miesiąc), `/reports/[year]/[month]`
-  (zły parametr -> 404, bez linku w przyszłe miesiące), komponenty `ReportItemList.svelte` i
-  `ReportNav.svelte` (eksport opcjonalny, dojdzie w punkcie 5), link "Raporty" w menu, teksty
-  `pl.reports` (także dla raportu rocznego). `parseYearMonth`, `yearMonthOf`, `compareMonths`. E2E: raport
-  bieżącego miesiąca pokazuje rozpoczęte dzieło i najdłuższy wpis. Link "Cały rok" dojdzie w punkcie 4.
-- 2026-12-07: punkt 2 M5. `getYearlyReport` (sumy, liczby per kategoria, top 5 per kategoria z oceną,
-  aktywność 12 miesięcy, tagi wspólne i osobiste top 10 per podejście ukończone lub aktywne, rozkład ocen
-  1-10). Testy w `reports.spec.ts` (w tym izolacja: cudze tagi osobiste nigdy). `check`, `lint`, `test`
-  zielone.
-- 2026-12-07: punkt 1 M5. `src/lib/report-period.ts` (`parseReportYear`, `parseReportMonth`, `monthPeriod`,
-  `yearPeriod`, `shiftMonth`, `monthKey`), `repo/reports.ts` (`getMonthlyReport`, `byRank`, `byDay`,
-  `averageRating`; surowe SQL z parametrami, zawsze `user_id = viewer`), fixtura
-  `testing/report-fixture.ts` (granice miesiąca i roku, ukryte dzieło, dane ali `household`),
-  `makeExcerpt()` w `snippet.ts` (wspólne z osią czasu). ADR-022. Testy w `reports.spec.ts`,
-  `report-period.spec.ts`.
-- 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
+- 2026-12-08: M5 zmergowane do `main` przez PR #2 (`d12269c`). Gałąź `phase-6` założona z `main`. Przeczytane pliki
+  wdrożenia (Dockerfile, compose, README, `migrate.ts`, `seed.ts`, `env.ts`, `create-user.ts`) i ADR-007..011.
+  Propozycja planu M6 poniżej, czeka na akceptację autora. Kodu M6 brak.
+- Faza 5 (raporty) zakończona: szczegóły w historii gita i w `docs/DECISIONS.md` (ADR-022, ADR-023).
 
 ## Następny krok
-- Autor: PR `phase-5` -> `main` i merge (testy ręczne M5 zaliczone; do rzutu oka: linia "Wygenerowano" w eksporcie).
-  Następna faza: M6 (wdrożenie i dane), plan przez `/milestone`.
+- Autor: akceptacja (albo poprawki) planu M6 i decyzji 1-7 z sekcji "Proponowany plan".
+- Po akceptacji: przenieść plan do "Zatwierdzony plan", `status: in-progress`, zacząć od punktu 1.
 
 ## Zatwierdzony plan
-Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").
-M5 - Raporty. Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`, ROADMAP, HANDOFF.
+Brak (plan M6 czeka na akceptację).
 
-1. **Raport miesięczny - zapytania** (`feat: add monthly report queries`): `src/lib/server/repo/reports.ts`
-   z `getMonthlyReport(db, viewerId, month)`: ukończone (po kategoriach, z oceną), rozpoczęte, porzucone,
-   liczba aktywnych podejść, liczba wpisów, najdłuższy wpis, średnia ocena ukończonych, najwyżej oceniona
-   pozycja. Wyłącznie `user_id = viewerId`. `src/lib/report-period.ts`: walidacja `YYYY` i `YYYY-MM`, granice
-   okresu (`>= 'YYYY-MM-01' AND < następny miesiąc`). Fixtura `src/lib/server/testing/report-fixture.ts`
-   (dwóch użytkowników, dane w kilku miesiącach, granice miesięcy i roku). Testy każdej miary i izolacji.
-2. **Raport roczny - zapytania** (`feat: add yearly report queries`): `getYearlyReport(db, viewerId, year)`:
-   liczby per kategoria (ukończone, rozpoczęte, porzucone), top 5 per kategoria, aktywność per miesiąc
-   (ukończone + wpisy, 12 miesięcy także pustych), najczęstsze tagi wspólne i osobiste (top 10 każdych),
-   rozkład ocen 1-10 ukończonych. Testy każdej miary; tagi osobiste innych użytkowników nigdy w wyniku.
-3. **Strona `/reports/[year]/[month]`** (`feat: add monthly report page`): `load` z `requireUser`, zły
-   parametr -> 404; nawigacja poprzedni/następny miesiąc i link do roku; `/reports` przekierowuje na bieżący
-   miesiąc; link "Raporty" w menu; teksty w `pl.ts`. Działa bez JS, od 360 px.
-4. **Strona `/reports/[year]` z wykresami** (`feat: add yearly report page with charts`): Chart.js (nowa
-   zależność, ADR), komponent `src/lib/components/BarChart.svelte` (import tylko potrzebnych modułów
-   Chart.js, render w `onMount`); pod każdym wykresem tabela z tymi samymi liczbami (bez JS i dla czytników
-   ekranu). Linki do 12 miesięcy, poprzedni/następny rok.
-5. **Eksport do Markdowna** (`feat: export reports to markdown`): `src/lib/report-markdown.ts` (czyste
-   funkcje `monthlyReportMarkdown`, `yearlyReportMarkdown`, escapowanie znaków Markdowna w tytułach) +
-   `routes/(app)/reports/[year]/export/+server.ts` i `[year]/[month]/export/+server.ts`
-   (`text/markdown; charset=utf-8`, `Content-Disposition: attachment`, `requireUser`). Testy buildera.
-6. **E2E i 390 px** (`test: cover reports end to end`): w `smoke.spec.ts` raport miesięczny pokazuje
-   ukończone dzieło, raport roczny ma wykres (canvas) i tabelę, eksport zwraca plik `.md`; brak poziomego
-   przewijania na 390 px. ARCHITECTURE: drzewo tras (`reports/`, `mine/`, `catalog/` zamiast `c/[slug]`).
+## Proponowany plan
+M6 - Wdrożenie i dane. Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`, ROADMAP,
+HANDOFF.
 
-Migracje: brak (raporty liczone zapytaniami, DATA_MODEL "Reguły raportów").
+1. **Migracje przy starcie** (`feat: run migrations on container start`): Dockerfile kopiuje do obrazu
+   `drizzle/`, `src/` i `scripts/` (CLI `.ts` działają w `node` natywnie, ADR-008; to rozstrzyga, jak uruchamiać
+   CLI w obrazie). `CMD` = `node src/lib/server/db/migrate.ts && node src/lib/server/db/seed.ts && exec node build`
+   przez `sh -c`. Sprawdzę, że seed nie nadpisuje zmian autora (jeśli nadpisuje, przy starcie tylko
+   `onConflictDoNothing`). Test: `runMigrations` dwa razy na tej samej bazie plikowej + seed dwa razy = bez błędu,
+   bez duplikatów. ADR (zastępuje ADR-011), ARCHITECTURE: komenda startowa.
+2. **Obraz multi-arch** (`build: document multi-arch image`): Dockerfile bez zmian architektury (obraz bazowy
+   `node:24-bookworm-slim` ma amd64 i arm64; `better-sqlite3` ma prebuildy dla obu, a w razie braku kompiluje się w
+   etapie build). `USER node` i HEALTHCHECK już są. README: `docker buildx build --platform linux/amd64,linux/arm64`.
+   Zbudowanie i uruchomienie obrazu = bloker autora (Docker).
+3. **Backup** (`feat: add database backup script`): `scripts/backup.ts` - `db.backup()` do
+   `BACKUP_DIR` (`env.ts`, domyślnie `./data/backups`), nazwa `marginalia-YYYYMMDD-HHmm.db`, potem retencja.
+   Czysta funkcja `selectBackupsToDelete(fileNames, now)` w `src/lib/server/backup.ts`: zostaje 14 ostatnich
+   dziennych i po jednym (najnowszym) z 12 ostatnich miesięcy, obce pliki nietknięte. Testy: retencja (granice
+   dni i miesięcy, kilka kopii jednego dnia), backup bazy plikowej w katalogu tymczasowym i odczyt danych z kopii
+   (= "odtworzenie z backupu działa"). Komenda `pnpm backup`.
+4. **Eksport moich danych do JSON** (`feat: export my data as json`): `exportUserData(db, viewerId)` w
+   `src/lib/server/repo/export.ts` - moje podejścia z danymi dzieła (tytuł, kategoria, twórca, rok, tagi wspólne),
+   wpisy dziennika, moje tagi osobiste; metadane (wersja formatu, data wygenerowania, login). Endpoint
+   `routes/(app)/settings/export/+server.ts` (GET, `requireUser`, `application/json`, `attachment`,
+   `marginalia-eksport-<login>-YYYYMMDD.json`), przycisk w `/settings`. Testy: tylko dane widza (cudze podejścia,
+   wpisy i tagi osobiste nigdy, także `household`), ukryte dzieła są w eksporcie. E2E: pobranie pliku, bez sesji
+   303.
+5. **README produkcyjne** (`docs: write production install guide`): instalacja z Dockerem od zera (`git clone`,
+   `.env` z `ORIGIN=https://<host>.<tailnet>.ts.net`, `COOKIE_SECURE=true`), `docker compose up -d --build`, pierwszy
+   admin (`docker compose exec -it app node scripts/create-user.ts`), `tailscale serve --bg 7228`, backup (cron na
+   Linuksie, Harmonogram zadań Windows - gotowa komenda), odtworzenie z backupu (stop, kopia na
+   `data/marginalia.db`, usunięcie `-wal`/`-shm`, start), przeprowadzka na inny host, aktualizacja (`git pull` +
+   `up -d --build`). Testy ręczne M6 do `docs/TESTS-TODO.md`.
+
+Migracje schematu: brak (M6 nie zmienia bazy).
 
 **Decyzje do akceptacji autora:**
-1. **Ukryte dzieła** (`deleted_at`) liczą się w raportach (to moje podejścia), tytuł bez linku.
-2. **Top 5 i "najwyżej oceniona"**: tylko ukończone **z oceną**; kolejność `rating DESC, finished_on DESC`,
-   remis dalej po tytule. Bez ocen sekcja pokazuje "brak ocenionych".
-3. **Najdłuższy wpis** = najdłuższa treść (`length(body_md)`) z wpisów w miesiącu; link do strony podejścia,
-   pokazany skrót tekstu (jak na osi czasu), nie cały Markdown.
-4. **Najczęstsze tagi**: liczone per podejście (ukończone w okresie lub aktywne w okresie, każde raz), dwie
-   osobne listy: wspólne i osobiste, po 10, remis po nazwie.
-5. **Aktywność per miesiąc**: dwa słupki obok siebie (ukończone, wpisy), bo skale się różnią; rozkład ocen:
-   10 słupków, ukończone w roku z oceną.
-6. **Chart.js** jako jedyna nowa zależność; CSP bez zmian (Chart.js rysuje na `<canvas>`, style ustawia przez
-   CSSOM, co CSP `style-src 'self'` dopuszcza) - sprawdzę w e2e, że w konsoli nie ma błędów CSP.
-7. **Eksport do Markdowna** dla obu raportów (SPEC wymienia go przy rocznym, a kosztuje niewiele).
-8. **Poza M5** (zostaje w "Pomysły / później"): skrót bieżącego miesiąca na stronie głównej.
+1. **Migracje w `CMD` kontenera** (a nie w hooku `init` SvelteKita): błąd migracji zatrzymuje start i jest
+   widoczny w `docker compose logs`, serwer nigdy nie rusza na starym schemacie. `pnpm dev` dalej wymaga
+   `pnpm db:migrate` ręcznie (jak dziś).
+2. **Seed przy każdym starcie** (idempotentny): świeża instalacja nie potrzebuje osobnego kroku.
+3. **Źródła `.ts` w obrazie** (`src/`, `scripts/`, ok. kilkaset KB) zamiast osobnego bundla CLI - zero nowych
+   zależności i jednej konfiguracji builda.
+4. **Limiter logowania bez `ADDRESS_HEADER`** (ADR-010 domknięty): za `tailscale serve` wszyscy klienci to
+   127.0.0.1, więc limit działa per login (+ wspólne IP). Ustawienie `ADDRESS_HEADER=X-Forwarded-For` psułoby
+   wejście bezpośrednio przez `localhost:7228` (adapter-node rzuca błąd bez nagłówka). Opiszę to w README.
+5. **Retencja 14 dziennych + 12 miesięcznych** (jak w ARCHITECTURE); harmonogram w README: codziennie 03:30.
+   Backup przez `docker compose exec app node scripts/backup.ts` (kopia ląduje w `./data/backups` na hoście).
+6. **Bez `scripts/export-user.ts`** (ARCHITECTURE go wymienia): eksport w `/settings` wystarcza; skrypt CLI do
+   "Pomysły / później" i poprawka ARCHITECTURE.
+7. **Blokery autora** (nie obchodzę): zbudowanie obrazu multi-arch, uruchomienie w Dockerze, `tailscale serve` i
+   wejście przez `*.ts.net`, przejście instalacji z README od zera, odtworzenie backupu na prawdziwym kontenerze.
 
 ## Blokery / do sprawdzenia przez autora
-- Testy ręczne M5 (`docs/TESTS-TODO.md`), w tym Safari na iPhonie (e2e tylko Chromium).
-- Po pobraniu `phase-5`: `pnpm install` (nowa zależność `chart.js`). Migracji brak.
+- Akceptacja planu M6 (wyżej).
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.
