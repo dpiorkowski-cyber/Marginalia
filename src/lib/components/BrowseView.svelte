@@ -9,6 +9,7 @@
 		YEAR_MIN,
 		type BrowseQuery
 	} from '#lib/browse-query.ts';
+	import { submitOnChange } from '#lib/submit-on-change.ts';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { formatDay } from '#lib/dates.ts';
@@ -71,6 +72,13 @@
 		{ value: 'tiles', label: b.views.tiles, href: currentPath + data.links.tiles },
 		{ value: 'table', label: b.views.table, href: currentPath + data.links.table }
 	]);
+	// Open when filters are active; once open, a filter change (submitted on change) does not
+	// close it, even when it clears the last filter.
+	// svelte-ignore state_referenced_locally
+	let filtersOpen = $state(data.filtered);
+	$effect(() => {
+		if (data.filtered) filtersOpen = true;
+	});
 	const count = $derived(mine ? data.engagements.length : data.works.length);
 	const byline = (work: Work) =>
 		[allTab ? work.categoryName : null, work.creator, work.year]
@@ -105,11 +113,11 @@
 		</nav>
 	</header>
 
-	<details class="rounded-lg border border-stone-200 bg-white p-4" open={data.filtered}>
+	<details class="rounded-lg border border-stone-200 bg-white p-4" bind:open={filtersOpen}>
 		<summary class="cursor-pointer font-medium text-stone-900">
 			{data.filtered ? b.filtersActive : b.filters}
 		</summary>
-		<form method="GET" class="mt-4 space-y-4">
+		<form method="GET" class="mt-4 space-y-4" data-sveltekit-keepfocus data-sveltekit-noscroll>
 			{#if data.query.view !== 'tiles'}
 				<input type="hidden" name="view" value={data.query.view} />
 			{/if}
@@ -124,6 +132,7 @@
 									name="status"
 									value={status}
 									checked={data.query.statuses.includes(status)}
+									onchange={submitOnChange}
 								/>
 								{j.statuses[status]}
 							</label>
@@ -172,7 +181,7 @@
 					</label>
 					<label class="space-y-1">
 						<span class="text-sm font-medium text-stone-700">{b.sort}</span>
-						<select name="sort" class={inputClass}>
+						<select name="sort" class={inputClass} onchange={submitOnChange}>
 							{#each MY_SORTS as sort (sort)}
 								<option value={sort} selected={data.query.sort === sort}>{b.sorts[sort]}</option>
 							{/each}
@@ -183,7 +192,7 @@
 				<div class="grid gap-3 sm:grid-cols-2">
 					<label class="flex flex-col gap-1">
 						<span class="text-sm font-medium text-stone-700">{b.myStatus}</span>
-						<select name="status" class={inputClass}>
+						<select name="status" class={inputClass} onchange={submitOnChange}>
 							<option value="">{b.anyStatus}</option>
 							{#each CATALOG_STATUSES as status (status)}
 								<option value={status} selected={data.query.myStatus === status}>
@@ -194,7 +203,7 @@
 					</label>
 					<label class="flex flex-col gap-1">
 						<span class="text-sm font-medium text-stone-700">{b.sort}</span>
-						<select name="sort" class={inputClass}>
+						<select name="sort" class={inputClass} onchange={submitOnChange}>
 							{#each CATALOG_SORTS as sort (sort)}
 								<option value={sort} selected={data.query.sort === sort}>
 									{b.catalogSorts[sort]}

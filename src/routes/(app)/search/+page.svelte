@@ -5,6 +5,7 @@
 	import { formatDay } from '#lib/dates.ts';
 	import { pl } from '#lib/i18n/pl.ts';
 	import { ENGAGEMENT_STATUSES, RATING_MAX, RATING_MIN } from '#lib/journal.ts';
+	import { submitOnChange } from '#lib/submit-on-change.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -51,7 +52,12 @@
 		</nav>
 	</header>
 
-	<form method="GET" class="space-y-4 rounded-lg border border-stone-200 bg-white p-4">
+	<form
+		method="GET"
+		class="space-y-4 rounded-lg border border-stone-200 bg-white p-4"
+		data-sveltekit-keepfocus
+		data-sveltekit-noscroll
+	>
 		{#if !mine}<input type="hidden" name="scope" value="all" />{/if}
 		<label class="block space-y-1">
 			<span class="text-sm font-medium text-stone-700">{s.text}</span>
@@ -68,7 +74,7 @@
 		<div class="grid items-start gap-3 sm:grid-cols-3">
 			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-stone-700">{s.category}</span>
-				<select name="category" class={inputClass}>
+				<select name="category" class={inputClass} onchange={submitOnChange}>
 					<option value="">{s.anyCategory}</option>
 					{#each data.categories as category (category.slug)}
 						<option value={category.slug} selected={data.query.category === category.slug}>
@@ -84,7 +90,7 @@
 			</label>
 			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-stone-700">{s.status}</span>
-				<select name="status" class={inputClass}>
+				<select name="status" class={inputClass} onchange={submitOnChange}>
 					<option value="">{s.anyStatus}</option>
 					{#each ENGAGEMENT_STATUSES as status (status)}
 						<option value={status} selected={data.query.status === status}>

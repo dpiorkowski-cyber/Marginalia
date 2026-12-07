@@ -5,15 +5,12 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
 
 ## Faza 4 (M4) - przed merge `phase-4` do `main`
 
-### "Moje dzieła" / "Wszystkie dzieła"
+### Filtry działają od razu (zmiana z 2026-12-07)
 
-- [ ] "Moje dzieła": filtry (status, tagi, ocena, rok ukończenia), sortowanie i "Kafelki / Tabela" działają; przy zmianie zakładki filtry zostają.
-- [ ] "Wszystkie dzieła": filtr "Mój status" (w tym "Nie w moim dzienniku") i tagi działają; przy zmianie zakładki zostają.
-- [ ] "Wszystkie dzieła": domyślnie najnowsze dzieła na górze; sortowanie "Tytuł" (polskie litery, np. "Ł" po "L") i "Rok wydania" (dzieła bez roku na końcu).
-
-### Wyszukiwarka (`/search`)
-
-- [ ] Pola "Kategoria", "Tagi" i "Status" są w jednej linii (opis tagów jest teraz pod polem).
+- [ ] "Moje dzieła": zaznaczenie statusu i zmiana sortowania od razu odświeżają listę, bez "Zastosuj"; panel filtrów zostaje otwarty, strona nie skacze na górę.
+- [ ] "Wszystkie dzieła": "Mój status" i sortowanie działają od razu; po powrocie do "Dowolny" panel filtrów zostaje otwarty.
+- [ ] Wyszukiwarka: zmiana "Kategoria" lub "Status" od razu odświeża wyniki (z wpisanym tekstem i bez).
+- [ ] Pola tekstowe (tagi, ocena, rok, daty) nadal zatwierdza się przyciskiem albo Enterem.
 
 ## Backlog (odłożone przez autora 2026-12-07)
 

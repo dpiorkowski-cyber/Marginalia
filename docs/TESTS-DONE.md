@@ -36,3 +36,10 @@ Testy przeniesione z `TESTS-TODO.md` po oznaczeniu `[x]`, z datą przeniesienia.
 - [x] Domownicy: konto A udostępnia podejście i dodaje wpis "Domownicy": B widzi podejście i wpis na karcie dzieła.
 - [x] Domownicy: prywatne podejście i prywatne wpisy A są niewidoczne dla B (karta dzieła, wyszukiwarka, oś czasu).
 - [x] Domownicy: "test" widzi na karcie "Enshrouded" podejście FurrPuff i wpis "dobre" (oba "Domownicy").
+
+### Zaliczone przez autora 2026-12-07 (trzecia runda)
+
+- [x] "Moje dzieła": filtry (status, tagi, ocena, rok ukończenia), sortowanie i "Kafelki / Tabela" działają; przy zmianie zakładki filtry zostają.
+- [x] "Wszystkie dzieła": filtr "Mój status" (w tym "Nie w moim dzienniku") i tagi działają; przy zmianie zakładki zostają.
+- [x] "Wszystkie dzieła": domyślnie najnowsze dzieła na górze; sortowanie "Tytuł" (polskie litery) i "Rok wydania" (dzieła bez roku na końcu).
+- [x] Wyszukiwarka: pola "Kategoria", "Tagi" i "Status" są w jednej linii.

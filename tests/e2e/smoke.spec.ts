@@ -46,6 +46,16 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	await expect(page.getByRole('link', { name: title })).toBeVisible();
 	await page.goto('/catalog/books');
 	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	// A drop-down filter applies right away, without the submit button.
+	await page.getByText(pl.browse.filters).click();
+	const myStatus = page.getByLabel(pl.browse.myStatus);
+	await myStatus.selectOption('none');
+	await expect(page).toHaveURL(/[?&]status=none/);
+	await expect(page.getByRole('link', { name: title })).toBeHidden();
+	await myStatus.selectOption('');
+	await expect(page).toHaveURL(/[?&]status=(&|$)/);
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await expect(myStatus).toBeVisible();
 	// The old category address redirects.
 	await page.goto('/c/books?scope=all');
 	await expect(page).toHaveURL('/catalog/books');

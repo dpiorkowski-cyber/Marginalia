@@ -10,6 +10,12 @@ updated: 2026-12-07 23:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: trzecia runda testów autora zaliczona (4 do TESTS-DONE). Prośba autora: filtry od razu po
+  wyborze. `src/lib/submit-on-change.ts` (`requestSubmit()` w `onchange`) na listach rozwijanych i
+  checkboxach statusu w `BrowseView` oraz na kategorii i statusie w `/search`; formularze z
+  `data-sveltekit-keepfocus` i `data-sveltekit-noscroll`; panel filtrów nie zamyka się po wyczyszczeniu
+  filtra (`bind:open`). Bez JS bez zmian (przycisk). E2E: "Mój status" bez klikania przycisku. `check`,
+  `lint`, `test` (274), `test:e2e` (7) zielone.
 - 2026-12-07: "Wszystkie dzieła" (decyzja autora, uzupełnienie ADR-020): filtr "Mój status" (`myStatus`,
   status ostatniego podejścia albo `none`) i sortowanie `added` (domyślne) / `title` / `year`.
   `browse-query.ts`: `MY_SORTS`, `CATALOG_SORTS`, `CATALOG_STATUSES`, `DEFAULT_SORT`, `mySortOf`,
