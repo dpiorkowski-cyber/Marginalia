@@ -15,7 +15,7 @@ describe('parseSearchQuery', () => {
 			scope: 'mine',
 			category: null,
 			tags: [],
-			statuses: [],
+			status: null,
 			ratingMin: null,
 			ratingMax: null,
 			from: null,
@@ -26,7 +26,7 @@ describe('parseSearchQuery', () => {
 
 	it('reads every parameter and round-trips through the query string', () => {
 		const qs =
-			'q=zolw&scope=all&category=films&tags=horror%2C+klasyka&status=completed&status=dropped' +
+			'q=zolw&scope=all&category=films&tags=horror%2C+klasyka&status=completed' +
 			'&ratingMin=5&ratingMax=9&from=2026-01-01&to=2026-12-31';
 		const query = parse(qs);
 		expect(query).toEqual({
@@ -34,7 +34,7 @@ describe('parseSearchQuery', () => {
 			scope: 'all',
 			category: 'films',
 			tags: ['horror', 'klasyka'],
-			statuses: ['completed', 'dropped'],
+			status: 'completed',
 			ratingMin: 5,
 			ratingMax: 9,
 			from: '2026-01-01',
@@ -51,7 +51,7 @@ describe('parseSearchQuery', () => {
 		expect(query).toMatchObject({
 			scope: 'mine',
 			category: null,
-			statuses: [],
+			status: null,
 			ratingMin: null,
 			ratingMax: null,
 			from: null,
@@ -70,9 +70,11 @@ describe('parseSearchQuery', () => {
 		expect(parse('q=++').text).toBe('');
 	});
 
-	it('counts personal filters as criteria only in the "mine" scope', () => {
-		expect(hasCriteria(parse('status=completed'))).toBe(true);
-		expect(hasCriteria(parse('status=completed&scope=all'))).toBe(false);
+	it('counts rating and dates as criteria only in the "mine" scope, status in both', () => {
+		expect(hasCriteria(parse('ratingMin=5'))).toBe(true);
+		expect(hasCriteria(parse('ratingMin=5&from=2026-01-01&scope=all'))).toBe(false);
+		expect(hasCriteria(parse('status=completed&scope=all'))).toBe(true);
+		expect(parse('status=completed&status=dropped').status).toBe('completed');
 		expect(hasCriteria(parse('scope=all&category=films'))).toBe(true);
 		expect(hasCriteria(parse('q=x'))).toBe(true);
 	});

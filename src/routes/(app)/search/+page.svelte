@@ -65,12 +65,12 @@
 			/>
 			<span class="block text-xs text-stone-500">{s.textHint}</span>
 		</label>
-		<div class="grid gap-3 sm:grid-cols-2">
+		<div class="grid gap-3 sm:grid-cols-3">
 			<label class="space-y-1">
 				<span class="text-sm font-medium text-stone-700">{s.category}</span>
 				<select name="category" class={inputClass}>
 					<option value="">{s.anyCategory}</option>
-					{#each data.navCategories as category (category.slug)}
+					{#each data.categories as category (category.slug)}
 						<option value={category.slug} selected={data.query.category === category.slug}>
 							{category.name}
 						</option>
@@ -81,24 +81,19 @@
 				<span class="text-sm font-medium text-stone-700">{s.tags}</span>
 				<TagInput name="tags" id="search-tags" value={data.query.tags.join(', ')} {inputClass} />
 			</label>
+			<label class="space-y-1">
+				<span class="text-sm font-medium text-stone-700">{s.status}</span>
+				<select name="status" class={inputClass}>
+					<option value="">{s.anyStatus}</option>
+					{#each ENGAGEMENT_STATUSES as status (status)}
+						<option value={status} selected={data.query.status === status}>
+							{j.statuses[status]}
+						</option>
+					{/each}
+				</select>
+			</label>
 		</div>
 		{#if mine}
-			<fieldset>
-				<legend class="mb-1 text-sm font-medium text-stone-700">{s.status}</legend>
-				<div class="flex flex-wrap gap-x-4 gap-y-2">
-					{#each ENGAGEMENT_STATUSES as status (status)}
-						<label class="flex items-center gap-2 text-sm text-stone-700">
-							<input
-								type="checkbox"
-								name="status"
-								value={status}
-								checked={data.query.statuses.includes(status)}
-							/>
-							{j.statuses[status]}
-						</label>
-					{/each}
-				</div>
-			</fieldset>
 			<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 				<label class="space-y-1">
 					<span class="text-sm font-medium text-stone-700">{s.ratingFrom}</span>

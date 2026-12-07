@@ -10,6 +10,10 @@ updated: 2026-12-07 22:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 8. `SearchQuery.status` (jeden, lista rozwijana w obu zakresach; w "Cały katalog" przez
+  `exists` na moich podejściach), kolejność od najnowszych (`lastActivity` eksportowane z `browse.ts`,
+  `works.created_at` w katalogu), kategorie do formularza z `load` strony (nie z menu). ADR-018 uzupełniony.
+  `check`, `lint`, `test` (268) zielone.
 - 2026-12-07: testy ręczne autora sprawdzone (8 zaliczonych w `docs/TESTS-DONE.md`, odłożone w backlogu
   `docs/TESTS-TODO.md`). "Domownicy nie działa": w bazie oba podejścia konta "test" mają widoczność "Tylko
   ja", więc zgodnie z regułami nic nie widać; uwaga autora o UX zapisana w TESTS-TODO. Autor dopisał punkty
@@ -27,8 +31,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Punkt 8 planu (wyszukiwarka: status z listy, wyniki od najnowszych), potem punkt 9 (menu "Moje dzieła" /
-  "Wszystkie dzieła" z zakładkami).
+- Punkt 9 planu: menu "Moje dzieła" / "Wszystkie dzieła", strony `/mine/[[slug]]` i `/catalog/[[slug]]` z
+  zakładkami kategorii ("Wszystkie" domyślnie), przekierowanie z `/c/[slug]`, SPEC + ADR, testy i e2e.
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.

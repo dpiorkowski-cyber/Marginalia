@@ -95,7 +95,8 @@ export const pl = {
 		scopeMine: 'Tylko moje',
 		scopeAll: 'Cały katalog',
 		scopeAllHint:
-			'Szukam w całym katalogu i w moich notatkach. Status, ocena i daty dotyczą tylko zakresu "Tylko moje".',
+			'Szukam w całym katalogu i w moich notatkach. Status oznacza mój status dzieła; ocena i daty działają w zakresie "Tylko moje".',
+		anyStatus: 'Dowolny',
 		category: 'Kategoria',
 		anyCategory: 'Wszystkie kategorie',
 		tags: 'Tagi (wszystkie naraz, oddzielone przecinkami)',

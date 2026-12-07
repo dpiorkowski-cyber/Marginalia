@@ -13,7 +13,8 @@ export type SearchQuery = {
 	scope: 'mine' | 'all';
 	category: string | null;
 	tags: string[];
-	statuses: EngagementStatus[];
+	/** In "all" scope: works the viewer has an engagement with this status. */
+	status: EngagementStatus | null;
 	ratingMin: number | null;
 	ratingMax: number | null;
 	from: string | null;
@@ -31,6 +32,7 @@ const single = z.object({
 		.regex(/^[a-z0-9-]{1,64}$/)
 		.nullable()
 		.catch(null),
+	status: z.enum(ENGAGEMENT_STATUSES).nullable().catch(null),
 	ratingMin: intIn(RATING_MIN, RATING_MAX),
 	ratingMax: intIn(RATING_MIN, RATING_MAX),
 	from: day,
@@ -46,13 +48,13 @@ export function parseSearchQuery(params: URLSearchParams): SearchQuery {
 	const base = single.parse({
 		scope: get('scope') ?? undefined,
 		category: get('category'),
+		status: get('status'),
 		ratingMin: get('ratingMin'),
 		ratingMax: get('ratingMax'),
 		from: get('from'),
 		to: get('to')
 	});
 	const text = (params.get('q') ?? '').trim().slice(0, SEARCH_TEXT_MAX);
-	const statuses = ENGAGEMENT_STATUSES.filter((status) => params.getAll('status').includes(status));
 	const parsedTags = parseTagList(params.get('tags') ?? '');
 	const tags = parsedTags.ok ? parsedTags.names : [];
 
@@ -61,17 +63,13 @@ export function parseSearchQuery(params: URLSearchParams): SearchQuery {
 		[ratingMin, ratingMax] = [ratingMax, ratingMin];
 	}
 	if (from !== null && to !== null && from > to) [from, to] = [to, from];
-	return { ...base, text, tags, statuses, ratingMin, ratingMax, from, to };
+	return { ...base, text, tags, ratingMin, ratingMax, from, to };
 }
 
-/** Filters that only make sense for the viewer's engagements ("only mine" scope). */
+/** Filters that only apply in the "only mine" scope (engagement rating and dates). */
 export function hasPersonalFilters(query: SearchQuery): boolean {
 	return (
-		query.statuses.length > 0 ||
-		query.ratingMin !== null ||
-		query.ratingMax !== null ||
-		query.from !== null ||
-		query.to !== null
+		query.ratingMin !== null || query.ratingMax !== null || query.from !== null || query.to !== null
 	);
 }
 
@@ -81,6 +79,7 @@ export function hasCriteria(query: SearchQuery): boolean {
 		query.text !== '' ||
 		query.category !== null ||
 		query.tags.length > 0 ||
+		query.status !== null ||
 		(query.scope === 'mine' && hasPersonalFilters(query))
 	);
 }
@@ -92,7 +91,7 @@ export function searchQueryString(query: SearchQuery): string {
 	if (query.scope !== 'mine') params.set('scope', query.scope);
 	if (query.category) params.set('category', query.category);
 	if (query.tags.length > 0) params.set('tags', query.tags.join(', '));
-	for (const status of query.statuses) params.append('status', status);
+	if (query.status) params.set('status', query.status);
 	if (query.ratingMin !== null) params.set('ratingMin', String(query.ratingMin));
 	if (query.ratingMax !== null) params.set('ratingMax', String(query.ratingMax));
 	if (query.from) params.set('from', query.from);

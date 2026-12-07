@@ -59,7 +59,8 @@ const lastEntryDate = sql<string | null>`(
 	select max(je.entry_date) from journal_entries je where je.engagement_id = "engagements"."id"
 )`;
 
-const lastActivity = sql<string>`coalesce(
+/** Latest of start, finish and newest entry of an engagement; its creation day without them. */
+export const lastActivity = sql<string>`coalesce(
 	nullif(max(
 		coalesce(${lastEntryDate}, ''),
 		coalesce(${engagements.startedOn}, ''),

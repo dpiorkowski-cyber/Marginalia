@@ -5,8 +5,9 @@ import { makeSnippet, type Snippet } from '../../snippet.ts';
 import type { Db } from '../db/client.ts';
 import { categories, engagements, journalEntries, works } from '../db/schema.ts';
 import { toFtsQuery } from '../fts.ts';
+import { lastActivity } from './browse.ts';
 
-// Search page (SPEC 4.4). Notes are searched only among the viewer's own entries, in both
+// Search page (SPEC 4.4, ADR-018). Notes are searched only among the viewer's own entries, in both
 // scopes: other people's notes (private or household) never affect or appear in results.
 
 export const SEARCH_LIMIT = 100;
@@ -83,12 +84,12 @@ function workConditions(query: SearchQuery): (SQL | undefined)[] {
 	];
 }
 
-/** Engagement ids of the viewer that match the "only mine" filters and text. */
+/** The viewer's engagements that match the "only mine" filters and text. */
 function findMine(db: Db, viewerId: number, query: SearchQuery, match: string | null) {
 	const conditions: (SQL | undefined)[] = [
 		eq(engagements.userId, viewerId),
 		...workConditions(query),
-		query.statuses.length > 0 ? inArray(engagements.status, query.statuses) : undefined,
+		query.status !== null ? eq(engagements.status, query.status) : undefined,
 		query.ratingMin !== null ? gte(engagements.rating, query.ratingMin) : undefined,
 		query.ratingMax !== null ? lte(engagements.rating, query.ratingMax) : undefined
 	];
@@ -120,7 +121,7 @@ function findMine(db: Db, viewerId: number, query: SearchQuery, match: string | 
 		);
 	}
 	return db
-		.select({ ...workColumns, engagement: engagementColumns })
+		.select({ ...workColumns, engagement: engagementColumns, lastActivity })
 		.from(engagements)
 		.innerJoin(works, eq(works.id, engagements.workId))
 		.innerJoin(categories, eq(categories.id, works.categoryId))
@@ -129,9 +130,21 @@ function findMine(db: Db, viewerId: number, query: SearchQuery, match: string | 
 		.all();
 }
 
-/** Visible catalog works matching category, tags and text (work fields or the viewer's notes). */
+/**
+ * Visible catalog works matching category, tags, the viewer's status (if given) and text
+ * (work fields or the viewer's notes).
+ */
 function findAll(db: Db, viewerId: number, query: SearchQuery, match: string | null) {
-	const conditions: (SQL | undefined)[] = [isNull(works.deletedAt), ...workConditions(query)];
+	const conditions: (SQL | undefined)[] = [
+		isNull(works.deletedAt),
+		...workConditions(query),
+		query.status !== null
+			? sql`exists (
+				select 1 from engagements e
+				where e.work_id = ${works.id} and e.user_id = ${viewerId} and e.status = ${query.status}
+			)`
+			: undefined
+	];
 	if (match !== null) {
 		conditions.push(
 			or(
@@ -146,7 +159,7 @@ function findAll(db: Db, viewerId: number, query: SearchQuery, match: string | n
 		);
 	}
 	return db
-		.select(workColumns)
+		.select({ ...workColumns, createdAt: works.createdAt })
 		.from(works)
 		.innerJoin(categories, eq(categories.id, works.categoryId))
 		.where(and(...conditions))
@@ -175,29 +188,42 @@ type WorkRow = {
 	categoryName: string;
 };
 
-const byPolishTitle = (a: SearchResult, b: SearchResult) =>
-	a.work.title.localeCompare(b.work.title, 'pl') || a.work.id - b.work.id;
-
-/** Runs a search for the viewer. An empty query (see hasCriteria) should not reach here. */
+/**
+ * Runs a search for the viewer. An empty query (see hasCriteria) should not reach here.
+ * Newest first: "mine" by the latest activity of the matching engagements, "all" by the date
+ * the work was added; ties by Polish title.
+ */
 export function search(db: Db, viewerId: number, query: SearchQuery): SearchOutcome {
 	const match = query.text ? toFtsQuery(query.text) : null;
 	// Text without searchable words (e.g. only punctuation) matches nothing.
 	if (query.text && match === null) return { results: [], truncated: false };
 
 	const byWork = new Map<number, SearchResult>();
+	const newest = new Map<number, string>();
 	if (query.scope === 'mine') {
 		for (const row of findMine(db, viewerId, query, match)) {
 			const result = byWork.get(row.workId) ?? { work: toWork(row), engagements: [], notes: [] };
 			result.engagements.push(row.engagement);
 			byWork.set(row.workId, result);
+			const current = newest.get(row.workId);
+			if (current === undefined || row.lastActivity > current) {
+				newest.set(row.workId, row.lastActivity);
+			}
 		}
 	} else {
 		for (const row of findAll(db, viewerId, query, match)) {
 			byWork.set(row.workId, { work: toWork(row), engagements: [], notes: [] });
+			newest.set(row.workId, row.createdAt);
 		}
 	}
 
-	const sorted = [...byWork.values()].sort(byPolishTitle);
+	const key = (r: SearchResult) => newest.get(r.work.id) ?? '';
+	const sorted = [...byWork.values()].sort(
+		(a, b) =>
+			key(b).localeCompare(key(a)) ||
+			a.work.title.localeCompare(b.work.title, 'pl') ||
+			a.work.id - b.work.id
+	);
 	const results = sorted.slice(0, SEARCH_LIMIT);
 	if (results.length === 0) return { results, truncated: false };
 

@@ -1,7 +1,9 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { EngagementStatus, Visibility } from '../../journal.ts';
 import { parseSearchQuery, type SearchQuery } from '../../search-query.ts';
 import type { Db } from '../db/client.ts';
+import { works } from '../db/schema.ts';
 import { createTestDb } from '../testing/db.ts';
 import { seedBasics } from '../testing/fixtures.ts';
 import { createEngagement, updateEngagement } from './engagements.ts';
@@ -102,7 +104,7 @@ describe('search', () => {
 		engage(me, zolw);
 		expect(titles({ text: 'zolw' })).toEqual(['Żółw']);
 		expect(titles({ text: 'zo' })).toEqual(['Żółw']);
-		expect(titles({ text: 'zolw', scope: 'all' })).toEqual(['Żółw', 'Żółw w katalogu']);
+		expect(titles({ text: 'zolw', scope: 'all' }).sort()).toEqual(['Żółw', 'Żółw w katalogu']);
 	});
 
 	it('searches title, creator and my notes, returning a highlighted fragment', () => {
@@ -169,11 +171,13 @@ describe('search', () => {
 		engage(me, alien, { status: 'completed', rating: 6, finishedOn: '2025-06-01' });
 		engage(me, book, { status: 'in_progress' });
 
-		expect(titles({ category: 'films', tags: ['horror'], statuses: ['completed'] })).toEqual([
-			'Lśnienie',
-			'Obcy'
+		// Newest activity first: Obcy finished after Lśnienie; the book has no dates (created today).
+		expect(titles({ category: 'films', tags: ['horror'], status: 'completed' })).toEqual([
+			'Obcy',
+			'Lśnienie'
 		]);
-		expect(titles({ tags: ['horror', 'klasyka'] })).toEqual(['Lśnienie', 'Lśnienie (powieść)']);
+		expect(titles({ tags: ['horror', 'klasyka'] })).toEqual(['Lśnienie (powieść)', 'Lśnienie']);
+		expect(titles({ status: 'in_progress' })).toEqual(['Lśnienie (powieść)']);
 		expect(titles({ ratingMin: 7 })).toEqual(['Lśnienie']);
 		expect(titles({ ratingMax: 7 })).toEqual(['Obcy']);
 		expect(titles({ category: 'nope' })).toEqual([]);
@@ -195,9 +199,10 @@ describe('search', () => {
 		// Someone else's entry in range does not count.
 		note(other, engage(other, outside), 'y', '2026-03-15');
 
-		expect(titles({ from: '2026-03-01', to: '2026-03-31' })).toEqual(['A', 'B', 'C']);
+		// Order by latest activity: B (finished 03-20), C (entry 03-15), A (started 03-10), D (entry 04-15).
+		expect(titles({ from: '2026-03-01', to: '2026-03-31' })).toEqual(['B', 'C', 'A']);
 		expect(titles({ from: '2026-04-01' })).toEqual(['D']);
-		expect(titles({ to: '2025-12-31' })).toEqual(['B', 'C', 'D']);
+		expect(titles({ to: '2025-12-31' })).toEqual(['D', 'B', 'C']);
 	});
 
 	it('keeps my engagements to hidden works, but the catalog scope skips hidden works', () => {
@@ -217,10 +222,35 @@ describe('search', () => {
 		expect(result.engagements.map((x) => x.id)).toEqual([mine]);
 	});
 
-	it('ignores personal filters in the catalog scope', () => {
+	it('filters the catalog scope by my status only, ignoring rating and dates', () => {
 		const film = work('films', 'Kino');
-		engage(me, film, { status: 'planned' });
-		// The catalog scope never filters by engagement fields.
-		expect(titles({ text: 'kino', scope: 'all', statuses: ['completed'] })).toEqual(['Kino']);
+		work('films', 'Kino bez podejścia');
+		engage(me, film, { status: 'planned', rating: 3 });
+		engage(other, film, { status: 'completed', visibility: 'household' });
+
+		expect(titles({ text: 'kino', scope: 'all', status: 'planned' })).toEqual(['Kino']);
+		// Someone else's status does not count.
+		expect(titles({ text: 'kino', scope: 'all', status: 'completed' })).toEqual([]);
+		expect(
+			titles({ text: 'kino', scope: 'all', ratingMin: 9, from: '2000-01-01', to: '2000-12-31' })
+		).toHaveLength(2);
+	});
+
+	it('orders results newest first', () => {
+		const old = work('books', 'Stara');
+		const recent = work('books', 'Nowa');
+		const middle = work('books', 'Środkowa');
+		engage(me, old, { startedOn: '2024-01-01' });
+		note(me, engage(me, recent, { startedOn: '2024-01-01' }), 'x', '2026-06-01');
+		engage(me, middle, { status: 'completed', startedOn: '2025-01-01', finishedOn: '2025-02-01' });
+		expect(titles({ category: 'books' })).toEqual(['Nowa', 'Środkowa', 'Stara']);
+
+		// The catalog scope: by the date the work was added.
+		const added = (id: number, at: string) =>
+			db.update(works).set({ createdAt: at }).where(eq(works.id, id)).run();
+		added(old, '2026-01-01T00:00:00.000Z');
+		added(recent, '2026-03-01T00:00:00.000Z');
+		added(middle, '2026-02-01T00:00:00.000Z');
+		expect(titles({ category: 'books', scope: 'all' })).toEqual(['Nowa', 'Środkowa', 'Stara']);
 	});
 });
