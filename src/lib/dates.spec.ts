@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, todayIso } from './dates.ts';
+import { formatDateTime, formatDay, todayIso } from './dates.ts';
 
 describe('todayIso', () => {
 	it('counts the day in Europe/Warsaw, not UTC', () => {
@@ -8,6 +8,13 @@ describe('todayIso', () => {
 		expect(todayIso(new Date('2026-11-13T22:59:00Z'))).toBe('2026-11-13');
 		// Summer time: UTC+2.
 		expect(todayIso(new Date('2026-07-01T22:30:00Z'))).toBe('2026-07-02');
+	});
+});
+
+describe('formatDateTime', () => {
+	it('shows the date and time in Europe/Warsaw, 24-hour clock', () => {
+		expect(formatDateTime(new Date('2026-11-13T23:30:00Z'))).toBe('14.11.2026, 00:30');
+		expect(formatDateTime(new Date('2026-07-01T12:05:00Z'))).toBe('01.07.2026, 14:05');
 	});
 });
 

@@ -50,3 +50,18 @@ Testy przeniesione z `TESTS-TODO.md` po oznaczeniu `[x]`, z datą przeniesienia.
 - [x] "Wszystkie dzieła": "Mój status" i sortowanie działają od razu; po powrocie do "Dowolny" panel filtrów zostaje otwarty.
 - [x] Wyszukiwarka: zmiana "Kategoria" lub "Status" od razu odświeża wyniki.
 - [x] Pola tekstowe (tagi, ocena, rok, daty) nadal zatwierdza się przyciskiem albo Enterem.
+
+## Faza 5 (M5)
+
+### Zaliczone przez autora 2026-12-08
+
+- [x] "Raporty" w menu otwiera bieżący miesiąc; "Poprzedni miesiąc" przechodzi wstecz, a "Następny miesiąc" nie pokazuje się dla przyszłych miesięcy.
+- [x] Ukończone pogrupowane po kategoriach z datą i oceną; ukończone ostatniego dnia miesiąca jest w tym miesiącu, a pierwszego dnia następnego już nie.
+- [x] Liczby (rozpoczęte, porzucone, wpisy, aktywne podejścia) i średnia ocena zgadzają się z danymi; średnia pomija ukończone bez oceny.
+- [x] "Najwyżej oceniona" i "Najdłuższy wpis" pokazują właściwe pozycje; tytuł prowadzi do podejścia.
+- [x] Podejścia i wpisy innego konta (także udostępnione domownikom) nie liczą się w moim raporcie.
+- [x] "Cały rok" otwiera rok; linki do miesięcy działają (przyszłe miesiące wyszarzone).
+- [x] Tabela "Według kategorii" i "Razem" zgadzają się z danymi; "Najlepsze w kategoriach" to do 5 ocenionych, od najwyższej oceny.
+- [x] Wykresy "Ukończone", "Wpisy" i rozkład ocen; wartość po najechaniu; "Dane wykresu" z tymi samymi liczbami.
+- [x] "Najczęstsze tagi" i "Moje tagi osobiste" z liczbami; bez tagów osobistych innego konta.
+- [x] "Pobierz jako Markdown" pobiera raport roku i miesiąca z tymi samymi danymi co strona (wcześniejsza rozbieżność: otwarty był starszy plik).

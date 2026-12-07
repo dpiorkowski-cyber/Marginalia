@@ -1,0 +1,181 @@
+import { formatDateTime, formatDay } from '../dates.ts';
+import { pl } from '../i18n/pl.ts';
+import type { YearMonth } from '../report-period.ts';
+import type { MonthlyReport, ReportItem, TagCount, YearlyReport } from './repo/reports.ts';
+
+// Reports exported as Markdown files (SPEC 4.5). User text (titles, tags, entry excerpts) is
+// escaped, so it cannot add formatting, links or HTML to the document.
+
+const r = pl.reports;
+
+/** Escapes Markdown control characters in user text; newlines become spaces. */
+export function escapeMarkdown(text: string): string {
+	return text.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>|~#!()]/g, '\\$&');
+}
+
+const monthTitle = (ym: YearMonth) => {
+	const name = pl.timeline.monthNames[ym.month - 1];
+	return r.monthTitle(name.charAt(0).toUpperCase() + name.slice(1), ym.year);
+};
+
+const rating = (value: number | null) =>
+	value === null ? r.unrated : pl.journal.ratingValue(String(value));
+
+function itemLine(
+	item: ReportItem,
+	options: { category?: boolean; rating?: boolean; prefix?: string } = {}
+): string {
+	const parts = [escapeMarkdown(item.work.title)];
+	const notes = [
+		options.category ? escapeMarkdown(item.work.categoryName) : null,
+		item.work.hidden ? r.hiddenWork : null
+	].filter((part): part is string => part !== null);
+	if (notes.length > 0) parts[0] += ` (${notes.join(', ')})`;
+	parts.push(formatDay(item.day));
+	if (options.rating !== false) parts.push(rating(item.rating));
+	return `${options.prefix ?? '-'} ${parts.join(', ')}`;
+}
+
+const averageLine = (average: number | null, rated: number) =>
+	`- ${r.averageRating}: ${average === null ? r.noRatings : `${r.formatAverage(average)} (${r.averageHint(rated)})`}`;
+
+const table = (headers: string[], rows: (string | number)[][], numeric: boolean[]) =>
+	[
+		`| ${headers.join(' | ')} |`,
+		`| ${numeric.map((n) => (n ? '---:' : '---')).join(' | ')} |`,
+		...rows.map((row) => `| ${row.join(' | ')} |`)
+	].join('\n');
+
+const tagLines = (tags: TagCount[]) =>
+	tags.length === 0
+		? [r.noTags]
+		: tags.map((tag) => `- ${escapeMarkdown(tag.name)} (${tag.count})`);
+
+/** Joins sections with blank lines; the file ends with a newline. */
+const document = (blocks: (string | string[])[]) =>
+	blocks.map((block) => (Array.isArray(block) ? block.join('\n') : block)).join('\n\n') + '\n';
+
+export function monthlyReportMarkdown(
+	ym: YearMonth,
+	report: MonthlyReport,
+	generatedAt: Date = new Date()
+): string {
+	const blocks: (string | string[])[] = [
+		`# ${r.monthly}: ${monthTitle(ym)}`,
+		r.generatedAt(formatDateTime(generatedAt)),
+		`## ${r.summary}`,
+		[
+			`- ${r.completed}: ${report.completedCount}`,
+			`- ${r.started}: ${report.started.length}`,
+			`- ${r.dropped}: ${report.dropped.length}`,
+			`- ${r.entries}: ${report.entryCount}`,
+			`- ${r.active}: ${report.activeCount}`,
+			averageLine(report.averageRating, report.ratedCount)
+		]
+	];
+	if (report.topRated) {
+		blocks.push(`## ${r.topRated}`, itemLine(report.topRated, { category: true }));
+	}
+	if (report.longestEntry) {
+		const entry = report.longestEntry;
+		blocks.push(
+			`## ${r.longestEntry}`,
+			`${escapeMarkdown(entry.work.title)}, ${formatDay(entry.entryDate)}, ${r.entryLength(entry.length)}`,
+			`> ${escapeMarkdown(entry.excerpt)}`
+		);
+	}
+	blocks.push(`## ${r.completed} (${report.completedCount})`);
+	if (report.completed.length === 0) blocks.push(r.noneCompleted);
+	for (const group of report.completed) {
+		blocks.push(
+			`### ${escapeMarkdown(group.categoryName)}`,
+			group.items.map((i) => itemLine(i))
+		);
+	}
+	blocks.push(
+		`## ${r.started} (${report.started.length})`,
+		report.started.length === 0
+			? r.noneStarted
+			: report.started.map((i) => itemLine(i, { category: true, rating: false })),
+		`## ${r.dropped} (${report.dropped.length})`,
+		report.dropped.length === 0
+			? r.noneDropped
+			: report.dropped.map((i) => itemLine(i, { category: true, rating: false }))
+	);
+	return document(blocks);
+}
+
+export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = new Date()): string {
+	const { totals } = report;
+	const blocks: (string | string[])[] = [
+		`# ${r.yearly}: ${report.year}`,
+		r.generatedAt(formatDateTime(generatedAt)),
+		`## ${r.summary}`,
+		[
+			`- ${r.completed}: ${totals.completed}`,
+			`- ${r.started}: ${totals.started}`,
+			`- ${r.dropped}: ${totals.dropped}`,
+			`- ${r.entries}: ${totals.entries}`,
+			averageLine(totals.averageRating, totals.ratedCount)
+		],
+		`## ${r.byCategory}`,
+		report.byCategory.length === 0
+			? r.emptyYear
+			: table(
+					[r.category, r.completed, r.started, r.dropped],
+					[
+						...report.byCategory.map((c) => [
+							escapeMarkdown(c.categoryName),
+							c.completed,
+							c.started,
+							c.dropped
+						]),
+						[`**${r.total}**`, totals.completed, totals.started, totals.dropped]
+					],
+					[false, true, true, true]
+				),
+		`## ${r.activity}`,
+		table(
+			[r.month, r.completedPerMonth, r.entriesPerMonth],
+			report.activity.map((m, index) => [pl.timeline.monthNames[index], m.completed, m.entries]),
+			[false, true, true]
+		),
+		`## ${r.top}`
+	];
+	if (report.topByCategory.length === 0) blocks.push(r.noTop);
+	for (const group of report.topByCategory) {
+		blocks.push(
+			`### ${escapeMarkdown(group.categoryName)}`,
+			group.items.map((item, index) => itemLine(item, { prefix: `${index + 1}.` }))
+		);
+	}
+	blocks.push(
+		`## ${r.ratings}`,
+		table(
+			[r.rating, r.count],
+			report.ratings.map((x) => [x.rating, x.count]),
+			[true, true]
+		),
+		`## ${r.sharedTags}`,
+		tagLines(report.sharedTags),
+		`## ${r.personalTags}`,
+		tagLines(report.personalTags)
+	);
+	return document(blocks);
+}
+
+/** `marginalia-raport-2026-03.md` / `marginalia-raport-2026.md`. */
+export function reportFileName(year: number, month?: number): string {
+	return month === undefined
+		? `marginalia-raport-${year}.md`
+		: `marginalia-raport-${year}-${String(month).padStart(2, '0')}.md`;
+}
+
+/** Response headers of a Markdown download. */
+export function markdownDownloadHeaders(fileName: string): Record<string, string> {
+	return {
+		'content-type': 'text/markdown; charset=utf-8',
+		'content-disposition': `attachment; filename="${fileName}"`,
+		'cache-control': 'private, no-store'
+	};
+}

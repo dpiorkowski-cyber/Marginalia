@@ -76,6 +76,30 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	await page.goto('/timeline');
 	await expect(page.getByRole('link', { name: title }).first()).toBeVisible();
 	await expect(page.getByText(pl.timeline.events.entry).first()).toBeVisible();
+
+	// Reports: "Raporty" opens this month, where the work was started and journaled today.
+	await page.goto('/reports');
+	await expect(page).toHaveURL(/\/reports\/\d{4}\/\d{2}$/);
+	const started = page.getByRole('region', { name: pl.reports.started });
+	await expect(started.getByRole('link', { name: title })).toBeVisible();
+	await expect(page.getByRole('region', { name: pl.reports.longestEntry })).toContainText(title);
+
+	// The yearly report draws its charts (Chart.js) without console or CSP errors.
+	const problems: string[] = [];
+	page.on('console', (message) => {
+		if (message.type() === 'error') problems.push(message.text());
+	});
+	page.on('pageerror', (err) => problems.push(err.message));
+	await page.getByRole('link', { name: /^Cały rok \d{4}$/ }).click();
+	await expect(page).toHaveURL(/\/reports\/\d{4}$/);
+	await expect(page.locator('figure canvas')).toHaveCount(3);
+	for (const canvas of await page.locator('figure canvas').all()) {
+		await expect(canvas).toBeVisible();
+		expect((await canvas.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+	}
+	const byCategory = page.getByRole('region', { name: pl.reports.byCategory });
+	await expect(byCategory.getByRole('rowheader', { name: pl.seed.categories.books })).toBeVisible();
+	expect(problems).toEqual([]);
 });
 
 test('special characters in the search box do not break the page', async ({ page }) => {
@@ -107,6 +131,39 @@ test('other people’s private notes never show up in my search', async ({ page 
 		await page.goto(`/search?q=${word}&scope=${scope}`);
 		await expect(page.getByText(pl.search.noResults)).toBeVisible();
 	}
+});
+
+test('reports export to Markdown and fit the screen', async ({ page, request }) => {
+	await signIn(page, 'bob');
+	await page.goto('/reports');
+	const noSideScroll = async () =>
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			)
+		).toBeLessThanOrEqual(0);
+	await noSideScroll();
+
+	const monthly = page.waitForEvent('download');
+	await page.getByRole('link', { name: pl.reports.exportMarkdown }).click();
+	const monthFile = await monthly;
+	expect(monthFile.suggestedFilename()).toMatch(/^marginalia-raport-\d{4}-\d{2}\.md$/);
+	const monthText = await (await monthFile.createReadStream()).toArray();
+	expect(Buffer.concat(monthText).toString('utf8')).toMatch(/^# Raport miesięczny: /);
+
+	await page.getByRole('link', { name: /^Cały rok \d{4}$/ }).click();
+	await expect(page.locator('figure canvas')).toHaveCount(3);
+	await noSideScroll();
+	const yearly = page.waitForEvent('download');
+	await page.getByRole('link', { name: pl.reports.exportMarkdown }).click();
+	expect((await yearly).suggestedFilename()).toMatch(/^marginalia-raport-\d{4}\.md$/);
+
+	// Without a session the export redirects to the login page.
+	const response = await request.get('/reports/2026/export', { maxRedirects: 0 });
+	expect(response.status()).toBe(303);
+	expect(response.headers().location).toMatch(/^\/login\b/);
+	// A bad period is not found.
+	expect((await page.goto('/reports/2026/13'))?.status()).toBe(404);
 });
 
 test('the menu works as a drawer on a phone', async ({ page }, testInfo) => {

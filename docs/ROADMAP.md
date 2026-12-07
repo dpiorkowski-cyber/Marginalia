@@ -59,10 +59,10 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** "zolw" znajduje "Żółw", wyszukiwanie po prefiksie działa, cudze prywatne notatki nie pojawiają się w wynikach (test), znaki specjalne w zapytaniu nie wywołują błędu.
 
 ## M5 - Raporty
-- [ ] `repo/reports.ts` z miarami z DATA_MODEL "Reguły raportów" + testy każdej miary
-- [ ] `/reports/[year]/[month]` - raport miesięczny
-- [ ] `/reports/[year]` - raport roczny z wykresami (Chart.js): aktywność per miesiąc, rozkład ocen
-- [ ] Eksport raportu do Markdowna
+- [x] `repo/reports.ts` z miarami z DATA_MODEL "Reguły raportów" + testy każdej miary
+- [x] `/reports/[year]/[month]` - raport miesięczny
+- [x] `/reports/[year]` - raport roczny z wykresami (Chart.js): aktywność per miesiąc, rozkład ocen
+- [x] Eksport raportu do Markdowna
 **Akceptacja:** dane z fixtury dają oczekiwane liczby; raporty czytelne na 390 px.
 
 ## M6 - Wdrożenie i dane
