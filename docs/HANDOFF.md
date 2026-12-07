@@ -84,13 +84,8 @@ Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`
 
 
 ## Blokery / do sprawdzenia przez autora
-Do ręcznego sprawdzenia przed merge do `main`:
-1. Po pobraniu `phase-4`: `pnpm install` (nowa zależność `@playwright/test`), `pnpm exec playwright install
-   chromium`, `pnpm db:migrate` na własnej bazie (migracja 0003 wypełnia FTS istniejącymi danymi).
-2. `pnpm test:e2e` u siebie (build + 7 testów, ok. 1 min).
-3. Na własnych danych: podpowiedzi w "Dodaj dzieło" ("lodz" -> "Łódź"), `/search` (tekst, filtry, oba
-   zakresy, fragmenty notatek), `/timeline` (miesiące, "Starsze"), widok kategorii.
-4. Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3, punkt 7 planu).
-5. Telefon (Safari/WebKit nie jest w e2e): menu-szuflada, `/search` i `/timeline` na 390 px.
-6. Niesprawdzone z fazy 3: autostart Docker Desktop w `SKRYPTY\start.bat docker`; obraz Dockera po M4
-   (migracja 0003 uruchamiana ręcznie do M6).
+Testy ręczne autora są w `TESTS-TODO.md` (zaliczone przenoszone do `TESTS-DONE.md`). Przed merge do `main`
+wszystkie punkty fazy 4, w tym test "Domownicy" na dwóch kontach (punkt 7 planu).
+- Lokalna baza `data/marginalia.db` jest już po migracji 0003; `@playwright/test` i Chromium zainstalowane.
+- Na innym komputerze po pobraniu `phase-4`: `pnpm install`, `pnpm exec playwright install chromium`,
+  `pnpm db:migrate`.
