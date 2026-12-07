@@ -133,6 +133,39 @@ test('other people’s private notes never show up in my search', async ({ page 
 	}
 });
 
+test('reports export to Markdown and fit the screen', async ({ page, request }) => {
+	await signIn(page, 'bob');
+	await page.goto('/reports');
+	const noSideScroll = async () =>
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			)
+		).toBeLessThanOrEqual(0);
+	await noSideScroll();
+
+	const monthly = page.waitForEvent('download');
+	await page.getByRole('link', { name: pl.reports.exportMarkdown }).click();
+	const monthFile = await monthly;
+	expect(monthFile.suggestedFilename()).toMatch(/^marginalia-raport-\d{4}-\d{2}\.md$/);
+	const monthText = await (await monthFile.createReadStream()).toArray();
+	expect(Buffer.concat(monthText).toString('utf8')).toMatch(/^# Raport miesięczny: /);
+
+	await page.getByRole('link', { name: /^Cały rok \d{4}$/ }).click();
+	await expect(page.locator('figure canvas')).toHaveCount(3);
+	await noSideScroll();
+	const yearly = page.waitForEvent('download');
+	await page.getByRole('link', { name: pl.reports.exportMarkdown }).click();
+	expect((await yearly).suggestedFilename()).toMatch(/^marginalia-raport-\d{4}\.md$/);
+
+	// Without a session the export redirects to the login page.
+	const response = await request.get('/reports/2026/export', { maxRedirects: 0 });
+	expect(response.status()).toBe(303);
+	expect(response.headers().location).toMatch(/^\/login\b/);
+	// A bad period is not found.
+	expect((await page.goto('/reports/2026/13'))?.status()).toBe(404);
+});
+
 test('the menu works as a drawer on a phone', async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== 'phone', 'Drawer only on narrow screens');
 	await signIn(page, 'bob');

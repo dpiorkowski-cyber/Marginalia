@@ -1,8 +1,8 @@
 ---
-status: in-progress     # in-progress | blocked | phase-complete
+status: phase-complete  # in-progress | blocked | phase-complete
 phase: 5
 branch: phase-5
-updated: 2026-12-07 23:50
+updated: 2026-12-08 00:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,10 @@ updated: 2026-12-07 23:50
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-08: punkt 6 M5. E2E `reports export to Markdown and fit the screen` (pobranie `.md` miesiąca i roku,
+  brak przewijania w bok na 1280 i 390 px, eksport bez sesji -> 303 na `/login`, zły miesiąc -> 404).
+  ARCHITECTURE: drzewo tras i plików. Testy ręczne M5 w `docs/TESTS-TODO.md`. `check`, `lint`, `test`,
+  `test:e2e` zielone. Faza zakończona w zakresie bez zasobów autora.
 - 2026-12-07: punkt 5 M5. `src/lib/server/report-markdown.ts` (w `server/`, nie w `src/lib/` jak w planie:
   używa typów repozytorium i tylko endpointów; `monthlyReportMarkdown`, `yearlyReportMarkdown`,
   `escapeMarkdown` dla tekstu użytkownika, `reportFileName`, `markdownDownloadHeaders`), endpointy
@@ -39,8 +43,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Punkt 6 planu: e2e eksportu (pobranie `.md`, niezalogowany -> logowanie), 390 px bez przewijania w bok
-  na raportach, drzewo tras w ARCHITECTURE.
+- Autor: testy ręczne M5 z `docs/TESTS-TODO.md` (sekcja fazy 5), potem PR `phase-5` -> `main`.
+  Następna faza: M6 (wdrożenie i dane), plan przez `/milestone`.
 
 ## Zatwierdzony plan
 Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").
@@ -89,4 +93,6 @@ Migracje: brak (raporty liczone zapytaniami, DATA_MODEL "Reguły raportów").
 8. **Poza M5** (zostaje w "Pomysły / później"): skrót bieżącego miesiąca na stronie głównej.
 
 ## Blokery / do sprawdzenia przez autora
+- Testy ręczne M5 (`docs/TESTS-TODO.md`), w tym Safari na iPhonie (e2e tylko Chromium).
+- Po pobraniu `phase-5`: `pnpm install` (nowa zależność `chart.js`). Migracji brak.
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.

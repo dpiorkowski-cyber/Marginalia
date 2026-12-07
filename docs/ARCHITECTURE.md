@@ -30,8 +30,10 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 │   │   │   ├── db/{schema.ts,client.ts,migrate.ts,seed.ts}
 │   │   │   ├── auth/{password.ts,session.ts,guards.ts,rate-limit.ts}
 │   │   │   ├── repo/{works.ts,tags.ts,engagements.ts,journal.ts,personal-tags.ts,search.ts,reports.ts,users.ts}
+│   │   │   ├── report-markdown.ts  # eksport raportów do Markdowna
 │   │   │   └── fts.ts           # toFtsQuery()
-│   │   ├── components/          # Sidebar, WorkCard, RatingInput, TagInput, JournalEntry, Charts...
+│   │   ├── components/          # Sidebar, BrowseView, TagInput, EntryForm, BarChart (Chart.js), Report*...
+│   │   ├── report-period.ts     # okresy raportów (miesiąc, rok)
 │   │   ├── i18n/pl.ts
 │   │   ├── markdown.ts          # renderMarkdown(): marked + sanityzacja
 │   │   └── validation.ts        # schematy zod
@@ -40,12 +42,14 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 │       ├── (app)/               # grupa wymagająca zalogowania, layout z lewym menu
 │       │   ├── +layout.server.ts
 │       │   ├── +page.svelte                 # strona główna
-│       │   ├── c/[slug]/                    # widok kategorii
+│       │   ├── mine/[[slug]]/  catalog/[[slug]]/   # Moje dzieła / Wszystkie dzieła (zakładki kategorii)
+│       │   ├── c/[slug]/                    # stary adres, przekierowanie 301
 │       │   ├── works/new/  works/[id]/  works/[id]/edit/
 │       │   ├── engagements/[id]/            # edycja podejścia + wpisy
 │       │   ├── timeline/
 │       │   ├── search/
-│       │   ├── reports/[year]/  reports/[year]/[month]/
+│       │   ├── reports/                     # przekierowanie na bieżący miesiąc
+│       │   ├── reports/[year]/  reports/[year]/[month]/   # raporty (+ export/+server.ts: Markdown)
 │       │   ├── settings/                    # moje konto, eksport
 │       │   └── admin/users/
 │       └── api/autocomplete/{works,tags}/+server.ts
