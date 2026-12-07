@@ -1,4 +1,4 @@
-import { formatDay } from '../dates.ts';
+import { formatDateTime, formatDay } from '../dates.ts';
 import { pl } from '../i18n/pl.ts';
 import type { YearMonth } from '../report-period.ts';
 import type { MonthlyReport, ReportItem, TagCount, YearlyReport } from './repo/reports.ts';
@@ -55,9 +55,14 @@ const tagLines = (tags: TagCount[]) =>
 const document = (blocks: (string | string[])[]) =>
 	blocks.map((block) => (Array.isArray(block) ? block.join('\n') : block)).join('\n\n') + '\n';
 
-export function monthlyReportMarkdown(ym: YearMonth, report: MonthlyReport): string {
+export function monthlyReportMarkdown(
+	ym: YearMonth,
+	report: MonthlyReport,
+	generatedAt: Date = new Date()
+): string {
 	const blocks: (string | string[])[] = [
 		`# ${r.monthly}: ${monthTitle(ym)}`,
+		r.generatedAt(formatDateTime(generatedAt)),
 		`## ${r.summary}`,
 		[
 			`- ${r.completed}: ${report.completedCount}`,
@@ -100,10 +105,11 @@ export function monthlyReportMarkdown(ym: YearMonth, report: MonthlyReport): str
 	return document(blocks);
 }
 
-export function yearlyReportMarkdown(report: YearlyReport): string {
+export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = new Date()): string {
 	const { totals } = report;
 	const blocks: (string | string[])[] = [
 		`# ${r.yearly}: ${report.year}`,
+		r.generatedAt(formatDateTime(generatedAt)),
 		`## ${r.summary}`,
 		[
 			`- ${r.completed}: ${totals.completed}`,

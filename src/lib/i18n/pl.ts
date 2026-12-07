@@ -169,6 +169,7 @@ export const pl = {
 		nextYear: 'Następny rok',
 		wholeYear: (year: number) => `Cały rok ${year}`,
 		exportMarkdown: 'Pobierz jako Markdown',
+		generatedAt: (when: string) => `Wygenerowano: ${when}`,
 		summary: 'Podsumowanie',
 		completed: 'Ukończone',
 		started: 'Rozpoczęte',

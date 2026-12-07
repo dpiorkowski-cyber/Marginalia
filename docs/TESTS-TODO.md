@@ -5,11 +5,7 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
 
 ## Faza 5 (M5) - przed merge `phase-5` do `main`
 
-### Eksport do Markdowna
-
-- [ ] "Pobierz jako Markdown" na stronie **roku** pobiera `marginalia-raport-RRRR.md` z tymi samymi danymi co strona (podsumowanie, "Najlepsze w kategoriach", rozkład ocen, tagi); na stronie **miesiąca** pobiera `marginalia-raport-RRRR-MM.md` z danymi tego miesiąca.
-      Uwaga autora (2026-12-08): w pobranym raporcie nie było danych ze strony ("Najlepsze w kategoriach", rozkład ocen pusty).
-      Sprawdzone przez Claude na bazie testowej: plik roczny ma te same dane co strona. Do ponownego sprawdzenia: nazwa i data pobranego pliku (przeglądarka zapisuje kolejne pobrania jako `... (1).md`), rok i miesiąc w nagłówku pliku.
+- [ ] Pobrany raport (miesiąc i rok) ma pod tytułem linię "Wygenerowano: DD.MM.RRRR, GG:MM" z bieżącą datą i godziną.
 
 ## Backlog (odłożone przez autora)
 

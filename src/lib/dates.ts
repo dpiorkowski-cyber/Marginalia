@@ -15,6 +15,18 @@ export function todayIso(now: Date = new Date()): string {
 	return dayFormatter.format(now);
 }
 
+const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+	timeZone: APP_TIME_ZONE,
+	hour: '2-digit',
+	minute: '2-digit',
+	hourCycle: 'h23'
+});
+
+/** A moment as `13.11.2026, 09:05` in `APP_TIME_ZONE`. */
+export function formatDateTime(moment: Date): string {
+	return `${formatDay(todayIso(moment))}, ${timeFormatter.format(moment)}`;
+}
+
 /** Formats a `YYYY-MM-DD` day date for display, e.g. `13.11.2026`. */
 export function formatDay(day: string): string {
 	const [year, month, date] = day.split('-');

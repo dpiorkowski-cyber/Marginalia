@@ -64,3 +64,4 @@ Testy przeniesione z `TESTS-TODO.md` po oznaczeniu `[x]`, z datą przeniesienia.
 - [x] Tabela "Według kategorii" i "Razem" zgadzają się z danymi; "Najlepsze w kategoriach" to do 5 ocenionych, od najwyższej oceny.
 - [x] Wykresy "Ukończone", "Wpisy" i rozkład ocen; wartość po najechaniu; "Dane wykresu" z tymi samymi liczbami.
 - [x] "Najczęstsze tagi" i "Moje tagi osobiste" z liczbami; bez tagów osobistych innego konta.
+- [x] "Pobierz jako Markdown" pobiera raport roku i miesiąca z tymi samymi danymi co strona (wcześniejsza rozbieżność: otwarty był starszy plik).

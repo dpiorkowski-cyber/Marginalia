@@ -13,6 +13,9 @@ import { seedReportFixture } from './testing/report-fixture.ts';
 import { createEngagement, updateEngagement } from './repo/engagements.ts';
 import { createWork } from './repo/works.ts';
 
+// 09:05 UTC = 10:05 in Warsaw (winter time).
+const GENERATED = new Date('2026-12-08T09:05:00Z');
+
 describe('report Markdown', () => {
 	let db: Db;
 	let f: ReturnType<typeof seedReportFixture>;
@@ -28,8 +31,12 @@ describe('report Markdown', () => {
 	});
 
 	it('writes the monthly report', () => {
-		const md = monthlyReportMarkdown(march, getMonthlyReport(db, f.me, march));
-		expect(md.startsWith('# Raport miesięczny: Marzec 2026\n\n## Podsumowanie\n\n')).toBe(true);
+		const md = monthlyReportMarkdown(march, getMonthlyReport(db, f.me, march), GENERATED);
+		expect(
+			md.startsWith(
+				'# Raport miesięczny: Marzec 2026\n\nWygenerowano: 08.12.2026, 10:05\n\n## Podsumowanie\n\n'
+			)
+		).toBe(true);
 		expect(md).toContain('- Ukończone: 3\n- Rozpoczęte: 2\n- Porzucone: 1\n- Wpisy: 3');
 		expect(md).toContain('- Średnia ocena: 8,5 (ukończonych, 2 ocenione)');
 		expect(md).toContain('## Najwyżej oceniona\n\n- Żółw (Książki), 31.03.2026, 9/10');
@@ -52,8 +59,10 @@ describe('report Markdown', () => {
 	});
 
 	it('writes the yearly report with tables', () => {
-		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026));
-		expect(md.startsWith('# Raport roczny: 2026\n')).toBe(true);
+		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026), GENERATED);
+		expect(
+			md.startsWith('# Raport roczny: 2026\n\nWygenerowano: 08.12.2026, 10:05\n\n## Podsumowanie')
+		).toBe(true);
 		expect(md).toContain(
 			'| Kategoria | Ukończone | Rozpoczęte | Porzucone |\n| --- | ---: | ---: | ---: |\n| Gry | 0 | 1 | 0 |'
 		);

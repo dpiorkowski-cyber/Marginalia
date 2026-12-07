@@ -2,7 +2,7 @@
 status: phase-complete  # in-progress | blocked | phase-complete
 phase: 5
 branch: phase-5
-updated: 2026-12-08 00:30
+updated: 2026-12-08 10:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,9 @@ updated: 2026-12-08 00:30
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-08: testy ręczne M5 zaliczone (`docs/TESTS-DONE.md`, telefon do backlogu). Na prośbę autora eksport ma pod
+  tytułem "Wygenerowano: DD.MM.RRRR, GG:MM" (`formatDateTime` w `dates.ts`, strefa `Europe/Warsaw`), żeby odróżnić
+  stare pobrane pliki. `check`, `lint`, `test` (302), `test:e2e` (9) zielone.
 - 2026-12-08: punkt 6 M5. E2E `reports export to Markdown and fit the screen` (pobranie `.md` miesiąca i roku,
   brak przewijania w bok na 1280 i 390 px, eksport bez sesji -> 303 na `/login`, zły miesiąc -> 404).
   ARCHITECTURE: drzewo tras i plików. Testy ręczne M5 w `docs/TESTS-TODO.md`. `check`, `lint`, `test`,
@@ -43,7 +46,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Autor: testy ręczne M5 z `docs/TESTS-TODO.md` (sekcja fazy 5), potem PR `phase-5` -> `main`.
+- Autor: PR `phase-5` -> `main` i merge (testy ręczne M5 zaliczone; do rzutu oka: linia "Wygenerowano" w eksporcie).
   Następna faza: M6 (wdrożenie i dane), plan przez `/milestone`.
 
 ## Zatwierdzony plan
