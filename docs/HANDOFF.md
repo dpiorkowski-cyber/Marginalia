@@ -10,6 +10,11 @@ updated: 2026-12-07 23:50
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 4 M5. `chart.js` 4.6 (ADR-023), `BarChart.svelte` (dynamiczny import, tabela w
+  `<details>` jako zapas), `/reports/[year]` (sumy, tabela per kategoria, dwa wykresy aktywności zamiast
+  jednego z dwiema seriami - ADR-022 poprawiony, top 5, rozkład ocen, tagi, linki do miesięcy do bieżącego),
+  link "Cały rok" w raporcie miesięcznym. E2E: 3 wykresy narysowane, brak błędów w konsoli (CSP).
+  Zrzuty 1280 i 390 px obejrzane (poprawione: etykiety miesięcy poziomo, ciaśniejsza tabela na telefonie).
 - 2026-12-07: punkt 3 M5. `/reports` (przekierowanie na bieżący miesiąc), `/reports/[year]/[month]`
   (zły parametr -> 404, bez linku w przyszłe miesiące), komponenty `ReportItemList.svelte` i
   `ReportNav.svelte` (eksport opcjonalny, dojdzie w punkcie 5), link "Raporty" w menu, teksty
@@ -28,8 +33,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Punkt 4 planu: `/reports/[year]` z Chart.js (ADR), tabele pod wykresami, link "Cały rok" w raporcie
-  miesięcznym.
+- Punkt 5 planu: eksport do Markdowna (`src/lib/report-markdown.ts` + `export/+server.ts` dla roku i
+  miesiąca), link w `ReportNav` (`exportHref`).
 
 ## Zatwierdzony plan
 Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").

@@ -51,7 +51,10 @@
 		</div>
 		<ReportNav
 			previous={data.previous ? { href: monthHref(data.previous), label: r.previousMonth } : null}
-			up={null}
+			up={{
+				href: resolve('/(app)/reports/[year]', { year: String(data.ym.year) }),
+				label: r.wholeYear(data.ym.year)
+			}}
 			next={data.next ? { href: monthHref(data.next), label: r.nextMonth } : null}
 		/>
 	</header>

@@ -83,6 +83,23 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	const started = page.getByRole('region', { name: pl.reports.started });
 	await expect(started.getByRole('link', { name: title })).toBeVisible();
 	await expect(page.getByRole('region', { name: pl.reports.longestEntry })).toContainText(title);
+
+	// The yearly report draws its charts (Chart.js) without console or CSP errors.
+	const problems: string[] = [];
+	page.on('console', (message) => {
+		if (message.type() === 'error') problems.push(message.text());
+	});
+	page.on('pageerror', (err) => problems.push(err.message));
+	await page.getByRole('link', { name: /^Cały rok \d{4}$/ }).click();
+	await expect(page).toHaveURL(/\/reports\/\d{4}$/);
+	await expect(page.locator('figure canvas')).toHaveCount(3);
+	for (const canvas of await page.locator('figure canvas').all()) {
+		await expect(canvas).toBeVisible();
+		expect((await canvas.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+	}
+	const byCategory = page.getByRole('region', { name: pl.reports.byCategory });
+	await expect(byCategory.getByRole('rowheader', { name: pl.seed.categories.books })).toBeVisible();
+	expect(problems).toEqual([]);
 });
 
 test('special characters in the search box do not break the page', async ({ page }) => {
