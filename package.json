@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "test": "vitest --run",
     "test:watch": "vitest",
-    "test:e2e": "echo test:e2e: Playwright arrives in M4",
+    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env src/lib/server/db/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env src/lib/server/db/seed.ts",
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@sveltejs/adapter-node": "^6.0.2",
     "@sveltejs/kit": "^3.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.2.0",

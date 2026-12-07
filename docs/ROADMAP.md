@@ -50,7 +50,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
 - [x] `/search`: tekst + filtry + zakres
 - [x] `/timeline`: aktywność miesiącami, ładowanie starszych
-- [ ] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
+- [x] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
 - [ ] Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3)
 **Akceptacja:** "zolw" znajduje "Żółw", wyszukiwanie po prefiksie działa, cudze prywatne notatki nie pojawiają się w wynikach (test), znaki specjalne w zapytaniu nie wywołują błędu.
 

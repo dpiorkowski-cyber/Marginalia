@@ -1,8 +1,8 @@
 ---
-status: in-progress          # in-progress | blocked | phase-complete
+status: phase-complete       # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
-updated: 2026-12-07 21:15
+updated: 2026-12-07 22:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,7 @@ updated: 2026-12-07 21:15
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 6 M4. `@playwright/test` 1.65 (ADR-019), `playwright.config.ts` (projekty `desktop` i `phone` 390 px w Chromium, serwer: `pnpm build` + `tests/e2e/setup-db.ts` + `node build` na 7237 z bazą w katalogu tymczasowym), `tests/e2e/smoke.spec.ts`: logowanie, dodanie dzieła, "Dodaj do mojego dziennika", wpis, widok kategorii, wyszukanie bez polskich znaków (tytuł i notatka), oś czasu, znaki specjalne, cudza notatka niewidoczna, szuflada menu na telefonie i brak poziomego przewijania. `pnpm test:e2e`: 7 zielonych (1 pominięty: szuflada na desktopie). `check`, `lint`, `test` (267) zielone. Faza zakończona w zakresie bez zasobów autora.
 - 2026-12-07: punkt 5 M4. `repo/timeline.ts` (`getTimelinePage`, `parseMonth`: zdarzenia z `UNION ALL` rozpoczęć, ukończeń/porzuceń i wpisów, wyłącznie `user_id = viewer`; po 3 miesiące z aktywnością, puste miesiące pomijane; `olderBefore` dla linku "Starsze"), strona `(app)/timeline/` (bez JS, `?before=YYYY-MM`, zły parametr = najnowsze), link w menu. Wpis pokazany jako skrót tekstu (bez Markdownu, maks. 200 znaków). Testy w `timeline.spec.ts`. `check`, `lint`, `test` (267) zielone.
 - 2026-12-07: punkt 4 M4. `src/lib/search-query.ts` (`parseSearchQuery`, `hasCriteria`, `searchQueryString`), `src/lib/snippet.ts` (`makeSnippet`, fragment notatki w JS), `repo/search.ts` (`search`, zakresy "tylko moje"/"cały katalog", notatki wyłącznie własne), strona `(app)/search/` (formularz GET, przełącznik zakresu jak w widoku kategorii) i link w menu. ADR-018. Testy: `search.spec.ts` (cudze notatki prywatne i `household` nigdy w wynikach, znaki specjalne, filtry, daty), `search-query.spec.ts`, `snippet.spec.ts`. `check`, `lint`, `test` (261) zielone.
 - 2026-12-07: punkt 3 M4. Ręczna migracja `drizzle/0003_fts.sql` (contentless `works_fts`, `journal_fts`, triggery insert/update/delete, wypełnienie istniejących wierszy), `src/lib/server/fts.ts` (`FTS_FOLDS`, `foldForFts`, `ftsTerms`, `toFtsQuery`, `toFtsPhrase`), `suggestWorks`/`findPossibleDuplicates` na `works_fts`. Okazało się, że tokenizer nie upraszcza też "ø", "đ", "ß", więc zamiana obejmuje ten sam zestaw co `foldText()` (ADR-017). DATA_MODEL zaktualizowany. Testy w `fts.spec.ts` (w tym migracja na bazie z danymi sprzed 0003) i `works.spec.ts`. `check`, `lint`, `test` (241) zielone.
@@ -22,7 +23,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Punkt 6 planu: Playwright (`@playwright/test`, ADR), `playwright.config.ts` (desktop Chromium + telefon 390 px, serwer na porcie 7237 z bazą tymczasową), `tests/e2e/smoke.spec.ts`, skrypt `test:e2e`.
+- Autor: ręczne sprawdzenie z listy w "Blokery", potem merge `phase-4` do `main`. Następna faza: M5 (raporty), plan przez `/milestone`.
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.
@@ -83,7 +84,13 @@ Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`
 
 
 ## Blokery / do sprawdzenia przez autora
-- Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3), po punkcie 1.
-- Niesprawdzone z fazy 3: autostart Docker Desktop w `SKRYPTY\start.bat docker`.
-- Po pobraniu `phase-4`: `pnpm db:migrate` na własnej bazie (migracja 0003 wypełnia FTS istniejącymi danymi);
-  potem w formularzu dodawania dzieła sprawdzić podpowiedzi typu "lodz" -> "Łódź".
+Do ręcznego sprawdzenia przed merge do `main`:
+1. Po pobraniu `phase-4`: `pnpm install` (nowa zależność `@playwright/test`), `pnpm exec playwright install
+   chromium`, `pnpm db:migrate` na własnej bazie (migracja 0003 wypełnia FTS istniejącymi danymi).
+2. `pnpm test:e2e` u siebie (build + 7 testów, ok. 1 min).
+3. Na własnych danych: podpowiedzi w "Dodaj dzieło" ("lodz" -> "Łódź"), `/search` (tekst, filtry, oba
+   zakresy, fragmenty notatek), `/timeline` (miesiące, "Starsze"), widok kategorii.
+4. Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3, punkt 7 planu).
+5. Telefon (Safari/WebKit nie jest w e2e): menu-szuflada, `/search` i `/timeline` na 390 px.
+6. Niesprawdzone z fazy 3: autostart Docker Desktop w `SKRYPTY\start.bat docker`; obraz Dockera po M4
+   (migracja 0003 uruchamiana ręcznie do M6).
