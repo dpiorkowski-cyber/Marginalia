@@ -17,11 +17,19 @@ export function runMigrations(db: Db, migrationsFolder: string = MIGRATIONS_FOLD
 	return true;
 }
 
-// CLI: `pnpm db:migrate`
+// CLI: `pnpm db:migrate`, and the first step of the container start (Dockerfile CMD).
+// A missing migrations folder is an error, so the server never starts on an empty schema.
 if (import.meta.main) {
 	const path = process.env.DATABASE_PATH || DEFAULT_DATABASE_PATH;
 	const db = openDatabase(path);
-	const applied = runMigrations(db);
-	db.$client.close();
-	console.log(applied ? `Migrations applied to ${path}` : 'No migrations to apply yet.');
+	try {
+		if (!runMigrations(db)) {
+			console.error(`No migrations found in ${MIGRATIONS_FOLDER}.`);
+			process.exitCode = 1;
+		} else {
+			console.log(`Migrations applied to ${path}`);
+		}
+	} finally {
+		db.$client.close();
+	}
 }

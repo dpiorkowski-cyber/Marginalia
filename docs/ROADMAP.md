@@ -67,7 +67,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 
 ## M6 - Wdrożenie i dane
 - [ ] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
-- [ ] Automatyczne migracje przy starcie
+- [x] Automatyczne migracje przy starcie
 - [ ] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
 - [ ] Eksport moich danych do JSON w `/settings`
 - [ ] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host

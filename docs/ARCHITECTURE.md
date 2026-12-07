@@ -91,8 +91,8 @@ Zalecenie: **wszyscy domownicy wchodzą przez adres `*.ts.net`** (Tailscale dzia
 Jeśli potrzebny jest dostęp bez Tailscale w LAN (`http://192.168.x.x:7228`), trzeba ustawić `HOST=0.0.0.0` oraz obsłużyć drugi origin. To wymaga osobnej decyzji (ADR), bo osłabia `Secure` i CSRF. Domyślnie wyłączone.
 
 ## Wdrożenie
-- **Dockerfile** wieloetapowy: `node:24-bookworm-slim`. Etap build kompiluje `better-sqlite3` i aplikację, etap runtime zawiera tylko `build/`, `node_modules` produkcyjne i `drizzle/`. Działa jako użytkownik `node`, nie root.
-- Przy starcie: `node build/migrate.js && node build`, czyli automatyczne migracje.
+- **Dockerfile** wieloetapowy: `node:24-bookworm-slim`. Etap build kompiluje `better-sqlite3` i aplikację, etap runtime zawiera `build/`, `node_modules` produkcyjne, `drizzle/` oraz źródła `src/` i `scripts/` (skrypty CLI w TypeScripcie, które Node 24 uruchamia bezpośrednio, ADR-024). Działa jako użytkownik `node`, nie root.
+- Przy każdym starcie: `node src/lib/server/db/migrate.ts && node src/lib/server/db/seed.ts && exec node build`, czyli automatyczne migracje i idempotentny seed. Błąd migracji zatrzymuje kontener.
 - **docker-compose.yml:** jedna usługa, wolumen `./data:/app/data`, port `127.0.0.1:7228:7228`, `restart: unless-stopped`, healthcheck na `/healthz`.
 - **Multi-arch:** `docker buildx build --platform linux/amd64,linux/arm64` (Mac mini / Raspberry Pi to ARM). Moduł natywny `better-sqlite3` jest budowany w kontenerze docelowej architektury.
 - **Tailscale na hoście:** `tailscale serve --bg 7228`, a nazwę maszyny w tailnecie warto ustawić na `marginalia`, co da adres `https://marginalia.<tailnet>.ts.net`.

@@ -1,8 +1,8 @@
 ---
-status: blocked  # in-progress | blocked | phase-complete
+status: in-progress  # in-progress | blocked | phase-complete
 phase: 6
 branch: phase-6
-updated: 2026-12-08 12:00
+updated: 2026-12-08 12:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,19 +10,17 @@ updated: 2026-12-08 12:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-12-08: M5 zmergowane do `main` przez PR #2 (`d12269c`). Gałąź `phase-6` założona z `main`. Przeczytane pliki
-  wdrożenia (Dockerfile, compose, README, `migrate.ts`, `seed.ts`, `env.ts`, `create-user.ts`) i ADR-007..011.
-  Propozycja planu M6 poniżej, czeka na akceptację autora. Kodu M6 brak.
-- Faza 5 (raporty) zakończona: szczegóły w historii gita i w `docs/DECISIONS.md` (ADR-022, ADR-023).
+- 2026-12-08: punkt 1 M6. Dockerfile: obraz zawiera `drizzle/`, `src/`, `scripts/`; `CMD` uruchamia migracje, seed i
+  serwer (`sh -c ... && exec node build`). CLI migracji kończy się kodem 1 bez migracji. Test `migrate.spec.ts`
+  uruchamia oba CLI dwa razy na bazie plikowej. ADR-024, ARCHITECTURE "Wdrożenie". Seed przy starcie bezpieczny:
+  aplikacja nie ma edycji kategorii ani usuwania tagów.
+- 2026-12-08: plan M6 i decyzje 1-7 zatwierdzone przez autora ("ok"). M5 zmergowane przez PR #2 (`d12269c`).
 
 ## Następny krok
-- Autor: akceptacja (albo poprawki) planu M6 i decyzji 1-7 z sekcji "Proponowany plan".
-- Po akceptacji: przenieść plan do "Zatwierdzony plan", `status: in-progress`, zacząć od punktu 1.
+- Punkt 2 M6: multi-arch w README (komenda `buildx`), sprawdzenie Dockerfile pod arm64; potem punkt 3 (backup).
 
 ## Zatwierdzony plan
-Brak (plan M6 czeka na akceptację).
-
-## Proponowany plan
+Plan M6 zatwierdzony przez autora 2026-12-08 razem z decyzjami 1-7 ("ok").
 M6 - Wdrożenie i dane. Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`, ROADMAP,
 HANDOFF.
 
@@ -76,5 +74,6 @@ Migracje schematu: brak (M6 nie zmienia bazy).
    wejście przez `*.ts.net`, przejście instalacji z README od zera, odtworzenie backupu na prawdziwym kontenerze.
 
 ## Blokery / do sprawdzenia przez autora
-- Akceptacja planu M6 (wyżej).
+- Zbudowanie obrazu i start kontenera (migracje przy starcie): `docker compose up -d --build`, w logach "Migrations
+  applied" i "Seed", potem `/healthz`.
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.

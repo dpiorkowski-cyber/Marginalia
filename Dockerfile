@@ -29,6 +29,11 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/build ./build
+# Migrations and the TypeScript sources of the CLIs (migrate, seed, create-user, backup):
+# Node 24 runs .ts files directly, so they need no separate build (ADR-024).
+COPY --from=build --chown=node:node /app/drizzle ./drizzle
+COPY --from=build --chown=node:node /app/src ./src
+COPY --from=build --chown=node:node /app/scripts ./scripts
 RUN mkdir -p /app/data && chown node:node /app/data
 
 USER node
@@ -38,4 +43,6 @@ VOLUME ["/app/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 	CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
-CMD ["node", "build"]
+# Every start: apply pending migrations, upsert the starter catalog (idempotent), then the
+# server. A failed migration stops the container instead of serving an old schema.
+CMD ["sh", "-c", "node src/lib/server/db/migrate.ts && node src/lib/server/db/seed.ts && exec node build"]
