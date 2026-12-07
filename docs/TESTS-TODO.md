@@ -5,47 +5,41 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
 
 ## Faza 4 (M4) - przed merge `phase-4` do `main`
 
-### Dodawanie dzieła
+### Menu: "Moje dzieła" i "Wszystkie dzieła" (zmiana z 2026-12-07)
 
-- [ ] Początek istniejącego tytułu wpisany bez polskich znaków (np. "zolw", "lodz") pokazuje podpowiedź.
-- [ ] Ten sam tytuł w tej samej kategorii (inna wielkość liter, bez polskich znaków) pokazuje ostrzeżenie o duplikacie.
-
-### Widok kategorii
-
-- [ ] Liczniki przy kategoriach w menu zgadzają się z liczbą moich podejść.
-- [ ] Przełączniki "Moje / Cały katalog" i "Kafelki / Tabela", filtry i sortowanie działają; po odświeżeniu strony filtry zostają (są w adresie).
+- [ ] W menu po lewej zamiast listy kategorii są "Moje dzieła" i pod nimi "Wszystkie dzieła".
+- [ ] "Moje dzieła": u góry zakładki "Wszystkie", Gry, Filmy, Filmiki, Książki, Wiersze, Inne z liczbą moich podejść; zakładka "Wszystkie" otwiera się domyślnie.
+- [ ] "Wszystkie dzieła": te same zakładki z liczbą dzieł w katalogu, widać też dzieła dodane przez innych.
+- [ ] Filtry, sortowanie i "Kafelki / Tabela" działają w obu widokach; przy zmianie zakładki filtry zostają.
 
 ### Wyszukiwarka (`/search`)
 
-- [ ] Tytuł wpisany bez polskich znaków i sam początek słowa znajdują dzieło.
-- [ ] Słowo z mojej notatki znajduje dzieło i pokazuje fragment notatki z podświetlonym słowem.
-- [ ] Filtry razem: kategoria + tag + status (np. Filmy, horror, ukończone).
-- [ ] Zakres dat: podejście pasuje, gdy rozpoczęcie, zakończenie albo mój wpis wypada w zakresie.
-- [ ] "Cały katalog" pokazuje też dzieła spoza mojego dziennika (z napisem "Nie w moim dzienniku").
+- [ ] Status wybierany z listy rozwijanej, w obu zakresach (w "Cały katalog" filtruje po moim statusie), np. Filmy + horror + "Ukończone".
+- [ ] Wyniki od najnowszych: w "Tylko moje" według ostatniej aktywności, w "Cały katalog" według daty dodania dzieła.
 - [ ] Znaki specjalne w polu (`"`, `*`, `NEAR(`, `-`, `)`) nie powodują błędu.
 
 ### Oś czasu (`/timeline`)
 
-- [ ] Widać moje rozpoczęcia, ukończenia/porzucenia i wpisy pogrupowane po miesiącach; tytuł prowadzi do podejścia.
 - [ ] Przy aktywności w więcej niż 3 miesiącach pojawia się "Starsze" i ładuje wcześniejsze miesiące.
+      Jak przygotować dane: w edycji podejścia ustaw datę rozpoczęcia sprzed kilku miesięcy albo dodaj wpisy
+      z datami z różnych miesięcy (pole "Data" we wpisie można zmienić).
 
 ### Domownicy (dwa konta, A i B)
 
-- [ ] Podejście A z widocznością "Domownicy" i wpis "Domownicy": B widzi je na karcie dzieła w sekcji "Domownicy".
+Sprawdzone w bazie 2026-12-07: oba podejścia konta "test" mają widoczność "Tylko ja", więc FurrPuff nic od
+niego nie widzi; to zgodne z regułami. Udostępnia się całe podejście: strona podejścia, "Edytuj podejście",
+"Widoczność: Domownicy". Wpis "Domownicy" w prywatnym podejściu zostaje prywatny.
+
+- [ ] Konto A zmienia widoczność podejścia na "Domownicy" i dodaje wpis z widocznością "Domownicy": B widzi podejście i wpis na karcie dzieła w sekcji "Domownicy".
 - [ ] Prywatne podejście i prywatne wpisy A są niewidoczne dla B (karta dzieła, wyszukiwarka, oś czasu).
 - [ ] Wpis "Domownicy" w prywatnym podejściu A jest niewidoczny dla B.
+- [ ] Odwrotnie: "test" widzi na karcie "Enshrouded" podejście FurrPuff i wpis "dobre" (oba "Domownicy").
 
-### Bez JavaScriptu (wyłączony JS w przeglądarce)
+## Backlog (odłożone przez autora 2026-12-07)
 
-- [ ] Formularz wyszukiwarki, przełącznik zakresu i link "Starsze" na osi czasu działają.
-
-### Telefon (390 px; prawdziwy telefon przez LAN/Tailscale albo tryb urządzenia w DevTools)
-
-- [ ] Menu-szuflada otwiera się i zamyka, po wybraniu linku się zamyka.
-- [ ] `/search` i `/timeline` są czytelne, bez przewijania w bok.
+- [ ] Bez JavaScriptu: formularz wyszukiwarki, przełącznik zakresu i link "Starsze" na osi czasu działają.
+- [ ] Telefon 390 px: menu-szuflada otwiera się i zamyka, po wybraniu linku się zamyka.
+- [ ] Telefon 390 px: `/search` i `/timeline` są czytelne, bez przewijania w bok.
 - [ ] Safari na iPhonie (testy e2e sprawdzają tylko Chromium).
-
-## Zaległe z fazy 3
-
-- [ ] Autostart Docker Desktop w `SKRYPTY\start.bat docker`.
+- [ ] Faza 3: autostart Docker Desktop w `SKRYPTY\start.bat docker`.
 - [ ] Obraz Dockera z kodem M4 startuje, a po migracji bazy (`pnpm db:migrate`, migracja 0003) działa `/search`.

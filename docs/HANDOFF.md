@@ -1,5 +1,5 @@
 ---
-status: phase-complete       # in-progress | blocked | phase-complete
+status: in-progress          # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
 updated: 2026-12-07 22:00
@@ -10,6 +10,10 @@ updated: 2026-12-07 22:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: testy ręczne autora sprawdzone (8 zaliczonych w `docs/TESTS-DONE.md`, odłożone w backlogu
+  `docs/TESTS-TODO.md`). "Domownicy nie działa": w bazie oba podejścia konta "test" mają widoczność "Tylko
+  ja", więc zgodnie z regułami nic nie widać; uwaga autora o UX zapisana w TESTS-TODO. Autor dopisał punkty
+  8 i 9 planu.
 - 2026-12-07: punkt 6 M4. `@playwright/test` 1.65 (ADR-019), `playwright.config.ts` (projekty `desktop` i `phone` 390 px w Chromium, serwer: `pnpm build` + `tests/e2e/setup-db.ts` + `node build` na 7237 z bazą w katalogu tymczasowym), `tests/e2e/smoke.spec.ts`: logowanie, dodanie dzieła, "Dodaj do mojego dziennika", wpis, widok kategorii, wyszukanie bez polskich znaków (tytuł i notatka), oś czasu, znaki specjalne, cudza notatka niewidoczna, szuflada menu na telefonie i brak poziomego przewijania. `pnpm test:e2e`: 7 zielonych (1 pominięty: szuflada na desktopie). `check`, `lint`, `test` (267) zielone. Faza zakończona w zakresie bez zasobów autora.
 - 2026-12-07: punkt 5 M4. `repo/timeline.ts` (`getTimelinePage`, `parseMonth`: zdarzenia z `UNION ALL` rozpoczęć, ukończeń/porzuceń i wpisów, wyłącznie `user_id = viewer`; po 3 miesiące z aktywnością, puste miesiące pomijane; `olderBefore` dla linku "Starsze"), strona `(app)/timeline/` (bez JS, `?before=YYYY-MM`, zły parametr = najnowsze), link w menu. Wpis pokazany jako skrót tekstu (bez Markdownu, maks. 200 znaków). Testy w `timeline.spec.ts`. `check`, `lint`, `test` (267) zielone.
 - 2026-12-07: punkt 4 M4. `src/lib/search-query.ts` (`parseSearchQuery`, `hasCriteria`, `searchQueryString`), `src/lib/snippet.ts` (`makeSnippet`, fragment notatki w JS), `repo/search.ts` (`search`, zakresy "tylko moje"/"cały katalog", notatki wyłącznie własne), strona `(app)/search/` (formularz GET, przełącznik zakresu jak w widoku kategorii) i link w menu. ADR-018. Testy: `search.spec.ts` (cudze notatki prywatne i `household` nigdy w wynikach, znaki specjalne, filtry, daty), `search-query.spec.ts`, `snippet.spec.ts`. `check`, `lint`, `test` (261) zielone.
@@ -23,7 +27,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Autor: ręczne sprawdzenie z listy w "Blokery", potem merge `phase-4` do `main`. Następna faza: M5 (raporty), plan przez `/milestone`.
+- Punkt 8 planu (wyszukiwarka: status z listy, wyniki od najnowszych), potem punkt 9 (menu "Moje dzieła" /
+  "Wszystkie dzieła" z zakładkami).
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.
@@ -67,6 +72,17 @@ Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`
    znaków, oś czasu, menu-szuflada na telefonie. Skrypt `test:e2e` = `playwright test`; przeglądarka:
    `pnpm exec playwright install chromium`.
 7. Ręczny test "Domownicy" na dwóch kontach - autor (Blokery).
+
+Dopisane przez autora 2026-12-07 po testach ręcznych:
+
+8. **Wyszukiwarka** (`feat: refine search status filter and order`): status jako lista rozwijana (jeden
+   status), widoczna w obu zakresach ("Cały katalog": dzieła, do których mam podejście z tym statusem);
+   wyniki od najnowszych ("Tylko moje": ostatnia aktywność pasujących podejść, "Cały katalog": data dodania
+   dzieła).
+9. **Menu "Moje dzieła" / "Wszystkie dzieła"** (`feat: replace sidebar categories with my and all works`):
+   w menu zamiast kategorii dwa linki; strony `/mine/[[slug]]` i `/catalog/[[slug]]` z zakładkami kategorii
+   u góry (pierwsza "Wszystkie", domyślna) i licznikami (moje podejścia / dzieła w katalogu); filtry jak w
+   widoku kategorii, zachowywane przy zmianie zakładki; `/c/[slug]` przekierowuje. Aktualizacja SPEC, ADR.
 
 **Decyzje do akceptacji autora:**
 1. **FTS bez "ł".** Zamiast tabel FTS external content (DATA_MODEL) - tabele **contentless**
