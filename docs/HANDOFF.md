@@ -10,6 +10,10 @@ updated: 2026-12-07 23:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: druga runda testów ręcznych autora: 14 zaliczonych (w tym "Domownicy" na dwóch kontach, punkt 7
+  planu) przeniesionych do `docs/TESTS-DONE.md`. Poprawka: w `/search` opis pola tagów pod polem, żeby
+  "Kategoria", "Tagi" i "Status" były w jednej linii. Otwarte: uwaga autora o braku sortowania i statusu w
+  "Wszystkie dzieła" (do decyzji).
 - 2026-12-07: ADR-021 (decyzja autora). W prywatnym podejściu `EntryForm` nie pokazuje wyboru widoczności
   (ukryte pole z dotychczasową wartością); nad dziennikiem informacja i przycisk "Udostępnij podejście
   domownikom" (akcja `?/share`, `shareEngagement` w `repo/engagements.ts`, tylko właściciel, test w

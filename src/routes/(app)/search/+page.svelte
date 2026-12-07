@@ -65,8 +65,8 @@
 			/>
 			<span class="block text-xs text-stone-500">{s.textHint}</span>
 		</label>
-		<div class="grid gap-3 sm:grid-cols-3">
-			<label class="space-y-1">
+		<div class="grid items-start gap-3 sm:grid-cols-3">
+			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-stone-700">{s.category}</span>
 				<select name="category" class={inputClass}>
 					<option value="">{s.anyCategory}</option>
@@ -77,11 +77,12 @@
 					{/each}
 				</select>
 			</label>
-			<label class="space-y-1">
+			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-stone-700">{s.tags}</span>
 				<TagInput name="tags" id="search-tags" value={data.query.tags.join(', ')} {inputClass} />
+				<span class="text-xs text-stone-500">{s.tagsHint}</span>
 			</label>
-			<label class="space-y-1">
+			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-stone-700">{s.status}</span>
 				<select name="status" class={inputClass}>
 					<option value="">{s.anyStatus}</option>

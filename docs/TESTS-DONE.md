@@ -19,3 +19,20 @@ Testy przeniesione z `TESTS-TODO.md` po oznaczeniu `[x]`, z datą przeniesienia.
 - [x] Wyszukiwarka: słowo z mojej notatki znajduje dzieło i pokazuje fragment notatki z podświetlonym słowem.
 - [x] Wyszukiwarka: "Cały katalog" pokazuje też dzieła spoza mojego dziennika (z napisem "Nie w moim dzienniku").
 - [x] Oś czasu: widać moje rozpoczęcia, ukończenia/porzucenia i wpisy pogrupowane po miesiącach; tytuł prowadzi do podejścia.
+
+### Zaliczone przez autora 2026-12-07 (druga runda)
+
+- [x] W menu po lewej zamiast listy kategorii są "Moje dzieła" i pod nimi "Wszystkie dzieła".
+- [x] "Moje dzieła": u góry zakładki "Wszystkie", Gry, Filmy, Filmiki, Książki, Wiersze, Inne z liczbą moich podejść; zakładka "Wszystkie" otwiera się domyślnie.
+- [x] "Wszystkie dzieła": te same zakładki z liczbą dzieł w katalogu, widać też dzieła dodane przez innych.
+- [x] Wyszukiwarka: status wybierany z listy rozwijanej, w obu zakresach (w "Cały katalog" filtruje po moim statusie).
+- [x] Wyszukiwarka: wyniki od najnowszych ("Tylko moje": ostatnia aktywność, "Cały katalog": data dodania dzieła).
+- [x] Wyszukiwarka: znaki specjalne w polu (`"`, `*`, `NEAR(`, `-`, `)`) nie powodują błędu.
+- [x] Oś czasu: przy aktywności w więcej niż 3 miesiącach pojawia się "Starsze" i ładuje wcześniejsze miesiące.
+- [x] Prywatne podejście: formularz "Dodaj wpis" nie ma pola "Widoczność", tylko informację, że wpisy widzisz tylko Ty.
+- [x] Prywatne podejście: informacja i przycisk "Udostępnij podejście domownikom"; po kliknięciu potwierdzenie, a w formularzu wpisu wraca pole "Widoczność".
+- [x] Prywatne podejście: edycja wpisu nie pokazuje pola "Widoczność" i nie zmienia zapisanej widoczności.
+- [x] Po udostępnieniu wpisy dodane wcześniej (jako "Tylko ja") nadal są niewidoczne dla innego konta.
+- [x] Domownicy: konto A udostępnia podejście i dodaje wpis "Domownicy": B widzi podejście i wpis na karcie dzieła.
+- [x] Domownicy: prywatne podejście i prywatne wpisy A są niewidoczne dla B (karta dzieła, wyszukiwarka, oś czasu).
+- [x] Domownicy: "test" widzi na karcie "Enshrouded" podejście FurrPuff i wpis "dobre" (oba "Domownicy").
