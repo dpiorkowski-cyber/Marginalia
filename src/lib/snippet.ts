@@ -22,6 +22,12 @@ export function markdownToPlain(markdown: string): string {
 		.trim();
 }
 
+/** Plain-text beginning of a note, at most `length` characters, with "…" when cut. */
+export function makeExcerpt(markdown: string, length: number): string {
+	const chars = Array.from(markdownToPlain(markdown));
+	return chars.length > length ? `${chars.slice(0, length).join('')}…` : chars.join('');
+}
+
 /**
  * Snippet of `markdown` around the earliest word that starts with one of the words of `query`
  * (case, diacritics and "ł" ignored). Without a match, the beginning of the text.

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { EntryKind } from '../../journal.ts';
-import { markdownToPlain } from '../../snippet.ts';
+import { makeExcerpt } from '../../snippet.ts';
 import type { Db } from '../db/client.ts';
 
 // Timeline (SPEC 4.3): the viewer's own activity grouped by month. Only rows with
@@ -46,11 +46,7 @@ const events = (viewerId: number) => sql`
 	from journal_entries je where je.user_id = ${viewerId}
 `;
 
-function excerpt(markdown: string): string {
-	const text = markdownToPlain(markdown);
-	const chars = Array.from(text);
-	return chars.length > EXCERPT_LENGTH ? `${chars.slice(0, EXCERPT_LENGTH).join('')}…` : text;
-}
+const excerpt = (markdown: string) => makeExcerpt(markdown, EXCERPT_LENGTH);
 
 /** Months with activity, newest first, strictly before `before` (YYYY-MM) when given. */
 export function getTimelinePage(

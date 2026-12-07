@@ -1,5 +1,5 @@
 ---
-status: blocked       # in-progress | blocked | phase-complete
+status: in-progress     # in-progress | blocked | phase-complete
 phase: 5
 branch: phase-5
 updated: 2026-12-07 23:50
@@ -10,17 +10,19 @@ updated: 2026-12-07 23:50
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`); wszystkie testy ręczne fazy 4 zaliczone
-  (`docs/TESTS-DONE.md`). Gałąź `phase-5` założona z `main`. Plan M5 zapisany w "Proponowany plan",
-  czeka na akceptację autora. Historia prac M4: `git log` i HANDOFF w commicie `ea724b9`.
+- 2026-12-07: punkt 1 M5. `src/lib/report-period.ts` (`parseReportYear`, `parseReportMonth`, `monthPeriod`,
+  `yearPeriod`, `shiftMonth`, `monthKey`), `repo/reports.ts` (`getMonthlyReport`, `byRank`, `byDay`,
+  `averageRating`; surowe SQL z parametrami, zawsze `user_id = viewer`), fixtura
+  `testing/report-fixture.ts` (granice miesiąca i roku, ukryte dzieło, dane ali `household`),
+  `makeExcerpt()` w `snippet.ts` (wspólne z osią czasu). ADR-022. Testy w `reports.spec.ts`,
+  `report-period.spec.ts`.
+- 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Autor: akceptacja (lub poprawki) planu M5 i decyzji 1-8 poniżej. Potem punkt 1 planu.
+- Punkt 2 planu: `getYearlyReport` w `repo/reports.ts` + testy na tej samej fixturze.
 
 ## Zatwierdzony plan
-(brak - plan M5 czeka na akceptację)
-
-## Proponowany plan
+Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").
 M5 - Raporty. Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`, ROADMAP, HANDOFF.
 
 1. **Raport miesięczny - zapytania** (`feat: add monthly report queries`): `src/lib/server/repo/reports.ts`
@@ -66,5 +68,4 @@ Migracje: brak (raporty liczone zapytaniami, DATA_MODEL "Reguły raportów").
 8. **Poza M5** (zostaje w "Pomysły / później"): skrót bieżącego miesiąca na stronie głównej.
 
 ## Blokery / do sprawdzenia przez autora
-- Akceptacja planu M5 (wyżej).
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.
