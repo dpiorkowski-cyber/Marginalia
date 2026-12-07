@@ -56,6 +56,10 @@
 				label: r.wholeYear(data.ym.year)
 			}}
 			next={data.next ? { href: monthHref(data.next), label: r.nextMonth } : null}
+			exportHref={resolve('/(app)/reports/[year]/[month]/export', {
+				year: String(data.ym.year),
+				month: monthKey(data.ym).slice(5)
+			})}
 		/>
 	</header>
 

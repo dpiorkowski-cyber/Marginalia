@@ -60,6 +60,7 @@
 			previous={data.previous ? { href: yearHref(data.previous), label: r.previousYear } : null}
 			up={null}
 			next={data.next ? { href: yearHref(data.next), label: r.nextYear } : null}
+			exportHref={resolve('/(app)/reports/[year]/export', { year: String(data.year) })}
 		/>
 		<nav aria-label={r.months}>
 			<ul class="flex flex-wrap gap-1">

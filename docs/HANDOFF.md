@@ -10,6 +10,12 @@ updated: 2026-12-07 23:50
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 5 M5. `src/lib/server/report-markdown.ts` (w `server/`, nie w `src/lib/` jak w planie:
+  używa typów repozytorium i tylko endpointów; `monthlyReportMarkdown`, `yearlyReportMarkdown`,
+  `escapeMarkdown` dla tekstu użytkownika, `reportFileName`, `markdownDownloadHeaders`), endpointy
+  `reports/[year]/export` i `reports/[year]/[month]/export` (`requireUser`, zły parametr -> 404,
+  `attachment`), link "Pobierz jako Markdown" w `ReportNav`. Testy w `report-markdown.spec.ts` (w tym
+  escapowanie linków i HTML w tytułach).
 - 2026-12-07: punkt 4 M5. `chart.js` 4.6 (ADR-023), `BarChart.svelte` (dynamiczny import, tabela w
   `<details>` jako zapas), `/reports/[year]` (sumy, tabela per kategoria, dwa wykresy aktywności zamiast
   jednego z dwiema seriami - ADR-022 poprawiony, top 5, rozkład ocen, tagi, linki do miesięcy do bieżącego),
@@ -33,8 +39,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
 
 ## Następny krok
-- Punkt 5 planu: eksport do Markdowna (`src/lib/report-markdown.ts` + `export/+server.ts` dla roku i
-  miesiąca), link w `ReportNav` (`exportHref`).
+- Punkt 6 planu: e2e eksportu (pobranie `.md`, niezalogowany -> logowanie), 390 px bez przewijania w bok
+  na raportach, drzewo tras w ARCHITECTURE.
 
 ## Zatwierdzony plan
 Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").
