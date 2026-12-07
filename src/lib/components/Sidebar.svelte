@@ -16,10 +16,18 @@
 		open = false;
 	});
 
-	// More entries (categories, timeline, search, reports) are added as their routes are built.
+	// "Moje dzieła" / "Wszystkie dzieła" open category tabs on their pages (ADR-020).
+	const mainLinks = [
+		{ href: resolve('/(app)'), label: pl.nav.home },
+		{ href: resolve('/(app)/mine/[[slug]]', {}), label: pl.nav.myWorks },
+		{ href: resolve('/(app)/catalog/[[slug]]', {}), label: pl.nav.allWorks }
+	];
+
+	// Reports are added in M5.
 	// Hiding the admin link is cosmetic; /admin is guarded on the server.
 	const links = $derived([
-		{ href: resolve('/(app)'), label: pl.nav.home },
+		{ href: resolve('/(app)/timeline'), label: pl.nav.timeline },
+		{ href: resolve('/(app)/search'), label: pl.nav.search },
 		{ href: resolve('/(app)/works/new'), label: pl.nav.addWork },
 		{ href: resolve('/(app)/settings'), label: pl.nav.settings },
 		...(user.role === 'admin'
@@ -74,7 +82,21 @@
 		</label>
 	</div>
 
-	<nav aria-label={pl.nav.label} class="flex-1 px-3">
+	<nav aria-label={pl.nav.label} class="flex-1 overflow-y-auto px-3">
+		<ul class="space-y-1">
+			{#each mainLinks as link (link.href)}
+				<li>
+					<a
+						href={link.href}
+						aria-current={isActive(link.href) ? 'page' : undefined}
+						class="block rounded px-3 py-2 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white"
+					>
+						{link.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
+		<hr class="my-3 border-stone-200" />
 		<ul class="space-y-1">
 			{#each links as link (link.href)}
 				<li>

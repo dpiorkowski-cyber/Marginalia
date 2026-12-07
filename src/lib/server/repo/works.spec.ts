@@ -9,7 +9,8 @@ import {
 	findPossibleDuplicates,
 	getWorkDetails,
 	setWorkHidden,
-	suggestWorks
+	suggestWorks,
+	updateWork
 } from './works.ts';
 
 const base = { originalTitle: null, creator: null, year: null, description: null };
@@ -119,6 +120,25 @@ describe('works repository', () => {
 			expect(findPossibleDuplicates(db, { categoryId: books.id, title: 'Diuna' })).toEqual([]);
 		});
 
+		it('treats letters like "ł" and "ø" as their plain forms', () => {
+			const books = ctx.category('books');
+			const lodz = createWork(db, ctx.user.id, { ...base, categoryId: books.id, title: 'Łódź' });
+			const soren = createWork(db, ctx.user.id, {
+				...base,
+				categoryId: books.id,
+				title: 'Inna',
+				originalTitle: 'Søren'
+			});
+			expect(findPossibleDuplicates(db, { categoryId: books.id, title: 'LODZ' })).toHaveLength(1);
+			expect(
+				findPossibleDuplicates(db, { categoryId: books.id, title: 'lodz' }).map((w) => w.id)
+			).toEqual([lodz.id]);
+			expect(
+				findPossibleDuplicates(db, { categoryId: books.id, title: 'Soren' }).map((w) => w.id)
+			).toEqual([soren.id]);
+			expect(findPossibleDuplicates(db, { categoryId: books.id, title: '?!' })).toEqual([]);
+		});
+
 		it('does not flag merely similar titles', () => {
 			const books = ctx.category('books');
 			createWork(db, ctx.user.id, { ...base, categoryId: books.id, title: 'Diuna' });
@@ -147,6 +167,34 @@ describe('works repository', () => {
 			const titles = suggestWorks(db, 'zolw').map((w) => w.title);
 			expect(titles).toEqual(['Żółw i zając', 'Zielony żółw']);
 			expect(suggestWorks(db, '   ')).toEqual([]);
+		});
+
+		it('matches "ł" typed as "l", word prefixes and original titles, but not other fields', () => {
+			const films = ctx.category('films');
+			createWork(db, ctx.user.id, {
+				...base,
+				categoryId: films.id,
+				title: 'Władca Pierścieni',
+				originalTitle: 'The Lord of the Rings',
+				creator: 'Peter Jackson'
+			});
+			expect(suggestWorks(db, 'wladca pier')).toHaveLength(1);
+			expect(suggestWorks(db, 'lord ring')).toHaveLength(1);
+			expect(suggestWorks(db, 'jackson')).toEqual([]);
+			expect(suggestWorks(db, '"NEAR(*')).toEqual([]);
+		});
+
+		it('reflects title edits', () => {
+			const books = ctx.category('books');
+			const work = createWork(db, ctx.user.id, { ...base, categoryId: books.id, title: 'Szkic' });
+			updateWork(db, ctx.user.id, work.id, {
+				...base,
+				categoryId: books.id,
+				title: 'Łąka',
+				extra: {}
+			});
+			expect(suggestWorks(db, 'szkic')).toEqual([]);
+			expect(suggestWorks(db, 'laka').map((w) => w.id)).toEqual([work.id]);
 		});
 	});
 });

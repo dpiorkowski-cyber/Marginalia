@@ -45,13 +45,17 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** testy izolacji danych (prywatne niewidoczne dla innych, `household` widoczne, efektywna widoczność wpisu), test sanityzacji Markdownu (payloady XSS).
 
 ## M4 - Nawigacja, listy, wyszukiwanie, oś czasu
-- [ ] Liczniki moich podejść w menu kategorii
-- [ ] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
-- [ ] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
-- [ ] `/search`: tekst + filtry + zakres
-- [ ] `/timeline`: aktywność miesiącami, ładowanie starszych
-- [ ] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
-- [ ] Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3)
+- [x] Liczniki moich podejść w menu kategorii (od ADR-020: na zakładkach "Moje dzieła")
+- [x] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
+- [x] Menu "Moje dzieła" / "Wszystkie dzieła" z zakładkami kategorii (decyzja autora po testach, ADR-020)
+- [x] "Wszystkie dzieła": filtr "Mój status" i sortowanie (data dodania, tytuł, rok wydania) (decyzja autora po testach, ADR-020)
+- [x] Wyszukiwarka: status z listy rozwijanej, wyniki od najnowszych (decyzja autora po testach)
+- [x] Prywatne podejście: bez wyboru widoczności wpisu, przycisk "Udostępnij podejście domownikom" (decyzja autora po testach, ADR-021)
+- [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
+- [x] `/search`: tekst + filtry + zakres
+- [x] `/timeline`: aktywność miesiącami, ładowanie starszych
+- [x] Playwright: podstawowy scenariusz end-to-end (desktop + mobile)
+- [x] Ręczny test sekcji "Domownicy" na karcie dzieła na dwóch kontach (przeniesiony z M3)
 **Akceptacja:** "zolw" znajduje "Żółw", wyszukiwanie po prefiksie działa, cudze prywatne notatki nie pojawiają się w wynikach (test), znaki specjalne w zapytaniu nie wywołują błędu.
 
 ## M5 - Raporty
@@ -82,3 +86,6 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - Motywy kolorystyczne / tryb ciemny
 - Dostęp w LAN bez Tailscale (wymaga ADR)
 - Tagi osobiste: autouzupełnianie w formularzu podejścia, zmiana nazwy i usuwanie nieużywanych
+- Filtr po tagach osobistych w widoku kategorii i wyszukiwarce (M4: tylko tagi wspólne)
+- Strona główna: skrót bieżącego miesiąca (SPEC 4.3; po raportach z M5)
+- Wyszukiwarka: ranking trafności zamiast kolejności alfabetycznej, stronicowanie wyników ponad 100

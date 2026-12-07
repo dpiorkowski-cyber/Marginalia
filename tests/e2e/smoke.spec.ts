@@ -1,0 +1,129 @@
+import { expect, test, type Page } from '@playwright/test';
+import { pl } from '../../src/lib/i18n/pl.ts';
+import { E2E_PASSWORD } from './constants.ts';
+
+// Main path through the app (M4): sign in, add a work, journal it, find it again.
+// Runs in both projects (desktop and 390 px phone) against one database, so titles
+// carry the project name.
+
+async function signIn(page: Page, username: string) {
+	await page.goto('/login');
+	await page.getByLabel(pl.login.username).fill(username);
+	await page.getByLabel(pl.login.password).fill(E2E_PASSWORD);
+	await page.getByRole('button', { name: pl.login.submit }).click();
+	await expect(page).toHaveURL('/');
+}
+
+test('adds a work, journals it and finds it in lists, search and timeline', async ({
+	page
+}, testInfo) => {
+	const title = `Żółw na łące (${testInfo.project.name})`;
+	await signIn(page, 'bob');
+
+	await page.goto('/works/new');
+	await page.getByLabel(pl.works.category).selectOption({ label: pl.seed.categories.books });
+	await page.getByLabel(pl.works.title, { exact: true }).fill(title);
+	await page.getByLabel(pl.works.creator).fill('Anna Testowa');
+	await page.getByRole('button', { name: pl.works.save }).click();
+	await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+
+	await page.getByRole('button', { name: pl.journal.addToJournal }).click();
+	await expect(page).toHaveURL(/\/engagements\/\d+$/);
+	await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+
+	await page.getByLabel(pl.journal.entryBody).fill('Piękna **opowieść** o cierpliwości.');
+	await page.getByRole('button', { name: pl.journal.saveEntry }).click();
+	await expect(page.locator('strong', { hasText: 'opowieść' })).toBeVisible();
+
+	// "Moje dzieła": on the "Wszystkie" tab and on the "Książki" tab; "Wszystkie dzieła" too.
+	await page.goto('/mine');
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await page
+		.getByRole('navigation', { name: pl.browse.tabsLabel })
+		.getByRole('link', { name: pl.seed.categories.books })
+		.click();
+	await expect(page).toHaveURL('/mine/books');
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await page.goto('/catalog/books');
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	// A drop-down filter applies right away, without the submit button.
+	await page.getByText(pl.browse.filters).click();
+	const myStatus = page.getByLabel(pl.browse.myStatus);
+	await myStatus.selectOption('none');
+	await expect(page).toHaveURL(/[?&]status=none/);
+	await expect(page.getByRole('link', { name: title })).toBeHidden();
+	await myStatus.selectOption('');
+	await expect(page).toHaveURL(/[?&]status=(&|$)/);
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await expect(myStatus).toBeVisible();
+	// The old category address redirects.
+	await page.goto('/c/books?scope=all');
+	await expect(page).toHaveURL('/catalog/books');
+
+	// Search without Polish letters finds the title...
+	await page.goto('/search');
+	await page.getByLabel(pl.search.text).fill('zolw lac');
+	await page.getByRole('button', { name: pl.search.submit }).click();
+	await expect(page).toHaveURL(/q=zolw/);
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+
+	// ...and words of my note, with the matched word highlighted.
+	await page.goto('/search?q=cierpliwosc');
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await expect(page.locator('mark', { hasText: 'cierpliwości' }).first()).toBeVisible();
+
+	// Timeline: this month has the start (today) and the entry.
+	await page.goto('/timeline');
+	await expect(page.getByRole('link', { name: title }).first()).toBeVisible();
+	await expect(page.getByText(pl.timeline.events.entry).first()).toBeVisible();
+});
+
+test('special characters in the search box do not break the page', async ({ page }) => {
+	await signIn(page, 'bob');
+	for (const q of ['"', 'NEAR(', '*', '-)', 'a" OR "b']) {
+		const response = await page.goto(`/search?q=${encodeURIComponent(q)}`);
+		expect(response?.status()).toBe(200);
+		await expect(page.getByRole('heading', { level: 1, name: pl.search.title })).toBeVisible();
+	}
+});
+
+test('other people’s private notes never show up in my search', async ({ page }, testInfo) => {
+	const word = `tajemnica${testInfo.project.name}`;
+	const title = `Sekretne dzieło (${testInfo.project.name})`;
+
+	await signIn(page, 'ala');
+	await page.goto('/works/new');
+	await page.getByLabel(pl.works.category).selectOption({ label: pl.seed.categories.films });
+	await page.getByLabel(pl.works.title, { exact: true }).fill(title);
+	await page.getByRole('button', { name: pl.works.save }).click();
+	await page.getByRole('button', { name: pl.journal.addToJournal }).click();
+	await page.getByLabel(pl.journal.entryBody).fill(`Moja ${word}.`);
+	await page.getByRole('button', { name: pl.journal.saveEntry }).click();
+	await expect(page.getByText(word)).toBeVisible();
+	await page.context().clearCookies();
+
+	await signIn(page, 'bob');
+	for (const scope of ['mine', 'all']) {
+		await page.goto(`/search?q=${word}&scope=${scope}`);
+		await expect(page.getByText(pl.search.noResults)).toBeVisible();
+	}
+});
+
+test('the menu works as a drawer on a phone', async ({ page }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Drawer only on narrow screens');
+	await signIn(page, 'bob');
+
+	const menu = page.getByRole('navigation', { name: pl.nav.label });
+	await expect(menu.getByRole('link', { name: pl.nav.timeline })).not.toBeInViewport();
+	await page.getByLabel(pl.nav.open).click();
+	await expect(menu.getByRole('link', { name: pl.nav.timeline })).toBeInViewport();
+	await menu.getByRole('link', { name: pl.nav.search }).click();
+	await expect(page).toHaveURL('/search');
+	await expect(menu.getByRole('link', { name: pl.nav.timeline })).not.toBeInViewport();
+
+	// No horizontal scrolling at 390 px.
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(overflow).toBeLessThanOrEqual(0);
+});

@@ -1,5 +1,14 @@
 // All user-facing strings. Components import from here; no Polish text inline in markup.
 // Entries are strings, or small functions for messages with parameters.
+
+/** Polish plural form: 1 -> one, 2-4 (not 12-14) -> few, otherwise many. */
+export function plural(n: number, one: string, few: string, many: string): string {
+	if (n === 1) return one;
+	const lastTwo = n % 100;
+	const last = n % 10;
+	return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
+}
+
 export const pl = {
 	app: {
 		name: 'Marginalia',
@@ -27,7 +36,124 @@ export const pl = {
 		settings: 'Ustawienia',
 		adminUsers: 'Użytkownicy',
 		logout: 'Wyloguj',
-		signedInAs: 'Zalogowano jako'
+		signedInAs: 'Zalogowano jako',
+		myWorks: 'Moje dzieła',
+		allWorks: 'Wszystkie dzieła',
+		search: 'Wyszukiwarka',
+		timeline: 'Oś czasu'
+	},
+	browse: {
+		tabsLabel: 'Kategorie',
+		allCategories: 'Wszystkie',
+		emptyMine: 'Nie masz tu jeszcze podejść. Otwórz dzieło i dodaj je do swojego dziennika.',
+		emptyAll: 'Nie ma tu jeszcze dzieł.',
+		addWork: 'Dodaj dzieło',
+		openWork: 'Karta dzieła',
+		hiddenWork: 'dzieło ukryte',
+		lastActivity: 'Ostatnia aktywność',
+		notInJournal: 'Nie w moim dzienniku',
+		filters: 'Filtry',
+		filtersActive: 'Filtry (aktywne)',
+		status: 'Status',
+		tags: 'Tagi (wszystkie naraz, oddzielone przecinkami)',
+		ratingFrom: 'Ocena od',
+		ratingTo: 'Ocena do',
+		year: 'Rok ukończenia',
+		sort: 'Sortowanie',
+		sorts: {
+			activity: 'Ostatnia aktywność',
+			rating: 'Ocena',
+			title: 'Tytuł',
+			finished: 'Data ukończenia'
+		},
+		myStatus: 'Mój status',
+		anyStatus: 'Dowolny',
+		catalogSorts: {
+			added: 'Data dodania',
+			title: 'Tytuł',
+			year: 'Rok wydania'
+		},
+		apply: 'Pokaż',
+		clear: 'Wyczyść filtry',
+		viewLabel: 'Widok',
+		views: { tiles: 'Kafelki', table: 'Tabela' },
+		emptyFiltered: 'Nic nie pasuje do wybranych filtrów.',
+		resultCount: (n: number) => `${n} ${plural(n, 'pozycja', 'pozycje', 'pozycji')}`,
+		columns: {
+			title: 'Tytuł',
+			category: 'Kategoria',
+			creator: 'Twórca',
+			year: 'Rok',
+			status: 'Status',
+			rating: 'Ocena',
+			started: 'Rozpoczęte',
+			finished: 'Zakończone',
+			myStatus: 'Mój status'
+		}
+	},
+	search: {
+		title: 'Wyszukiwarka',
+		text: 'Szukaj',
+		textPlaceholder: 'Tytuł, twórca, opis albo słowa z moich notatek',
+		textHint: 'Wystarczy początek słowa, polskie znaki są opcjonalne ("zolw" znajdzie "Żółw").',
+		scopeLabel: 'Zakres',
+		scopeMine: 'Tylko moje',
+		scopeAll: 'Cały katalog',
+		scopeAllHint:
+			'Szukam w całym katalogu i w moich notatkach. Status oznacza mój status dzieła; ocena i daty działają w zakresie "Tylko moje".',
+		anyStatus: 'Dowolny',
+		category: 'Kategoria',
+		anyCategory: 'Wszystkie kategorie',
+		tags: 'Tagi',
+		tagsHint: 'Wszystkie naraz, oddzielone przecinkami.',
+		status: 'Status',
+		ratingFrom: 'Ocena od',
+		ratingTo: 'Ocena do',
+		dateFrom: 'Od dnia',
+		dateTo: 'Do dnia',
+		datesHint:
+			'Podejście pasuje, gdy jego rozpoczęcie, zakończenie albo mój wpis wypada w zakresie.',
+		submit: 'Szukaj',
+		clear: 'Wyczyść',
+		prompt: 'Wpisz tekst albo wybierz filtry.',
+		noResults: 'Nic nie znaleziono.',
+		resultCount: (n: number) => `${n} ${plural(n, 'dzieło', 'dzieła', 'dzieł')}`,
+		truncated: (n: number) => `Pokazuję pierwsze ${n}. Zawęź wyszukiwanie, aby zobaczyć resztę.`,
+		notInJournal: 'Nie w moim dzienniku',
+		hiddenWork: 'dzieło ukryte',
+		openEngagement: 'Otwórz podejście',
+		notesHeading: 'Z moich notatek'
+	},
+	timeline: {
+		title: 'Oś czasu',
+		intro: 'Moja aktywność miesiąc po miesiącu: rozpoczęcia, ukończenia, porzucenia i wpisy.',
+		empty: 'Nie ma jeszcze aktywności. Rozpocznij podejście albo dodaj wpis, a pojawią się tutaj.',
+		emptyOlder: 'Nie ma starszej aktywności.',
+		older: 'Starsze',
+		newest: 'Wróć do najnowszych',
+		hiddenWork: 'dzieło ukryte',
+		events: {
+			started: 'Rozpoczęte',
+			completed: 'Ukończone',
+			dropped: 'Porzucone',
+			entry: 'Wpis'
+		},
+		monthNames: [
+			'styczeń',
+			'luty',
+			'marzec',
+			'kwiecień',
+			'maj',
+			'czerwiec',
+			'lipiec',
+			'sierpień',
+			'wrzesień',
+			'październik',
+			'listopad',
+			'grudzień'
+		],
+		monthHeading: (name: string, year: string) => `${name} ${year}`,
+		eventCount: (n: number) => `${n} ${plural(n, 'zdarzenie', 'zdarzenia', 'zdarzeń')}`
 	},
 	validation: {
 		username: 'Login: 3-32 znaki, małe litery, cyfry, kropka, myślnik lub podkreślenie.',
@@ -270,7 +396,12 @@ export const pl = {
 		deleteEntry: 'Usuń wpis',
 		cancel: 'Anuluj',
 		privateEngagementNote:
-			'To podejście jest prywatne, więc jego wpisy widzisz tylko Ty, nawet z widocznością "Domownicy".',
+			'Podejście jest prywatne, więc wpisy widzisz tylko Ty. Widoczność wpisu wybierzesz po udostępnieniu podejścia.',
+		privateEngagementBanner:
+			'To podejście jest prywatne: domownicy nie widzą ani jego, ani wpisów.',
+		shareEngagement: 'Udostępnij podejście domownikom',
+		engagementShared:
+			'Podejście udostępnione. Domownicy widzą status, ocenę i daty; wpisy "Tylko ja" nadal widzisz tylko Ty. Przy wpisie możesz wybrać "Domownicy".',
 		effectivelyPrivate: 'widoczny tylko dla Ciebie (podejście prywatne)',
 		edited: 'edytowano',
 		workHidden: 'To dzieło zostało ukryte w katalogu; Twoje podejście i wpisy pozostają.'

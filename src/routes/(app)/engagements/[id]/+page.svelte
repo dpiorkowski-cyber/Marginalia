@@ -41,6 +41,7 @@
 	const entryMessage = $derived(form && 'entryMessage' in form ? form.entryMessage : undefined);
 	const previewHtml = $derived(form && 'previewHtml' in form ? form.previewHtml : undefined);
 	const deleteError = $derived(form && 'deleteError' in form ? form.deleteError : undefined);
+	const shared = $derived(form && 'shared' in form ? form.shared : false);
 </script>
 
 <svelte:head>
@@ -111,6 +112,25 @@
 
 	<section class="space-y-4">
 		<h2 class="text-xl font-semibold text-stone-900">{j.entriesHeading}</h2>
+		{#if engagement.visibility === 'private'}
+			<form
+				method="POST"
+				action="?/share"
+				use:enhance
+				class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3"
+			>
+				<p class="text-sm text-stone-700">{j.privateEngagementBanner}</p>
+				<button
+					class="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
+				>
+					{j.shareEngagement}
+				</button>
+			</form>
+		{:else if shared}
+			<p role="status" class="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
+				{j.engagementShared}
+			</p>
+		{/if}
 		{#if data.entries.length === 0}
 			<p class="text-sm text-stone-500">{j.noEntries}</p>
 		{:else}
