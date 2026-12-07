@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm';
-import type { BrowseQuery } from '../../browse-query.ts';
+import type { BrowseQuery, CatalogSort, MySort } from '../../browse-query.ts';
 import type { EngagementStatus, Visibility } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import { categories, engagements, works } from '../db/schema.ts';
@@ -38,9 +38,11 @@ export type CatalogRow = {
 
 export type MyFilters = Pick<
 	BrowseQuery,
-	'statuses' | 'tags' | 'ratingMin' | 'ratingMax' | 'year' | 'sort'
->;
-export type CatalogFilters = Pick<BrowseQuery, 'tags'>;
+	'statuses' | 'tags' | 'ratingMin' | 'ratingMax' | 'year'
+> & { sort: MySort };
+export type CatalogFilters = Pick<BrowseQuery, 'tags' | 'myStatus'> & { sort: CatalogSort };
+
+const NO_CATALOG_FILTERS: CatalogFilters = { tags: [], myStatus: null, sort: 'added' };
 
 const NO_FILTERS: MyFilters = {
 	statuses: [],
@@ -80,6 +82,10 @@ export const lastActivity = sql<string>`coalesce(
 
 const byPolishTitle = <T extends { title: string; id: number }>(a: T, b: T) =>
 	a.title.localeCompare(b.title, 'pl') || a.id - b.id;
+
+/** Newest release year first, unknown year last. */
+const byYear = (a: { year: number | null }, b: { year: number | null }) =>
+	a.year === b.year ? 0 : a.year === null ? 1 : b.year === null ? -1 : b.year - a.year;
 
 /**
  * The viewer's engagements (also with hidden works), filtered and sorted. `categoryId` null
@@ -149,14 +155,15 @@ export function listMyEngagements(
 }
 
 /**
- * Visible works (of a category, or all when `categoryId` is null), by title (Polish collation),
- * with the viewer's latest status.
+ * Visible works (of a category, or all when `categoryId` is null) with the viewer's latest
+ * status. Sorted by date added (newest first), title (Polish collation) or release year (newest
+ * first, unknown last). The status filter matches the viewer's newest engagement, the one shown.
  */
 export function listCatalogWorks(
 	db: Db,
 	viewerId: number,
 	categoryId: number | null,
-	filters: CatalogFilters = { tags: [] }
+	filters: CatalogFilters = NO_CATALOG_FILTERS
 ): CatalogRow[] {
 	const myStatus = sql<EngagementStatus | null>`(
 		select e.status from engagements e
@@ -164,7 +171,13 @@ export function listCatalogWorks(
 		order by e.created_at desc, e.id desc
 		limit 1
 	)`;
-	return db
+	const statusCondition =
+		filters.myStatus === null
+			? undefined
+			: filters.myStatus === 'none'
+				? sql`${myStatus} is null`
+				: sql`${myStatus} = ${filters.myStatus}`;
+	const rows = db
 		.select({
 			id: works.id,
 			title: works.title,
@@ -179,9 +192,14 @@ export function listCatalogWorks(
 			and(
 				categoryId !== null ? eq(works.categoryId, categoryId) : undefined,
 				isNull(works.deletedAt),
+				statusCondition,
 				...hasAllTags(filters.tags)
 			)
 		)
-		.all()
-		.sort(byPolishTitle);
+		.orderBy(desc(works.createdAt), desc(works.id))
+		.all();
+	// SQLite cannot sort Polish letters, so title orders (also ties within a year) are done here.
+	if (filters.sort === 'title') return rows.sort(byPolishTitle);
+	if (filters.sort === 'year') return rows.sort((a, b) => byYear(a, b) || byPolishTitle(a, b));
+	return rows;
 }

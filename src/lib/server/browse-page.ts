@@ -1,7 +1,9 @@
 import { error } from '@sveltejs/kit';
 import {
 	browseQueryString,
+	catalogSortOf,
 	hasFilters,
+	mySortOf,
 	parseBrowseQuery,
 	type BrowseScope
 } from '../browse-query.ts';
@@ -59,13 +61,20 @@ export function loadBrowsePage(
 			clear: browseQueryString({
 				...query,
 				statuses: [],
+				myStatus: null,
 				tags: [],
 				ratingMin: null,
 				ratingMax: null,
 				year: null
 			})
 		},
-		engagements: scope === 'mine' ? listMyEngagements(db, user.id, categoryId, query) : [],
-		works: scope === 'all' ? listCatalogWorks(db, user.id, categoryId, query) : []
+		engagements:
+			scope === 'mine'
+				? listMyEngagements(db, user.id, categoryId, { ...query, sort: mySortOf(query) })
+				: [],
+		works:
+			scope === 'all'
+				? listCatalogWorks(db, user.id, categoryId, { ...query, sort: catalogSortOf(query) })
+				: []
 	};
 }

@@ -66,6 +66,13 @@ export const pl = {
 			title: 'Tytuł',
 			finished: 'Data ukończenia'
 		},
+		myStatus: 'Mój status',
+		anyStatus: 'Dowolny',
+		catalogSorts: {
+			added: 'Data dodania',
+			title: 'Tytuł',
+			year: 'Rok wydania'
+		},
 		apply: 'Pokaż',
 		clear: 'Wyczyść filtry',
 		viewLabel: 'Widok',

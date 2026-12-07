@@ -4,7 +4,12 @@ import type { EngagementStatus } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import { createTestDb } from '../testing/db.ts';
 import { seedBasics } from '../testing/fixtures.ts';
-import { listCatalogWorks, listMyEngagements, type MyFilters } from './browse.ts';
+import {
+	listCatalogWorks,
+	listMyEngagements,
+	type CatalogFilters,
+	type MyFilters
+} from './browse.ts';
 import {
 	countCatalogWorksByCategory,
 	countMyEngagementsByCategory,
@@ -14,6 +19,8 @@ import { createEngagement, updateEngagement } from './engagements.ts';
 import { createEntry } from './journal.ts';
 import { addTagsToWork } from './tags.ts';
 import { createWork, setWorkHidden } from './works.ts';
+
+const byTitle: CatalogFilters = { tags: [], myStatus: null, sort: 'title' };
 
 describe('category view', () => {
 	let db: Db;
@@ -126,7 +133,7 @@ describe('category view', () => {
 		);
 		createEngagement(db, ctx.admin.id, { workId: zolw, status: 'dropped' }, '2026-01-01');
 
-		const rows = listCatalogWorks(db, ctx.user.id, books);
+		const rows = listCatalogWorks(db, ctx.user.id, books, byTitle);
 		expect(rows.map((r) => r.title)).toEqual(['Łabędź', 'Zamek', 'Żółw']);
 		expect(rows.find((r) => r.id === zamek)?.myStatus).toBe('completed');
 		expect(rows.find((r) => r.id === zolw)?.myStatus).toBeNull();
@@ -146,7 +153,7 @@ describe('category view', () => {
 		expect(mine.map((r) => r.work.categoryName).sort()).toEqual(['Filmy', 'Książki']);
 		expect(listMyEngagements(db, ctx.admin.id, null)).toHaveLength(1);
 
-		const catalog = listCatalogWorks(db, ctx.user.id, null);
+		const catalog = listCatalogWorks(db, ctx.user.id, null, byTitle);
 		expect(catalog.map((r) => [r.title, r.categoryName])).toEqual([
 			['Obcy', 'Filmy'],
 			['Solaris', 'Książki']
@@ -282,9 +289,35 @@ describe('category view filters', () => {
 	});
 
 	it('filters the catalog by tags', () => {
-		const rows = listCatalogWorks(db, ctx.admin.id, books, { tags: ['klasyka'] });
+		const rows = listCatalogWorks(db, ctx.admin.id, books, { ...byTitle, tags: ['klasyka'] });
 		expect(rows.map((row) => row.title)).toEqual(['Diuna', 'Lśnienie']);
 		expect(rows.every((row) => row.myStatus === null)).toBe(true);
+	});
+
+	it('filters the catalog by my latest status only', () => {
+		const catalog = (viewerId: number, myStatus: CatalogFilters['myStatus']) =>
+			listCatalogWorks(db, viewerId, books, { ...byTitle, myStatus }).map((row) => row.title);
+		expect(catalog(ctx.user.id, 'completed')).toEqual(['Diuna', 'Lśnienie']);
+		expect(catalog(ctx.user.id, 'none')).toEqual([]);
+		// Bob's statuses mean nothing to the admin, who has no engagements here.
+		expect(catalog(ctx.admin.id, 'completed')).toEqual([]);
+		expect(catalog(ctx.admin.id, 'none')).toHaveLength(4);
+	});
+
+	it('sorts the catalog by date added (newest first) and by release year', () => {
+		const added = listCatalogWorks(db, ctx.user.id, books).map((row) => row.title);
+		expect(added).toEqual(['Łowca', 'Diuna', 'To', 'Lśnienie']);
+
+		createWork(db, ctx.admin.id, {
+			categoryId: books,
+			title: 'Solaris',
+			originalTitle: null,
+			creator: null,
+			year: 1961,
+			description: null
+		});
+		const byYear = listCatalogWorks(db, ctx.user.id, books, { ...byTitle, sort: 'year' });
+		expect(byYear.map((row) => row.title)).toEqual(['Solaris', 'Diuna', 'Lśnienie', 'Łowca', 'To']);
 	});
 });
 

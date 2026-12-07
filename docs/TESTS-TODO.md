@@ -7,9 +7,9 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
 
 ### "Moje dzieła" / "Wszystkie dzieła"
 
-- [ ] Filtry, sortowanie i "Kafelki / Tabela" działają w obu widokach; przy zmianie zakładki filtry zostają.
-      Uwaga autora: w "Wszystkie dzieła" nie ma sortowania, a w filtrach są tylko tagi (np. brak statusu).
-      Do decyzji autora, czy to zmieniamy.
+- [ ] "Moje dzieła": filtry (status, tagi, ocena, rok ukończenia), sortowanie i "Kafelki / Tabela" działają; przy zmianie zakładki filtry zostają.
+- [ ] "Wszystkie dzieła": filtr "Mój status" (w tym "Nie w moim dzienniku") i tagi działają; przy zmianie zakładki zostają.
+- [ ] "Wszystkie dzieła": domyślnie najnowsze dzieła na górze; sortowanie "Tytuł" (polskie litery, np. "Ł" po "L") i "Rok wydania" (dzieła bez roku na końcu).
 
 ### Wyszukiwarka (`/search`)
 

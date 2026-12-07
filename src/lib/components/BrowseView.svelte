@@ -1,7 +1,14 @@
 <script lang="ts">
 	// "Moje dzieła" and "Wszystkie dzieła": category tabs at the top, filters, tiles or table.
 	import { resolve } from '$app/paths';
-	import { BROWSE_SORTS, YEAR_MAX, YEAR_MIN, type BrowseQuery } from '#lib/browse-query.ts';
+	import {
+		CATALOG_SORTS,
+		CATALOG_STATUSES,
+		MY_SORTS,
+		YEAR_MAX,
+		YEAR_MIN,
+		type BrowseQuery
+	} from '#lib/browse-query.ts';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { formatDay } from '#lib/dates.ts';
@@ -166,8 +173,32 @@
 					<label class="space-y-1">
 						<span class="text-sm font-medium text-stone-700">{b.sort}</span>
 						<select name="sort" class={inputClass}>
-							{#each BROWSE_SORTS as sort (sort)}
+							{#each MY_SORTS as sort (sort)}
 								<option value={sort} selected={data.query.sort === sort}>{b.sorts[sort]}</option>
+							{/each}
+						</select>
+					</label>
+				</div>
+			{:else}
+				<div class="grid gap-3 sm:grid-cols-2">
+					<label class="flex flex-col gap-1">
+						<span class="text-sm font-medium text-stone-700">{b.myStatus}</span>
+						<select name="status" class={inputClass}>
+							<option value="">{b.anyStatus}</option>
+							{#each CATALOG_STATUSES as status (status)}
+								<option value={status} selected={data.query.myStatus === status}>
+									{status === 'none' ? b.notInJournal : j.statuses[status]}
+								</option>
+							{/each}
+						</select>
+					</label>
+					<label class="flex flex-col gap-1">
+						<span class="text-sm font-medium text-stone-700">{b.sort}</span>
+						<select name="sort" class={inputClass}>
+							{#each CATALOG_SORTS as sort (sort)}
+								<option value={sort} selected={data.query.sort === sort}>
+									{b.catalogSorts[sort]}
+								</option>
 							{/each}
 						</select>
 					</label>

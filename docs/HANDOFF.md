@@ -10,6 +10,11 @@ updated: 2026-12-07 23:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: "Wszystkie dzieła" (decyzja autora, uzupełnienie ADR-020): filtr "Mój status" (`myStatus`,
+  status ostatniego podejścia albo `none`) i sortowanie `added` (domyślne) / `title` / `year`.
+  `browse-query.ts`: `MY_SORTS`, `CATALOG_SORTS`, `CATALOG_STATUSES`, `DEFAULT_SORT`, `mySortOf`,
+  `catalogSortOf`; `listCatalogWorks` z `CatalogFilters`. SPEC 4.3 zaktualizowany. `check`, `lint`, `test`
+  (274), `test:e2e` (7) zielone.
 - 2026-12-07: druga runda testów ręcznych autora: 14 zaliczonych (w tym "Domownicy" na dwóch kontach, punkt 7
   planu) przeniesionych do `docs/TESTS-DONE.md`. Poprawka: w `/search` opis pola tagów pod polem, żeby
   "Kategoria", "Tagi" i "Status" były w jednej linii. Otwarte: uwaga autora o braku sortowania i statusu w

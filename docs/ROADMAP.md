@@ -48,6 +48,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Liczniki moich podejść w menu kategorii (od ADR-020: na zakładkach "Moje dzieła")
 - [x] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
 - [x] Menu "Moje dzieła" / "Wszystkie dzieła" z zakładkami kategorii (decyzja autora po testach, ADR-020)
+- [x] "Wszystkie dzieła": filtr "Mój status" i sortowanie (data dodania, tytuł, rok wydania) (decyzja autora po testach, ADR-020)
 - [x] Wyszukiwarka: status z listy rozwijanej, wyniki od najnowszych (decyzja autora po testach)
 - [x] Prywatne podejście: bez wyboru widoczności wpisu, przycisk "Udostępnij podejście domownikom" (decyzja autora po testach, ADR-021)
 - [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
