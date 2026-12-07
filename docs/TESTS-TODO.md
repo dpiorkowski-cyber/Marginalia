@@ -5,31 +5,15 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
 
 ## Faza 5 (M5) - przed merge `phase-5` do `main`
 
-Jak przygotować dane: w edycji podejść ustaw daty rozpoczęcia i ukończenia w różnych miesiącach, dodaj oceny,
-tagi wspólne (na karcie dzieła) i osobiste (w podejściu) oraz kilka wpisów z różnymi datami.
+### Eksport do Markdowna
 
-### Raport miesięczny (`/reports`)
+- [ ] "Pobierz jako Markdown" na stronie **roku** pobiera `marginalia-raport-RRRR.md` z tymi samymi danymi co strona (podsumowanie, "Najlepsze w kategoriach", rozkład ocen, tagi); na stronie **miesiąca** pobiera `marginalia-raport-RRRR-MM.md` z danymi tego miesiąca.
+      Uwaga autora (2026-12-08): w pobranym raporcie nie było danych ze strony ("Najlepsze w kategoriach", rozkład ocen pusty).
+      Sprawdzone przez Claude na bazie testowej: plik roczny ma te same dane co strona. Do ponownego sprawdzenia: nazwa i data pobranego pliku (przeglądarka zapisuje kolejne pobrania jako `... (1).md`), rok i miesiąc w nagłówku pliku.
 
-- [ ] "Raporty" w menu otwiera bieżący miesiąc; "Poprzedni miesiąc" przechodzi wstecz, a "Następny miesiąc" nie pokazuje się dla przyszłych miesięcy.
-- [ ] Ukończone są pogrupowane po kategoriach z datą i oceną; ukończone ostatniego dnia miesiąca jest w tym miesiącu, a pierwszego dnia następnego już nie.
-- [ ] Liczby (rozpoczęte, porzucone, wpisy, aktywne podejścia) i średnia ocena zgadzają się z Twoimi danymi; średnia pomija ukończone bez oceny.
-- [ ] "Najwyżej oceniona" i "Najdłuższy wpis" pokazują właściwe pozycje; tytuł prowadzi do podejścia.
-- [ ] Podejścia i wpisy innego konta (także udostępnione domownikom) nie liczą się w Twoim raporcie.
+## Backlog (odłożone przez autora)
 
-### Raport roczny (`/reports/RRRR`)
-
-- [ ] "Cały rok" z raportu miesięcznego otwiera rok; linki do miesięcy działają (przyszłe miesiące są wyszarzone).
-- [ ] Tabela "Według kategorii" i "Razem" zgadzają się z danymi; "Najlepsze w kategoriach" to do 5 ocenionych, od najwyższej oceny.
-- [ ] Wykresy "Ukończone", "Wpisy" i rozkład ocen pokazują słupki w dobrych miesiącach / ocenach; po najechaniu widać wartość; "Dane wykresu" rozwija tabelę z tymi samymi liczbami.
-- [ ] "Najczęstsze tagi" i "Moje tagi osobiste" pokazują tagi z liczbami; nie widać tagów osobistych innego konta.
-
-### Eksport i telefon
-
-- [ ] "Pobierz jako Markdown" pobiera plik `marginalia-raport-RRRR-MM.md` / `marginalia-raport-RRRR.md`, który czytelnie otwiera się w edytorze (np. VS Code, podgląd Markdown).
-- [ ] Telefon 390 px: oba raporty czytelne, bez przewijania w bok; wykresy mają poziome etykiety miesięcy.
-
-## Backlog (odłożone przez autora 2026-12-07)
-
+- [ ] Telefon 390 px: raporty miesięczny i roczny czytelne, bez przewijania w bok; wykresy mają poziome etykiety miesięcy (odłożone 2026-12-08).
 - [ ] Bez JavaScriptu: formularz wyszukiwarki, przełącznik zakresu i link "Starsze" na osi czasu działają.
 - [ ] Telefon 390 px: menu-szuflada otwiera się i zamyka, po wybraniu linku się zamyka.
 - [ ] Telefon 390 px: `/search` i `/timeline` są czytelne, bez przewijania w bok.
