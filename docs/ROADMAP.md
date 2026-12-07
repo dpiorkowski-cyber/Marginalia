@@ -45,8 +45,10 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** testy izolacji danych (prywatne niewidoczne dla innych, `household` widoczne, efektywna widoczność wpisu), test sanityzacji Markdownu (payloady XSS).
 
 ## M4 - Nawigacja, listy, wyszukiwanie, oś czasu
-- [x] Liczniki moich podejść w menu kategorii
+- [x] Liczniki moich podejść w menu kategorii (od ADR-020: na zakładkach "Moje dzieła")
 - [x] Widok kategorii: "moje / cały katalog", filtry (status, tagi AND, ocena, rok), sortowanie, kafelki/tabela; filtry w URL (query string)
+- [x] Menu "Moje dzieła" / "Wszystkie dzieła" z zakładkami kategorii (decyzja autora po testach, ADR-020)
+- [x] Wyszukiwarka: status z listy rozwijanej, wyniki od najnowszych (decyzja autora po testach)
 - [x] Migracja FTS5 (`works_fts`, `journal_fts`, triggery) + `toFtsQuery()`
 - [x] `/search`: tekst + filtry + zakres
 - [x] `/timeline`: aktywność miesiącami, ładowanie starszych

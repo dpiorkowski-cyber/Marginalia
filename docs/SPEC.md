@@ -42,9 +42,9 @@ Widoczność podejścia i wpisu: `private` (domyślnie) lub `household` (widoczn
 - Szybki wpis: z listy "W trakcie" dodanie notatki w maks. 2 kliknięciach (ważne na telefonie).
 
 ### 4.3 Nawigacja
-- **Lewe menu:** Strona główna, kategorie z licznikami moich podejść, separator, Oś czasu, Wyszukiwarka, Raporty, (admin) Użytkownicy. Na telefonie menu jako szuflada.
+- **Lewe menu:** Strona główna, Moje dzieła, Wszystkie dzieła, separator, Oś czasu, Wyszukiwarka, Raporty, (admin) Użytkownicy. Na telefonie menu jako szuflada.
 - **Strona główna:** moje "W trakcie", ostatnie wpisy, skrót bieżącego miesiąca.
-- **Widok kategorii:** moje podejścia w kategorii, przełącznik "moje / cały katalog", filtry: status, tagi, ocena od-do, rok ukończenia. Sortowanie: ostatnia aktywność, ocena, tytuł, data ukończenia. Widok kafelków lub tabeli.
+- **Moje dzieła / Wszystkie dzieła:** u góry zakładki kategorii z licznikami, pierwsza "Wszystkie" (domyślna). "Moje dzieła": moje podejścia, filtry: status, tagi, ocena od-do, rok ukończenia; sortowanie: ostatnia aktywność, ocena, tytuł, data ukończenia. "Wszystkie dzieła": cały katalog (także dzieła dodane przez innych) z moim statusem, filtr po tagach, kolejność po tytule. Widok kafelków lub tabeli; filtry zostają przy zmianie zakładki.
 - **Karta dzieła:** wspólne dane i tagi, moje podejścia z dziennikiem oraz zakładka "Domownicy" (ich oceny i statusy, a także wpisy, ale tylko te z widocznością `household`).
 - **Oś czasu:** moja aktywność pogrupowana po miesiącach (rozpoczęcia, ukończenia, wpisy), z przewijaniem w głąb historii.
 

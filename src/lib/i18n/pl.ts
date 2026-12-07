@@ -37,19 +37,16 @@ export const pl = {
 		adminUsers: 'Użytkownicy',
 		logout: 'Wyloguj',
 		signedInAs: 'Zalogowano jako',
-		categories: 'Kategorie',
+		myWorks: 'Moje dzieła',
+		allWorks: 'Wszystkie dzieła',
 		search: 'Wyszukiwarka',
-		timeline: 'Oś czasu',
-		engagementCount: (n: number) =>
-			`${n} ${plural(n, 'moje podejście', 'moje podejścia', 'moich podejść')}`
+		timeline: 'Oś czasu'
 	},
 	browse: {
-		scopeLabel: 'Zakres',
-		scopeMine: 'Moje',
-		scopeAll: 'Cały katalog',
-		emptyMine:
-			'Nie masz jeszcze podejść w tej kategorii. Otwórz dzieło i dodaj je do swojego dziennika.',
-		emptyAll: 'W tej kategorii nie ma jeszcze dzieł.',
+		tabsLabel: 'Kategorie',
+		allCategories: 'Wszystkie',
+		emptyMine: 'Nie masz tu jeszcze podejść. Otwórz dzieło i dodaj je do swojego dziennika.',
+		emptyAll: 'Nie ma tu jeszcze dzieł.',
 		addWork: 'Dodaj dzieło',
 		openWork: 'Karta dzieła',
 		hiddenWork: 'dzieło ukryte',
@@ -77,6 +74,7 @@ export const pl = {
 		resultCount: (n: number) => `${n} ${plural(n, 'pozycja', 'pozycje', 'pozycji')}`,
 		columns: {
 			title: 'Tytuł',
+			category: 'Kategoria',
 			creator: 'Twórca',
 			year: 'Rok',
 			status: 'Status',

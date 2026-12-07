@@ -1,5 +1,5 @@
 ---
-status: in-progress          # in-progress | blocked | phase-complete
+status: phase-complete       # in-progress | blocked | phase-complete
 phase: 4
 branch: phase-4
 updated: 2026-12-07 22:00
@@ -10,6 +10,12 @@ updated: 2026-12-07 22:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-07: punkt 9 (ADR-020). Menu: "Moje dzieła" (`/mine/[[slug]]`) i "Wszystkie dzieła"
+  (`/catalog/[[slug]]`), zakładki kategorii z licznikami ("Wszystkie" domyślna), wspólny `load`
+  (`src/lib/server/browse-page.ts`) i widok (`BrowseView.svelte`); `parseBrowseQuery(params, scope)` bez
+  `?scope=`; `listMyEngagements`/`listCatalogWorks` z `categoryId = null` i nazwą kategorii;
+  `countCatalogWorksByCategory`; `/c/[slug]` = przekierowanie 301 (`+server.ts`). SPEC 4.3 zaktualizowany.
+  `check`, `lint`, `test` (270), `test:e2e` (7) zielone.
 - 2026-12-07: punkt 8. `SearchQuery.status` (jeden, lista rozwijana w obu zakresach; w "Cały katalog" przez
   `exists` na moich podejściach), kolejność od najnowszych (`lastActivity` eksportowane z `browse.ts`,
   `works.created_at` w katalogu), kategorie do formularza z `load` strony (nie z menu). ADR-018 uzupełniony.
@@ -31,8 +37,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
   "Łódź"). Plan M4 rozwiązuje to w punkcie 3 (decyzja autora nr 1).
 
 ## Następny krok
-- Punkt 9 planu: menu "Moje dzieła" / "Wszystkie dzieła", strony `/mine/[[slug]]` i `/catalog/[[slug]]` z
-  zakładkami kategorii ("Wszystkie" domyślnie), przekierowanie z `/c/[slug]`, SPEC + ADR, testy i e2e.
+- Autor: testy ręczne z `docs/TESTS-TODO.md` (sekcja fazy 4), potem merge `phase-4` do `main`.
+  Następna faza: M5 (raporty), plan przez `/milestone`.
 
 ## Zatwierdzony plan
 Plan M4 zatwierdzony przez autora 2026-11-14 razem z decyzjami 1-6.

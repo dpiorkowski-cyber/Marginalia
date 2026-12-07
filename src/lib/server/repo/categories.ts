@@ -1,4 +1,4 @@
-import { asc, count, eq } from 'drizzle-orm';
+import { asc, count, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { categories, engagements, works, type Category } from '../db/schema.ts';
 
@@ -23,6 +23,17 @@ export function countMyEngagementsByCategory(db: Db, viewerId: number): Map<numb
 		.from(engagements)
 		.innerJoin(works, eq(works.id, engagements.workId))
 		.where(eq(engagements.userId, viewerId))
+		.groupBy(works.categoryId)
+		.all();
+	return new Map(rows.map((row) => [row.categoryId, row.total]));
+}
+
+/** Number of visible (not hidden) works per category id. */
+export function countCatalogWorksByCategory(db: Db): Map<number, number> {
+	const rows = db
+		.select({ categoryId: works.categoryId, total: count() })
+		.from(works)
+		.where(isNull(works.deletedAt))
 		.groupBy(works.categoryId)
 		.all();
 	return new Map(rows.map((row) => [row.categoryId, row.total]));

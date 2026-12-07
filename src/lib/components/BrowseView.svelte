@@ -1,63 +1,101 @@
 <script lang="ts">
+	// "Moje dzieła" and "Wszystkie dzieła": category tabs at the top, filters, tiles or table.
 	import { resolve } from '$app/paths';
+	import { BROWSE_SORTS, YEAR_MAX, YEAR_MIN, type BrowseQuery } from '#lib/browse-query.ts';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
-	import { BROWSE_SORTS, YEAR_MAX, YEAR_MIN } from '#lib/browse-query.ts';
 	import { formatDay } from '#lib/dates.ts';
 	import { pl } from '#lib/i18n/pl.ts';
-	import { ENGAGEMENT_STATUSES, RATING_MAX, RATING_MIN } from '#lib/journal.ts';
-	import type { PageProps } from './$types';
+	import {
+		ENGAGEMENT_STATUSES,
+		RATING_MAX,
+		RATING_MIN,
+		type EngagementStatus,
+		type Visibility
+	} from '#lib/journal.ts';
 
-	type SwitchItem = { value: string; label: string; href: string };
+	type Work = {
+		id: number;
+		title: string;
+		creator: string | null;
+		year: number | null;
+		categoryName: string;
+	};
+	type BrowseData = {
+		scope: 'mine' | 'all';
+		tabs: Array<{ slug: string | null; name: string; count: number }>;
+		currentSlug: string | null;
+		query: BrowseQuery;
+		filtered: boolean;
+		links: { keep: string; tiles: string; table: string; clear: string };
+		engagements: Array<{
+			id: number;
+			status: EngagementStatus;
+			rating: number | null;
+			startedOn: string | null;
+			finishedOn: string | null;
+			visibility: Visibility;
+			lastActivity: string;
+			work: Work & { hidden: boolean };
+		}>;
+		works: Array<Work & { myStatus: EngagementStatus | null }>;
+	};
 
-	let { data }: PageProps = $props();
+	let {
+		data,
+		title,
+		pathFor
+	}: {
+		data: BrowseData;
+		title: string;
+		/** Resolved path of a tab (null = "Wszystkie"). */
+		pathFor: (slug: string | null) => string;
+	} = $props();
 
 	const b = pl.browse;
 	const j = pl.journal;
 	const inputClass = 'w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm';
-	const categoryHref = $derived(resolve('/(app)/c/[slug]', { slug: data.category.slug }));
 	const workHref = (id: number) => resolve('/(app)/works/[id]', { id: String(id) });
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });
-	const mine = $derived(data.query.scope === 'mine');
-	const scopes = $derived([
-		{ value: 'mine', label: b.scopeMine, href: categoryHref + data.links.mine },
-		{ value: 'all', label: b.scopeAll, href: categoryHref + data.links.all }
-	]);
+	const mine = $derived(data.scope === 'mine');
+	const currentPath = $derived(pathFor(data.currentSlug));
+	const allTab = $derived(data.currentSlug === null);
 	const views = $derived([
-		{ value: 'tiles', label: b.views.tiles, href: categoryHref + data.links.tiles },
-		{ value: 'table', label: b.views.table, href: categoryHref + data.links.table }
+		{ value: 'tiles', label: b.views.tiles, href: currentPath + data.links.tiles },
+		{ value: 'table', label: b.views.table, href: currentPath + data.links.table }
 	]);
 	const count = $derived(mine ? data.engagements.length : data.works.length);
-	const byline = (work: { creator: string | null; year: number | null }) =>
-		[work.creator, work.year].filter((part) => part !== null && part !== '').join(', ');
+	const byline = (work: Work) =>
+		[allTab ? work.categoryName : null, work.creator, work.year]
+			.filter((part) => part !== null && part !== '')
+			.join(' · ');
 	const day = (value: string | null) => (value ? formatDay(value) : '');
 	const rating = (value: number | null) => (value === null ? '' : j.ratingValue(String(value)));
 </script>
 
-<svelte:head>
-	<title>{data.category.name} · {pl.app.name}</title>
-</svelte:head>
-
-{#snippet switcher(label: string, items: SwitchItem[], current: string)}
-	<nav aria-label={label} class="inline-flex rounded-lg border border-stone-300 bg-white p-1">
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved path plus a query string -->
-		{#each items as item (item.value)}
-			<a
-				href={item.href}
-				aria-current={current === item.value ? 'page' : undefined}
-				class="rounded px-3 py-1.5 text-sm text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white"
-			>
-				{item.label}
-			</a>
-		{/each}
-		<!-- eslint-enable svelte/no-navigation-without-resolve -->
-	</nav>
-{/snippet}
-
 <div class="max-w-5xl space-y-5">
-	<header class="flex flex-wrap items-end justify-between gap-4">
-		<h1 class="text-3xl font-semibold text-stone-900">{data.category.name}</h1>
-		{@render switcher(b.scopeLabel, scopes, data.query.scope)}
+	<header class="space-y-4">
+		<h1 class="text-3xl font-semibold text-stone-900">{title}</h1>
+		<nav aria-label={b.tabsLabel} class="flex justify-center">
+			<ul
+				class="flex flex-wrap justify-center gap-1 rounded-lg border border-stone-300 bg-white p-1"
+			>
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved path plus a query string -->
+				{#each data.tabs as tab (tab.slug ?? '')}
+					<li>
+						<a
+							href={pathFor(tab.slug) + data.links.keep}
+							aria-current={tab.slug === data.currentSlug ? 'page' : undefined}
+							class="flex items-center gap-1.5 rounded px-3 py-1.5 text-sm text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white"
+						>
+							{tab.name}
+							<span class="text-xs tabular-nums opacity-70">{tab.count}</span>
+						</a>
+					</li>
+				{/each}
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			</ul>
+		</nav>
 	</header>
 
 	<details class="rounded-lg border border-stone-200 bg-white p-4" open={data.filtered}>
@@ -65,7 +103,6 @@
 			{data.filtered ? b.filtersActive : b.filters}
 		</summary>
 		<form method="GET" class="mt-4 space-y-4">
-			{#if !mine}<input type="hidden" name="scope" value="all" />{/if}
 			{#if data.query.view !== 'tiles'}
 				<input type="hidden" name="view" value={data.query.view} />
 			{/if}
@@ -142,7 +179,7 @@
 				</button>
 				{#if data.filtered}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved path plus a query string -->
-					<a href={categoryHref + data.links.clear} class="text-sm text-stone-700 underline">
+					<a href={currentPath + data.links.clear} class="text-sm text-stone-700 underline">
 						{b.clear}
 					</a>
 				{/if}
@@ -152,7 +189,22 @@
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="text-sm text-stone-500" role="status">{b.resultCount(count)}</p>
-		{@render switcher(b.viewLabel, views, data.query.view)}
+		<nav
+			aria-label={b.viewLabel}
+			class="inline-flex rounded-lg border border-stone-300 bg-white p-1"
+		>
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved path plus a query string -->
+			{#each views as item (item.value)}
+				<a
+					href={item.href}
+					aria-current={data.query.view === item.value ? 'page' : undefined}
+					class="rounded px-3 py-1.5 text-sm text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white"
+				>
+					{item.label}
+				</a>
+			{/each}
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		</nav>
 	</div>
 
 	{#if count === 0}
@@ -170,6 +222,7 @@
 				<thead class="border-b border-stone-200 text-stone-500">
 					<tr>
 						<th class="px-3 py-2 font-medium">{b.columns.title}</th>
+						{#if allTab}<th class="px-3 py-2 font-medium">{b.columns.category}</th>{/if}
 						<th class="px-3 py-2 font-medium">{b.columns.creator}</th>
 						<th class="px-3 py-2 font-medium">{b.columns.status}</th>
 						<th class="px-3 py-2 font-medium">{b.columns.rating}</th>
@@ -188,6 +241,7 @@
 									{item.work.title}
 								</a>
 							</td>
+							{#if allTab}<td class="px-3 py-2 text-stone-600">{item.work.categoryName}</td>{/if}
 							<td class="px-3 py-2 text-stone-600">{item.work.creator ?? ''}</td>
 							<td class="px-3 py-2 whitespace-nowrap">{j.statuses[item.status]}</td>
 							<td class="px-3 py-2 whitespace-nowrap">{rating(item.rating)}</td>
@@ -231,6 +285,7 @@
 				<thead class="border-b border-stone-200 text-stone-500">
 					<tr>
 						<th class="px-3 py-2 font-medium">{b.columns.title}</th>
+						{#if allTab}<th class="px-3 py-2 font-medium">{b.columns.category}</th>{/if}
 						<th class="px-3 py-2 font-medium">{b.columns.creator}</th>
 						<th class="px-3 py-2 font-medium">{b.columns.year}</th>
 						<th class="px-3 py-2 font-medium">{b.columns.myStatus}</th>
@@ -244,6 +299,7 @@
 									{work.title}
 								</a>
 							</td>
+							{#if allTab}<td class="px-3 py-2 text-stone-600">{work.categoryName}</td>{/if}
 							<td class="px-3 py-2 text-stone-600">{work.creator ?? ''}</td>
 							<td class="px-3 py-2">{work.year ?? ''}</td>
 							<td class="px-3 py-2 whitespace-nowrap">

@@ -49,14 +49,17 @@ describe('parseBrowseQuery', () => {
 		expect(parse('ratingMin=9&ratingMax=3')).toMatchObject({ ratingMin: 3, ratingMax: 9 });
 	});
 
-	it('sorts the whole catalog by title only', () => {
-		expect(parse('scope=all&sort=rating').sort).toBe('title');
+	it('takes the scope from the caller (path), not from the query string', () => {
+		expect(parse('scope=all').scope).toBe('mine');
+		const all = parseBrowseQuery(new URLSearchParams('sort=rating&tags=horror'), 'all');
+		expect(all).toMatchObject({ scope: 'all', sort: 'title', tags: ['horror'] });
+		expect(browseQueryString(all)).toBe('?tags=horror');
 	});
 
 	it('detects active filters and round-trips through the query string', () => {
 		const query = parse('status=planned&tags=horror&ratingMin=7&year=2024&view=table&sort=title');
 		expect(hasFilters(query)).toBe(true);
-		expect(hasFilters(parse('sort=title&view=table&scope=all'))).toBe(false);
+		expect(hasFilters(parse('sort=title&view=table'))).toBe(false);
 		expect(parse(browseQueryString(query).slice(1))).toEqual(query);
 		expect(browseQueryString(parse(''))).toBe('');
 	});

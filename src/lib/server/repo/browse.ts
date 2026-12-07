@@ -2,9 +2,10 @@ import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from 'dr
 import type { BrowseQuery } from '../../browse-query.ts';
 import type { EngagementStatus, Visibility } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
-import { engagements, works } from '../db/schema.ts';
+import { categories, engagements, works } from '../db/schema.ts';
 
-// Category view. Personal data is always filtered by `viewerId`.
+// "My works" and "All works" pages (tabs per category). Personal data is always filtered by
+// `viewerId`.
 
 export type MyEngagementRow = {
 	id: number;
@@ -15,7 +16,14 @@ export type MyEngagementRow = {
 	visibility: Visibility;
 	/** Latest of start, finish and newest entry; the creation day when there is none. */
 	lastActivity: string;
-	work: { id: number; title: string; creator: string | null; year: number | null; hidden: boolean };
+	work: {
+		id: number;
+		title: string;
+		creator: string | null;
+		year: number | null;
+		hidden: boolean;
+		categoryName: string;
+	};
 };
 
 export type CatalogRow = {
@@ -23,6 +31,7 @@ export type CatalogRow = {
 	title: string;
 	creator: string | null;
 	year: number | null;
+	categoryName: string;
 	/** Status of the viewer's newest engagement with the work, if any. */
 	myStatus: EngagementStatus | null;
 };
@@ -72,16 +81,19 @@ export const lastActivity = sql<string>`coalesce(
 const byPolishTitle = <T extends { title: string; id: number }>(a: T, b: T) =>
 	a.title.localeCompare(b.title, 'pl') || a.id - b.id;
 
-/** The viewer's engagements in a category (also with hidden works), filtered and sorted. */
-export function listMyEngagementsInCategory(
+/**
+ * The viewer's engagements (also with hidden works), filtered and sorted. `categoryId` null
+ * means every category ("Wszystkie" tab).
+ */
+export function listMyEngagements(
 	db: Db,
 	viewerId: number,
-	categoryId: number,
+	categoryId: number | null,
 	filters: MyFilters = NO_FILTERS
 ): MyEngagementRow[] {
 	const conditions: (SQL | undefined)[] = [
 		eq(engagements.userId, viewerId),
-		eq(works.categoryId, categoryId),
+		categoryId !== null ? eq(works.categoryId, categoryId) : undefined,
 		filters.statuses.length > 0 ? inArray(engagements.status, filters.statuses) : undefined,
 		filters.ratingMin !== null ? gte(engagements.rating, filters.ratingMin) : undefined,
 		filters.ratingMax !== null ? lte(engagements.rating, filters.ratingMax) : undefined,
@@ -117,16 +129,18 @@ export function listMyEngagementsInCategory(
 			title: works.title,
 			creator: works.creator,
 			year: works.year,
-			deletedAt: works.deletedAt
+			deletedAt: works.deletedAt,
+			categoryName: categories.name
 		})
 		.from(engagements)
 		.innerJoin(works, eq(works.id, engagements.workId))
+		.innerJoin(categories, eq(categories.id, works.categoryId))
 		.where(and(...conditions))
 		.orderBy(...order, desc(engagements.id))
 		.all()
-		.map(({ workId, title, creator, year, deletedAt, ...engagement }) => ({
+		.map(({ workId, title, creator, year, deletedAt, categoryName, ...engagement }) => ({
 			...engagement,
-			work: { id: workId, title, creator, year, hidden: deletedAt !== null }
+			work: { id: workId, title, creator, year, hidden: deletedAt !== null, categoryName }
 		}));
 	// SQLite cannot sort Polish letters (Ł after Z), so the title order is done here.
 	return filters.sort === 'title'
@@ -134,11 +148,14 @@ export function listMyEngagementsInCategory(
 		: rows;
 }
 
-/** Visible works of a category, by title (Polish collation), with the viewer's latest status. */
+/**
+ * Visible works (of a category, or all when `categoryId` is null), by title (Polish collation),
+ * with the viewer's latest status.
+ */
 export function listCatalogWorks(
 	db: Db,
 	viewerId: number,
-	categoryId: number,
+	categoryId: number | null,
 	filters: CatalogFilters = { tags: [] }
 ): CatalogRow[] {
 	const myStatus = sql<EngagementStatus | null>`(
@@ -153,11 +170,17 @@ export function listCatalogWorks(
 			title: works.title,
 			creator: works.creator,
 			year: works.year,
+			categoryName: categories.name,
 			myStatus
 		})
 		.from(works)
+		.innerJoin(categories, eq(categories.id, works.categoryId))
 		.where(
-			and(eq(works.categoryId, categoryId), isNull(works.deletedAt), ...hasAllTags(filters.tags))
+			and(
+				categoryId !== null ? eq(works.categoryId, categoryId) : undefined,
+				isNull(works.deletedAt),
+				...hasAllTags(filters.tags)
+			)
 		)
 		.all()
 		.sort(byPolishTitle);

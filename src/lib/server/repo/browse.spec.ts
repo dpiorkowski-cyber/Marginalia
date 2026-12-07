@@ -4,8 +4,12 @@ import type { EngagementStatus } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import { createTestDb } from '../testing/db.ts';
 import { seedBasics } from '../testing/fixtures.ts';
-import { listCatalogWorks, listMyEngagementsInCategory, type MyFilters } from './browse.ts';
-import { countMyEngagementsByCategory, getCategoryBySlug } from './categories.ts';
+import { listCatalogWorks, listMyEngagements, type MyFilters } from './browse.ts';
+import {
+	countCatalogWorksByCategory,
+	countMyEngagementsByCategory,
+	getCategoryBySlug
+} from './categories.ts';
 import { createEngagement, updateEngagement } from './engagements.ts';
 import { createEntry } from './journal.ts';
 import { addTagsToWork } from './tags.ts';
@@ -86,13 +90,13 @@ describe('category view', () => {
 			visibility: 'private'
 		});
 
-		const rows = listMyEngagementsInCategory(db, ctx.user.id, books);
+		const rows = listMyEngagements(db, ctx.user.id, books);
 		// The planned engagement has no dates, so its creation day (now) counts as its activity.
 		expect(rows.map((r) => r.id)).toEqual([onHidden.id, old.id, recent.id]);
 		expect(rows[1]).toMatchObject({ lastActivity: '2026-05-10', work: { title: 'Solaris' } });
 		expect(rows[2]).toMatchObject({ lastActivity: '2026-03-01', work: { title: 'Diuna' } });
 		expect(rows[0].work.hidden).toBe(true);
-		expect(listMyEngagementsInCategory(db, ctx.user.id, films)).toEqual([]);
+		expect(listMyEngagements(db, ctx.user.id, films)).toEqual([]);
 	});
 
 	it('lists visible catalog works by Polish title order with only my status', () => {
@@ -127,6 +131,36 @@ describe('category view', () => {
 		expect(rows.find((r) => r.id === zamek)?.myStatus).toBe('completed');
 		expect(rows.find((r) => r.id === zolw)?.myStatus).toBeNull();
 		expect(rows.find((r) => r.id === lalka)?.myStatus).toBeNull();
+	});
+
+	it('lists every category on the "all" tab, with category names', () => {
+		const solaris = work(books, 'Solaris');
+		const alien = work(films, 'Obcy');
+		const hidden = work(films, 'Ukryty');
+		setWorkHidden(db, hidden, true);
+		createEngagement(db, ctx.user.id, { workId: solaris, status: 'planned' }, '2026-01-01');
+		createEngagement(db, ctx.user.id, { workId: alien, status: 'planned' }, '2026-01-01');
+		createEngagement(db, ctx.admin.id, { workId: alien, status: 'completed' }, '2026-01-01');
+
+		const mine = listMyEngagements(db, ctx.user.id, null);
+		expect(mine.map((r) => r.work.categoryName).sort()).toEqual(['Filmy', 'Książki']);
+		expect(listMyEngagements(db, ctx.admin.id, null)).toHaveLength(1);
+
+		const catalog = listCatalogWorks(db, ctx.user.id, null);
+		expect(catalog.map((r) => [r.title, r.categoryName])).toEqual([
+			['Obcy', 'Filmy'],
+			['Solaris', 'Książki']
+		]);
+	});
+
+	it('counts visible catalog works per category', () => {
+		work(books, 'A');
+		work(books, 'B');
+		const hidden = work(films, 'C');
+		setWorkHidden(db, hidden, true);
+		const counts = countCatalogWorksByCategory(db);
+		expect(counts.get(books)).toBe(2);
+		expect(counts.get(films)).toBeUndefined();
 	});
 
 	it('finds categories by slug', () => {
@@ -174,7 +208,7 @@ describe('category view filters', () => {
 	}
 
 	const titles = (filters: Partial<MyFilters>) =>
-		listMyEngagementsInCategory(db, ctx.user.id, books, {
+		listMyEngagements(db, ctx.user.id, books, {
 			statuses: [],
 			tags: [],
 			ratingMin: null,

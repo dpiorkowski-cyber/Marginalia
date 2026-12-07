@@ -35,9 +35,20 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	await page.getByRole('button', { name: pl.journal.saveEntry }).click();
 	await expect(page.locator('strong', { hasText: 'opowieść' })).toBeVisible();
 
-	// Category view: my engagements in "Książki".
-	await page.goto('/c/books');
+	// "Moje dzieła": on the "Wszystkie" tab and on the "Książki" tab; "Wszystkie dzieła" too.
+	await page.goto('/mine');
 	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await page
+		.getByRole('navigation', { name: pl.browse.tabsLabel })
+		.getByRole('link', { name: pl.seed.categories.books })
+		.click();
+	await expect(page).toHaveURL('/mine/books');
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	await page.goto('/catalog/books');
+	await expect(page.getByRole('link', { name: title })).toBeVisible();
+	// The old category address redirects.
+	await page.goto('/c/books?scope=all');
+	await expect(page).toHaveURL('/catalog/books');
 
 	// Search without Polish letters finds the title...
 	await page.goto('/search');
