@@ -1,8 +1,8 @@
 ---
-status: in-progress  # in-progress | blocked | phase-complete
+status: phase-complete  # in-progress | blocked | phase-complete
 phase: 6
 branch: phase-6
-updated: 2026-12-08 14:30
+updated: 2026-12-08 16:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,11 @@ updated: 2026-12-08 14:30
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-08: punkt 5 M6. `pnpm test:e2e` zielone (11 + 1 pominięty celowo, w tym nowy test eksportu). README
+  "Uruchomienie produkcyjne": instalacja od zera (Tailscale MagicDNS i HTTPS, `.env` z `ORIGIN`/`COOKIE_SECURE`,
+  `chown 1000:1000 data` na Linuksie, `up -d --build`, logi, `/healthz`), pierwszy admin, `tailscale serve --bg 7228`,
+  limiter bez `ADDRESS_HEADER`, aktualizacja, backup (cron 03:30, `schtasks`), odtworzenie, przeprowadzka. Testy
+  ręczne M6 w `docs/TESTS-TODO.md`. ROADMAP: odhaczone backup i README. Faza zamknięta w zakresie bez zasobów autora.
 - 2026-12-08: punkt 4 M6. `repo/export.ts` (`exportUserData`, `exportFileName`), endpoint `/settings/export`, sekcja
   "Eksport moich danych" w `/settings` (ukryta przy haśle tymczasowym), teksty w `pl.settings`. ADR-026, ARCHITECTURE
   bez `export-user.ts` (do "Pomysły / później"). Testy: zawartość, izolacja (cudze dane `household` nigdy), ukryte
@@ -30,9 +35,9 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: plan M6 i decyzje 1-7 zatwierdzone przez autora ("ok"). M5 zmergowane przez PR #2 (`d12269c`).
 
 ## Następny krok
-- Uruchomić `pnpm test:e2e` (nowy test eksportu), potem punkt 5 M6: README produkcyjne (instalacja, pierwszy admin,
-  `tailscale serve`, cron i Harmonogram zadań, odtworzenie, przeprowadzka) i testy ręczne M6 w `docs/TESTS-TODO.md`;
-  wtedy odhaczyć checkboxy backupu i README w ROADMAP.
+- Autor: testy ręczne M6 z `docs/TESTS-TODO.md` (sekcja "Faza 6"), potem merge `phase-6` do `main`. Kryterium
+  akceptacji M6 (instalacja od zera przez `*.ts.net`, odtworzenie z backupu) sprawdza tylko autor.
+- Po merge: plan następnego kamienia milowego (`/milestone`), jeśli ROADMAP go przewiduje.
 
 ## Zatwierdzony plan
 Plan M6 zatwierdzony przez autora 2026-12-08 razem z decyzjami 1-7 ("ok").
@@ -92,4 +97,6 @@ Migracje schematu: brak (M6 nie zmienia bazy).
 - Zbudowanie obrazu arm64 przez `buildx` (np. na Mac mini lub Raspberry Pi) i uruchomienie go.
 - Zbudowanie obrazu i start kontenera (migracje przy starcie): `docker compose up -d --build`, w logach "Migrations
   applied" i "Seed", potem `/healthz`.
+- Przejście instalacji z README od zera, `tailscale serve` i wejście przez `*.ts.net`, zadanie backupu w cronie lub
+  Harmonogramie zadań, odtworzenie z backupu na prawdziwym kontenerze (lista w `docs/TESTS-TODO.md`).
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.

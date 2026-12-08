@@ -68,9 +68,9 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M6 - Wdrożenie i dane
 - [x] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
 - [x] Automatyczne migracje przy starcie
-- [ ] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
+- [x] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
 - [x] Eksport moich danych do JSON w `/settings`
-- [ ] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host
+- [x] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host
 **Akceptacja:** świeża instalacja z README od zera do działającej aplikacji przez `*.ts.net`; odtworzenie z backupu działa.
 
 ---
