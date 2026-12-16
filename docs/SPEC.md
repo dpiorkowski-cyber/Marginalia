@@ -82,7 +82,9 @@ Reguły liczenia są w `DATA_MODEL.md`, sekcja "Reguły raportów".
 ## 5. Wymagania niefunkcjonalne
 - Działa w LAN i przez Tailscale (`tailscale serve`, HTTPS na `*.ts.net`). Brak ekspozycji do internetu.
 - Responsywność od 360 px. Formularze działają bez JS.
-- Interfejs po polsku, teksty w jednym pliku (gotowe pod tłumaczenie).
+- Interfejs po polsku i po angielsku: przełącznik PL / EN w menu i na stronie logowania, wybór zapamiętany w
+  przeglądarce (bez wyboru: język przeglądarki, domyślnie polski). Dane wpisane przez domowników (tytuły, tagi,
+  notatki) nie są tłumaczone.
 - Szybkość: listy i wyszukiwanie < 200 ms przy 10 tys. dzieł i 50 tys. wpisów.
 - Całe dane w jednym katalogu `data/`, więc przeniesienie na inny host to skopiowanie katalogu i `docker compose up`.
 

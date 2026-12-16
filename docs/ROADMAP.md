@@ -78,7 +78,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Przełącznik PL / EN na pasku menu i na stronie logowania (ciasteczko, działa bez JS)
 - [x] Wszystkie ekrany i komunikaty walidacji w wybranym języku
 - [x] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
-- [ ] Dokumentacja: ADR, CLAUDE.md, SPEC, ARCHITECTURE
+- [x] Dokumentacja: ADR, CLAUDE.md, SPEC, ARCHITECTURE
 - [ ] Licencja MIT, README po angielsku, przegląd historii repo przed upublicznieniem
 **Akceptacja:** przełącznik zmienia język każdego ekranu bez JS; test zgodności kluczy obu słowników; brak sekretów i danych prywatnych w historii repo.
 
@@ -99,3 +99,4 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - Filtr po tagach osobistych w widoku kategorii i wyszukiwarce (M4: tylko tagi wspólne)
 - Strona główna: skrót bieżącego miesiąca (SPEC 4.3; po raportach z M5)
 - Wyszukiwarka: ranking trafności zamiast kolejności alfabetycznej, stronicowanie wyników ponad 100
+- CLI (`user:create`) po angielsku; język zapisany na koncie zamiast w ciasteczku (M7: per urządzenie, ADR-027)

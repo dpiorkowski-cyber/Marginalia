@@ -60,7 +60,7 @@ src/
       auth/        # sesje, hasła, guardy
       repo/        # zapytania per domena (works, engagements, journal, tags, reports)
     components/    # komponenty UI
-    i18n/pl.ts     # wszystkie teksty interfejsu
+    i18n/          # teksty interfejsu: pl.ts (wzorzec), en.ts, index.ts (wybór języka)
     markdown.ts    # render + sanityzacja
   routes/          # strony; logika w +page.server.ts (load + form actions)
 scripts/           # CLI: create-user, backup, export
@@ -68,7 +68,9 @@ data/              # baza i pliki runtime (w .gitignore)
 ```
 
 ## Konwencje
-- Identyfikatory, kod i komentarze po angielsku. Teksty interfejsu po polsku, wyłącznie przez `src/lib/i18n/pl.ts`.
+- Identyfikatory, kod i komentarze po angielsku. Teksty interfejsu wyłącznie przez słowniki `src/lib/i18n/` (polski
+  `pl.ts` jest wzorcem, `en.ts` musi mieć te same klucze). Komponenty: `messages(page.data.locale)`, serwer:
+  `messages(locals.locale)` (ADR-027). Nowy tekst = wpis w obu słownikach.
 - Dostęp do bazy tylko w `src/lib/server/**`. Komponenty nigdy nie importują modułów serwerowych.
 - Mutacje przez SvelteKit form actions z walidacją `zod` (progressive enhancement: formularze działają bez JS).
 - Daty dnia jako tekst `YYYY-MM-DD`, znaczniki czasu jako ISO 8601 UTC.

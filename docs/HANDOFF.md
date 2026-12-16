@@ -10,6 +10,9 @@ updated: 2026-12-16 18:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-16: punkt 5 M7. ADR-027, CLAUDE.md (konwencja: teksty w obu słownikach), SPEC 5 (interfejs PL i EN),
+  ARCHITECTURE (sekcja "Języki (i18n)"), testy ręczne M7 w `docs/TESTS-TODO.md`, pomysły (CLI po angielsku, język
+  na koncie) w ROADMAP.
 - 2026-12-16: punkt 4 M7. Nazwy kategorii: `categoryLabel(t, storedName)` w `catalog.ts` tłumaczy po zapisanej
   (polskiej) nazwie, bo seed nadpisuje nazwy z `pl.catalog` przy każdym starcie; repozytoria bez zmian. Nieznana
   nazwa = jak w bazie. `fieldLabel(t, field)` przeniesione do `catalog.ts` (bez zod w kliencie). Daty:
@@ -42,8 +45,7 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Punkt 5 planu M7: ADR-027, CLAUDE.md (konwencja tekstów UI), SPEC, ARCHITECTURE (i18n), testy ręczne do
-  `docs/TESTS-TODO.md`.
+- Punkt 6 planu M7: `LICENSE` (MIT), README po angielsku, przegląd historii repo (sekrety, dane prywatne).
 
 ## Zatwierdzony plan
 Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).

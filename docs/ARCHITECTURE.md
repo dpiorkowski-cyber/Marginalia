@@ -33,7 +33,7 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 │   │   │   └── fts.ts           # toFtsQuery()
 │   │   ├── components/          # Sidebar, BrowseView, TagInput, EntryForm, BarChart (Chart.js), Report*...
 │   │   ├── report-period.ts     # okresy raportów (miesiąc, rok)
-│   │   ├── i18n/pl.ts
+│   │   ├── i18n/{pl.ts,en.ts,index.ts}  # słowniki, wybór języka (ADR-027)
 │   │   ├── markdown.ts          # renderMarkdown(): marked + sanityzacja
 │   │   └── validation.ts        # schematy zod
 │   └── routes/
@@ -71,6 +71,9 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 
 ## Nagłówki bezpieczeństwa (hooks)
 `Content-Security-Policy` (bez inline script poza skryptami SvelteKita z nonce, `frame-ancestors 'none'`; dyrektywy w `src/lib/server/security-headers.ts`, stosowane przez opcję `csp` pluginu `sveltekit()` w `vite.config.ts`), a w hooku: `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`.
+
+## Języki (i18n)
+Słowniki `src/lib/i18n/pl.ts` (wzorzec kształtu, typ `Messages`) i `en.ts`. Hook ustawia `locals.locale` z ciasteczka `locale`, a bez niego z `Accept-Language` (domyślnie `pl`); główny `+layout.server.ts` przekazuje `locale` do `page.data`, `app.html` ma `<html lang="%lang%">`. Przełącznik to formularz POST na `/locale` (publiczna trasa, ciasteczko na rok, powrót przez `safeRedirectTarget`). Schematy walidacji budowane są per słownik (`formSchemas(t)`). W bazie zostają polskie nazwy kategorii i etykiety pól z seeda; UI tłumaczy je przez `categoryLabel()` i `fieldLabel()` (`src/lib/catalog.ts`). CLI zostaje po polsku. Szczegóły: ADR-027.
 
 ## Markdown
 `renderMarkdown(md)` używa `marked` (bez surowego HTML) i sanityzuje wynik. Linki dostają `rel="noopener noreferrer"`, obrazy zewnętrzne są wyłączone (MVP). Jest to jedyne miejsce, gdzie wolno użyć `{@html}`.
