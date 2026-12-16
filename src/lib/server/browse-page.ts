@@ -45,7 +45,7 @@ export function loadBrowsePage(
 		},
 		...categories.map((c) => ({
 			slug: c.slug,
-			name: categoryLabel(t, c),
+			name: categoryLabel(t, c.name),
 			count: counts.get(c.id) ?? 0
 		}))
 	];
@@ -56,7 +56,7 @@ export function loadBrowsePage(
 		scope,
 		tabs,
 		currentSlug: slug,
-		categoryName: category ? categoryLabel(t, category) : null,
+		categoryName: category ? categoryLabel(t, category.name) : null,
 		query,
 		filtered: hasFilters(query),
 		// Query strings: tabs keep every filter; the view switch keeps the rest.

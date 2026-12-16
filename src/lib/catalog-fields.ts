@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FieldDefinition, WorkExtra } from './catalog.ts';
+import { fieldLabel, type FieldDefinition, type WorkExtra } from './catalog.ts';
 import type { Messages } from './i18n/types.ts';
 
 // Validation of category-specific fields (works.extra), driven by categories.field_schema.
@@ -10,11 +10,6 @@ export const EXTRA_NUMBER_MAX = 1_000_000;
 
 /** Form input name for a category field. */
 export const extraInputName = (key: string) => `extra.${key}`;
-
-/** Field label in the active language; the stored (Polish) label for keys the dictionary lacks. */
-export function fieldLabel(t: Messages, field: FieldDefinition): string {
-	return (t.catalog.fields as Record<string, string>)[field.key] ?? field.label;
-}
 
 function fieldValueSchema(field: FieldDefinition, t: Messages) {
 	const v = t.validation;

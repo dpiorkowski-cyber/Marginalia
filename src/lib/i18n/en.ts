@@ -1,6 +1,21 @@
 // English dictionary. Same shape as `pl.ts` (enforced by the `Messages` type).
 import type { Messages } from './types.ts';
 
+const SHORT_MONTHS = [
+	'Jan',
+	'Feb',
+	'Mar',
+	'Apr',
+	'May',
+	'Jun',
+	'Jul',
+	'Aug',
+	'Sep',
+	'Oct',
+	'Nov',
+	'Dec'
+];
+
 /** English plural form: 1 -> one, otherwise many. */
 function plural(n: number, one: string, many: string): string {
 	return n === 1 ? one : many;
@@ -27,9 +42,16 @@ export const en: Messages = {
 	locale: {
 		// British conventions: day before month, 24-hour clock.
 		intl: 'en-GB',
+		// `13 Nov 2026`: unambiguous for British and American readers.
+		formatDay: (year: string, month: string, day: string) =>
+			`${Number(day)} ${SHORT_MONTHS[Number(month) - 1]} ${year}`,
 		label: 'Language',
 		short: { pl: 'PL', en: 'EN' },
 		names: { pl: 'polski', en: 'English' }
+	},
+	files: {
+		report: 'report',
+		export: 'export'
 	},
 	nav: {
 		label: 'Main menu',
@@ -204,20 +226,7 @@ export const en: Messages = {
 		activityHint: 'Completed works and entries in each month (two charts, as the scales differ).',
 		completedPerMonth: 'Completed',
 		entriesPerMonth: 'Entries',
-		monthShort: [
-			'Jan',
-			'Feb',
-			'Mar',
-			'Apr',
-			'May',
-			'Jun',
-			'Jul',
-			'Aug',
-			'Sep',
-			'Oct',
-			'Nov',
-			'Dec'
-		],
+		monthShort: SHORT_MONTHS,
 		month: 'Month',
 		ratings: 'Rating distribution',
 		ratingsHint: 'Completed this year, with a rating.',

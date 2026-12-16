@@ -1,5 +1,4 @@
-import { categoryLabel } from '../catalog.ts';
-import { fieldLabel } from '../catalog-fields.ts';
+import { categoryLabel, fieldLabel } from '../catalog.ts';
 import type { Messages } from '../i18n/types.ts';
 import type { Category, RevisionChanges } from './db/schema.ts';
 import type { RevisionEntry } from './repo/works.ts';
@@ -18,7 +17,7 @@ export function describeChanges(
 	categories: Category[],
 	t: Messages
 ): RevisionLine[] {
-	const categoryName = new Map(categories.map((c) => [c.id, categoryLabel(t, c)]));
+	const categoryName = new Map(categories.map((c) => [c.id, categoryLabel(t, c.name)]));
 	const extraLabels = new Map<string, string>(
 		categories.flatMap((c) =>
 			c.fieldSchema.map((f) => [`extra.${f.key}`, fieldLabel(t, f)] as const)

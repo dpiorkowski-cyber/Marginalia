@@ -10,6 +10,14 @@ updated: 2026-12-16 18:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-16: punkt 4 M7. Nazwy kategorii: `categoryLabel(t, storedName)` w `catalog.ts` tłumaczy po zapisanej
+  (polskiej) nazwie, bo seed nadpisuje nazwy z `pl.catalog` przy każdym starcie; repozytoria bez zmian. Nieznana
+  nazwa = jak w bazie. `fieldLabel(t, field)` przeniesione do `catalog.ts` (bez zod w kliencie). Daty:
+  `formatDay(day, t)` / `formatDateTime(moment, t)` przez `t.locale.formatDay` (pl `13.11.2026`, en `13 Nov 2026`);
+  karta dzieła używa `formatDay` zamiast `toLocaleDateString`. Liczby przez `t.locale.intl`. Nazwy plików:
+  `t.files` (`marginalia-report-2026.md`, `marginalia-export-<login>-RRRRMMDD.json` po angielsku). Testy:
+  `catalog.spec.ts`, angielski raport roczny, daty en; e2e: tytuł strony kategorii po angielsku. 332 testy + e2e
+  zielone.
 - 2026-12-16: punkt 3 M7. Komponenty: `const msg = $derived(messages(page.data.locale))` (nazwa `msg`, bo `t`
   było już aliasem w kilku plikach). Serwer: `messages(locals.locale)` w akcjach. `validation.ts`:
   `formSchemas(t)` (fabryka, cache per słownik) i `firstIssue(error, t)`; `parseWorkSubmission`,
@@ -34,9 +42,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Punkt 4 planu M7: nazwy kategorii z repozytoriów (`categoryName` -> dodać `categorySlug` i `categoryLabel` w UI:
-  listy, wyszukiwarka, raporty, strona główna, karta dzieła, `WorkForm`/`WorkExtraFields` z `fieldLabel`), `formatDay`
-  z językiem (en: `13 Nov 2026`?), `toLocaleDateString` na karcie dzieła, nazwy plików eksportu (`marginalia-report-`).
+- Punkt 5 planu M7: ADR-027, CLAUDE.md (konwencja tekstów UI), SPEC, ARCHITECTURE (i18n), testy ręczne do
+  `docs/TESTS-TODO.md`.
 
 ## Zatwierdzony plan
 Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).

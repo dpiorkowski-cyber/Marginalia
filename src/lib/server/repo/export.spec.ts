@@ -8,6 +8,7 @@ import { createEntry } from './journal.ts';
 import { addTagsToWork } from './tags.ts';
 import { createUser } from './users.ts';
 import { createWork, setWorkHidden } from './works.ts';
+import { pl } from '../../i18n/pl.ts';
 
 describe('exportUserData', () => {
 	let db: Db;
@@ -177,7 +178,7 @@ describe('exportUserData', () => {
 
 describe('exportFileName', () => {
 	it('names the file after the user and the day in the household time zone', () => {
-		expect(exportFileName('ala', new Date('2026-12-31T23:30:00Z'))).toBe(
+		expect(exportFileName(pl, 'ala', new Date('2026-12-31T23:30:00Z'))).toBe(
 			'marginalia-eksport-ala-20270101.json'
 		);
 	});

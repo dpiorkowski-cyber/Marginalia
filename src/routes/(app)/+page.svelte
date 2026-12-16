@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import EntryList from '#lib/components/EntryList.svelte';
 	import { formatDay } from '#lib/dates.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 	import { ENTRY_BODY_MAX } from '#lib/journal.ts';
 	import type { PageProps } from './$types';
@@ -46,8 +47,8 @@
 							</a>
 							<span class="text-sm text-stone-500">
 								{item.startedOn
-									? `${item.work.categoryName} · ${j.startedOn}: ${formatDay(item.startedOn)}`
-									: item.work.categoryName}
+									? `${categoryLabel(msg, item.work.categoryName)} · ${j.startedOn}: ${formatDay(item.startedOn, msg)}`
+									: categoryLabel(msg, item.work.categoryName)}
 							</span>
 						</div>
 						<details class="mt-2" open={failedFor === item.id}>

@@ -1,3 +1,4 @@
+import { categoryLabel } from '../catalog.ts';
 import { formatDateTime, formatDay } from '../dates.ts';
 import type { Messages } from '../i18n/types.ts';
 import type { YearMonth } from '../report-period.ts';
@@ -26,11 +27,11 @@ function itemLine(
 ): string {
 	const parts = [escapeMarkdown(item.work.title)];
 	const notes = [
-		options.category ? escapeMarkdown(item.work.categoryName) : null,
+		options.category ? escapeMarkdown(categoryLabel(t, item.work.categoryName)) : null,
 		item.work.hidden ? t.reports.hiddenWork : null
 	].filter((part): part is string => part !== null);
 	if (notes.length > 0) parts[0] += ` (${notes.join(', ')})`;
-	parts.push(formatDay(item.day));
+	parts.push(formatDay(item.day, t));
 	if (options.rating !== false) parts.push(rating(t, item.rating));
 	return `${options.prefix ?? '-'} ${parts.join(', ')}`;
 }
@@ -65,7 +66,7 @@ export function monthlyReportMarkdown(
 	const r = t.reports;
 	const blocks: (string | string[])[] = [
 		`# ${r.monthly}: ${monthTitle(t, ym)}`,
-		r.generatedAt(formatDateTime(generatedAt)),
+		r.generatedAt(formatDateTime(generatedAt, t)),
 		`## ${r.summary}`,
 		[
 			`- ${r.completed}: ${report.completedCount}`,
@@ -83,7 +84,7 @@ export function monthlyReportMarkdown(
 		const entry = report.longestEntry;
 		blocks.push(
 			`## ${r.longestEntry}`,
-			`${escapeMarkdown(entry.work.title)}, ${formatDay(entry.entryDate)}, ${r.entryLength(entry.length)}`,
+			`${escapeMarkdown(entry.work.title)}, ${formatDay(entry.entryDate, t)}, ${r.entryLength(entry.length)}`,
 			`> ${escapeMarkdown(entry.excerpt)}`
 		);
 	}
@@ -91,7 +92,7 @@ export function monthlyReportMarkdown(
 	if (report.completed.length === 0) blocks.push(r.noneCompleted);
 	for (const group of report.completed) {
 		blocks.push(
-			`### ${escapeMarkdown(group.categoryName)}`,
+			`### ${escapeMarkdown(categoryLabel(t, group.categoryName))}`,
 			group.items.map((i) => itemLine(t, i))
 		);
 	}
@@ -117,7 +118,7 @@ export function yearlyReportMarkdown(
 	const { totals } = report;
 	const blocks: (string | string[])[] = [
 		`# ${r.yearly}: ${report.year}`,
-		r.generatedAt(formatDateTime(generatedAt)),
+		r.generatedAt(formatDateTime(generatedAt, t)),
 		`## ${r.summary}`,
 		[
 			`- ${r.completed}: ${totals.completed}`,
@@ -133,7 +134,7 @@ export function yearlyReportMarkdown(
 					[r.category, r.completed, r.started, r.dropped],
 					[
 						...report.byCategory.map((c) => [
-							escapeMarkdown(c.categoryName),
+							escapeMarkdown(categoryLabel(t, c.categoryName)),
 							c.completed,
 							c.started,
 							c.dropped
@@ -153,7 +154,7 @@ export function yearlyReportMarkdown(
 	if (report.topByCategory.length === 0) blocks.push(r.noTop);
 	for (const group of report.topByCategory) {
 		blocks.push(
-			`### ${escapeMarkdown(group.categoryName)}`,
+			`### ${escapeMarkdown(categoryLabel(t, group.categoryName))}`,
 			group.items.map((item, index) => itemLine(t, item, { prefix: `${index + 1}.` }))
 		);
 	}
@@ -172,11 +173,10 @@ export function yearlyReportMarkdown(
 	return document(blocks);
 }
 
-/** `marginalia-raport-2026-03.md` / `marginalia-raport-2026.md`. */
-export function reportFileName(year: number, month?: number): string {
-	return month === undefined
-		? `marginalia-raport-${year}.md`
-		: `marginalia-raport-${year}-${String(month).padStart(2, '0')}.md`;
+/** `marginalia-raport-2026-03.md` / `marginalia-report-2026.md`, in the language of `t`. */
+export function reportFileName(t: Messages, year: number, month?: number): string {
+	const base = `marginalia-${t.files.report}-${year}`;
+	return month === undefined ? `${base}.md` : `${base}-${String(month).padStart(2, '0')}.md`;
 }
 
 /** Response headers of a Markdown download. */

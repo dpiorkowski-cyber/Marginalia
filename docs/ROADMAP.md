@@ -77,7 +77,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Infrastruktura i18n: słownik `en.ts` o kształcie `pl.ts`, `messages(locale)`, język w `locals`, `<html lang>`
 - [x] Przełącznik PL / EN na pasku menu i na stronie logowania (ciasteczko, działa bez JS)
 - [x] Wszystkie ekrany i komunikaty walidacji w wybranym języku
-- [ ] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
+- [x] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
 - [ ] Dokumentacja: ADR, CLAUDE.md, SPEC, ARCHITECTURE
 - [ ] Licencja MIT, README po angielsku, przegląd historii repo przed upublicznieniem
 **Akceptacja:** przełącznik zmienia język każdego ekranu bez JS; test zgodności kluczy obu słowników; brak sekretów i danych prywatnych w historii repo.

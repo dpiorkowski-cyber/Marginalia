@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { en } from '../i18n/en.ts';
 import { pl } from '../i18n/pl.ts';
 import type { Db } from './db/client.ts';
 import {
@@ -60,6 +61,19 @@ describe('report Markdown', () => {
 		expect(april).toContain('## Rozpoczęte (0)\n\nNic nie rozpoczęto.');
 	});
 
+	it('writes the yearly report in English', () => {
+		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026), en, GENERATED);
+		expect(
+			md.startsWith('# Yearly report: 2026\n\nGenerated: 8 Dec 2026, 10:05\n\n## Summary')
+		).toBe(true);
+		expect(md).toContain('| Category | Completed | Started | Dropped |');
+		expect(md).toContain('| Games | 0 | 1 | 0 |');
+		expect(md).toContain('| March | 3 | 3 |');
+		expect(md).toContain('### Books\n\n1. Żółw, 31 Mar 2026, 9/10');
+		// Tags are shared data and stay as they were written.
+		expect(md).toContain('- horror (1)');
+	});
+
 	it('writes the yearly report with tables', () => {
 		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026), pl, GENERATED);
 		expect(
@@ -112,8 +126,9 @@ describe('report Markdown', () => {
 	});
 
 	it('names the files and sends them as downloads', () => {
-		expect(reportFileName(2026, 3)).toBe('marginalia-raport-2026-03.md');
-		expect(reportFileName(2026)).toBe('marginalia-raport-2026.md');
+		expect(reportFileName(pl, 2026, 3)).toBe('marginalia-raport-2026-03.md');
+		expect(reportFileName(pl, 2026)).toBe('marginalia-raport-2026.md');
+		expect(reportFileName(en, 2026, 3)).toBe('marginalia-report-2026-03.md');
 		expect(markdownDownloadHeaders('a.md')).toMatchObject({
 			'content-type': 'text/markdown; charset=utf-8',
 			'content-disposition': 'attachment; filename="a.md"'

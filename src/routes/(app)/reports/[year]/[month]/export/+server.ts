@@ -22,6 +22,6 @@ export const GET: RequestHandler = ({ locals, params }) => {
 		messages(locals.locale)
 	);
 	return new Response(markdown, {
-		headers: markdownDownloadHeaders(reportFileName(ym.year, ym.month))
+		headers: markdownDownloadHeaders(reportFileName(messages(locals.locale), ym.year, ym.month))
 	});
 };

@@ -30,9 +30,16 @@ export const pl = {
 	locale: {
 		// BCP 47 tag for Intl formatting of dates and numbers.
 		intl: 'pl-PL',
+		/** Day date for display: `13.11.2026`. */
+		formatDay: (year: string, month: string, day: string) => `${day}.${month}.${year}`,
 		label: 'Język',
 		short: { pl: 'PL', en: 'EN' },
 		names: { pl: 'polski', en: 'English' }
+	},
+	files: {
+		// Parts of downloaded file names (ASCII only).
+		report: 'raport',
+		export: 'eksport'
 	},
 	nav: {
 		label: 'Menu główne',

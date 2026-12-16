@@ -40,7 +40,7 @@
 		<li id="entry-{entry.id}" class="space-y-2 rounded-lg border border-stone-200 p-4">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
 				<time datetime={entry.entryDate} class="font-medium text-stone-900">
-					{formatDay(entry.entryDate)}
+					{formatDay(entry.entryDate, msg)}
 				</time>
 				<span class="rounded bg-stone-100 px-2 py-0.5">{j.kinds[entry.kind]}</span>
 				{#if entry.ratingSnapshot !== null}

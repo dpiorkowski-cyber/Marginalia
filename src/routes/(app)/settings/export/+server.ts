@@ -1,3 +1,4 @@
+import { messages } from '#lib/i18n/index.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { exportFileName, exportUserData } from '#lib/server/repo/export.ts';
@@ -11,7 +12,7 @@ export const GET: RequestHandler = ({ locals }) => {
 	return new Response(body, {
 		headers: {
 			'content-type': 'application/json; charset=utf-8',
-			'content-disposition': `attachment; filename="${exportFileName(user.username, now)}"`,
+			'content-disposition': `attachment; filename="${exportFileName(messages(locals.locale), user.username, now)}"`,
 			'cache-control': 'private, no-store'
 		}
 	});

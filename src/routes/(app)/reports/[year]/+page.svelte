@@ -4,6 +4,7 @@
 	import BarChart from '#lib/components/BarChart.svelte';
 	import ReportItemList from '#lib/components/ReportItemList.svelte';
 	import ReportNav from '#lib/components/ReportNav.svelte';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 	import { monthKey } from '#lib/report-period.ts';
 	import type { PageProps } from './$types';
@@ -118,7 +119,7 @@
 						{#each report.byCategory as row (row.categoryId)}
 							<tr>
 								<th scope="row" class="px-2 py-2 font-normal text-stone-800 sm:px-3"
-									>{row.categoryName}</th
+									>{categoryLabel(msg, row.categoryName)}</th
 								>
 								<td class="px-2 py-2 text-right tabular-nums sm:px-3">{row.completed}</td>
 								<td class="px-2 py-2 text-right tabular-nums sm:px-3">{row.started}</td>
@@ -174,7 +175,7 @@
 			{#each report.topByCategory as group (group.categoryId)}
 				<div class="space-y-2">
 					<h3 class="text-sm font-medium tracking-wide text-stone-500 uppercase">
-						{group.categoryName}
+						{categoryLabel(msg, group.categoryName)}
 					</h3>
 					<ReportItemList items={group.items} ordered />
 				</div>

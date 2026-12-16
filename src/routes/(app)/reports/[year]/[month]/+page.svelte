@@ -4,6 +4,7 @@
 	import ReportItemList from '#lib/components/ReportItemList.svelte';
 	import ReportNav from '#lib/components/ReportNav.svelte';
 	import { formatDay } from '#lib/dates.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 	import { monthKey, type YearMonth } from '#lib/report-period.ts';
 	import type { PageProps } from './$types';
@@ -100,7 +101,7 @@
 								{report.longestEntry.work.title}
 							</a>
 							<time datetime={report.longestEntry.entryDate} class="text-stone-500 tabular-nums">
-								{formatDay(report.longestEntry.entryDate)}
+								{formatDay(report.longestEntry.entryDate, msg)}
 							</time>
 							<span class="text-stone-500">{r.entryLength(report.longestEntry.length)}</span>
 						</p>
@@ -122,7 +123,7 @@
 		{#each report.completed as group (group.categoryId)}
 			<div class="space-y-2">
 				<h3 class="text-sm font-medium tracking-wide text-stone-500 uppercase">
-					{group.categoryName}
+					{categoryLabel(msg, group.categoryName)}
 				</h3>
 				<ReportItemList items={group.items} />
 			</div>

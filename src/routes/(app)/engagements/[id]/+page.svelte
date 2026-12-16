@@ -6,6 +6,7 @@
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import EntryForm from '#lib/components/EntryForm.svelte';
 	import EntryList from '#lib/components/EntryList.svelte';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
@@ -53,7 +54,9 @@
 
 <article class="max-w-3xl space-y-6">
 	<header class="space-y-1">
-		<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">{work.categoryName}</p>
+		<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">
+			{categoryLabel(msg, work.categoryName)}
+		</p>
 		<h1 class="text-3xl font-semibold break-words text-stone-900">
 			{#if work.hidden}
 				{work.title}

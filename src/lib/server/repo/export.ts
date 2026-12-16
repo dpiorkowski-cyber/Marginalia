@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { WorkExtra } from '../../catalog.ts';
 import { todayIso } from '../../dates.ts';
+import type { Messages } from '../../i18n/types.ts';
 import type { EngagementStatus, EntryKind, Visibility } from '../../journal.ts';
 import type { Db } from '../db/client.ts';
 import {
@@ -197,6 +198,6 @@ export function exportUserData(db: Db, viewerId: number, now: Date = new Date())
 }
 
 /** `marginalia-eksport-ala-20261208.json`; the date in the household's time zone. */
-export function exportFileName(username: string, now: Date = new Date()): string {
-	return `marginalia-eksport-${username}-${todayIso(now).replaceAll('-', '')}.json`;
+export function exportFileName(t: Messages, username: string, now: Date = new Date()): string {
+	return `marginalia-${t.files.export}-${username}-${todayIso(now).replaceAll('-', '')}.json`;
 }

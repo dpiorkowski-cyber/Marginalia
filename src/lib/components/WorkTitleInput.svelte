@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 
 	const msg = $derived(messages(page.data.locale));
@@ -55,7 +56,7 @@
 					>
 						{s.title}{s.year !== null ? ` (${s.year})` : ''}
 					</a>
-					<span class="text-stone-500">· {s.categoryName}</span>
+					<span class="text-stone-500">· {categoryLabel(msg, s.categoryName)}</span>
 				</li>
 			{/each}
 		</ul>

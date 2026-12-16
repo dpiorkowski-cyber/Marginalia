@@ -234,6 +234,10 @@ test.describe('language', () => {
 		await expect(page).toHaveURL('/search');
 		await expect(page.getByRole('heading', { level: 1, name: en.search.title })).toBeVisible();
 		await expect(page.getByRole('link', { name: en.nav.timeline })).toBeAttached();
+		await page.goto('/catalog/books');
+		await expect(page).toHaveTitle(
+			`${en.nav.allWorks}: ${en.catalog.categories.books} · ${en.app.name}`
+		);
 		await page.context().clearCookies({ name: 'session' });
 
 		// The choice is remembered in a cookie.

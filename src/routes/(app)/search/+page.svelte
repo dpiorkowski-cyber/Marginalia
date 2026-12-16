@@ -4,6 +4,7 @@
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { formatDay } from '#lib/dates.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 	import { ENGAGEMENT_STATUSES, RATING_MAX, RATING_MIN } from '#lib/journal.ts';
 	import { submitOnChange } from '#lib/submit-on-change.ts';
@@ -25,7 +26,7 @@
 		{ value: 'all', label: s.scopeAll, href: searchHref + data.links.all }
 	]);
 	const byline = (work: { creator: string | null; year: number | null; categoryName: string }) =>
-		[work.categoryName, work.creator, work.year]
+		[categoryLabel(msg, work.categoryName), work.creator, work.year]
 			.filter((part) => part !== null && part !== '')
 			.join(' · ');
 </script>
@@ -81,7 +82,7 @@
 					<option value="">{s.anyCategory}</option>
 					{#each data.categories as category (category.slug)}
 						<option value={category.slug} selected={data.query.category === category.slug}>
-							{category.name}
+							{categoryLabel(msg, category.name)}
 						</option>
 					{/each}
 				</select>
@@ -199,7 +200,7 @@
 							{#each result.notes as note (note.id)}
 								<p class="text-sm break-words text-stone-700">
 									<a href={engagementHref(note.engagementId)} class="mr-1 text-stone-500 underline">
-										{formatDay(note.entryDate)}
+										{formatDay(note.entryDate, msg)}
 									</a>
 									{#if note.snippet.cutStart}…{/if}{note.snippet
 										.before}{#if note.snippet.match}<mark

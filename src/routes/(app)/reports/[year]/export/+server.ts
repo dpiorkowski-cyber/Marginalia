@@ -19,7 +19,7 @@ export const GET: RequestHandler = ({ locals, params }) => {
 	return new Response(
 		yearlyReportMarkdown(getYearlyReport(getDb(), user.id, year), messages(locals.locale)),
 		{
-			headers: markdownDownloadHeaders(reportFileName(year))
+			headers: markdownDownloadHeaders(reportFileName(messages(locals.locale), year))
 		}
 	);
 };

@@ -28,10 +28,10 @@
 		<span>{j.rating}: {j.ratingValue(String(engagement.rating))}</span>
 	{/if}
 	{#if engagement.startedOn}
-		<span>{j.startedOn}: {formatDay(engagement.startedOn)}</span>
+		<span>{j.startedOn}: {formatDay(engagement.startedOn, msg)}</span>
 	{/if}
 	{#if engagement.finishedOn}
-		<span>{j.finishedOn}: {formatDay(engagement.finishedOn)}</span>
+		<span>{j.finishedOn}: {formatDay(engagement.finishedOn, msg)}</span>
 	{/if}
 	{#if showVisibility}
 		<span class="text-stone-500">{j.visibilities[engagement.visibility]}</span>

@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { formatDay } from '#lib/dates.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
@@ -54,7 +55,7 @@
 					<li class="space-y-1 rounded-lg border border-stone-200 bg-white p-3">
 						<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 							<time datetime={event.day} class="text-stone-500 tabular-nums">
-								{formatDay(event.day)}
+								{formatDay(event.day, msg)}
 							</time>
 							<span class="rounded px-2 py-0.5 font-medium {badgeClass[event.type]}">
 								{t.events[event.type]}
@@ -66,7 +67,7 @@
 								{event.work.title}
 							</a>
 							<span class="text-stone-500">
-								{event.work.categoryName}{#if event.work.hidden}, {t.hiddenWork}{/if}
+								{categoryLabel(msg, event.work.categoryName)}{#if event.work.hidden}, {t.hiddenWork}{/if}
 							</span>
 						</div>
 						{#if event.entry}

@@ -4,6 +4,7 @@
 	// engagement, the day, the category (optional) and the rating.
 	import { resolve } from '$app/paths';
 	import { formatDay } from '#lib/dates.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
 	import { messages } from '#lib/i18n/index.ts';
 
 	const msg = $derived(messages(page.data.locale));
@@ -40,12 +41,17 @@
 					{item.work.title}
 				</a>
 				<span class="text-sm text-stone-500">
-					{#if showCategory}{item.work.categoryName}{/if}{#if showCategory && item.work.hidden},
+					{#if showCategory}{categoryLabel(
+							msg,
+							item.work.categoryName
+						)}{/if}{#if showCategory && item.work.hidden},
 					{/if}{#if item.work.hidden}{r.hiddenWork}{/if}
 				</span>
 			</div>
 			<div class="flex items-baseline gap-3 text-sm whitespace-nowrap">
-				<time datetime={item.day} class="text-stone-500 tabular-nums">{formatDay(item.day)}</time>
+				<time datetime={item.day} class="text-stone-500 tabular-nums"
+					>{formatDay(item.day, msg)}</time
+				>
 				{#if showRating}
 					{#if item.rating === null}
 						<span class="text-stone-400">{r.unrated}</span>
