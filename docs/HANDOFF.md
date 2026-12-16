@@ -1,8 +1,8 @@
 ---
-status: in-progress  # in-progress | blocked | phase-complete
+status: phase-complete  # in-progress | blocked | phase-complete
 phase: 7
 branch: phase-7
-updated: 2026-12-16 18:00
+updated: 2026-12-16 21:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,11 @@ updated: 2026-12-16 18:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-16: punkt 6 M7. `LICENSE` (MIT, Dominik Piórkowski), `"license": "MIT"` w `package.json`, `README.md` po
+  angielsku (pełne tłumaczenie instrukcji produkcyjnej), polski README przeniesiony do `README.pl.md` (linki między
+  nimi). Przegląd całej historii gita: brak `.env`, baz, kluczy, tokenów i haseł poza testowymi; jedyny host to
+  przykładowy `marginalia.tailnet-xyz.ts.net`. Dane prywatne: adres e-mail autora w metadanych ok. 77 commitów (do
+  decyzji autora). Faza zamknięta w zakresie bez zasobów autora.
 - 2026-12-16: punkt 5 M7. ADR-027, CLAUDE.md (konwencja: teksty w obu słownikach), SPEC 5 (interfejs PL i EN),
   ARCHITECTURE (sekcja "Języki (i18n)"), testy ręczne M7 w `docs/TESTS-TODO.md`, pomysły (CLI po angielsku, język
   na koncie) w ROADMAP.
@@ -45,7 +50,11 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Punkt 6 planu M7: `LICENSE` (MIT), README po angielsku, przegląd historii repo (sekrety, dane prywatne).
+- Autor: testy ręczne M7 z `docs/TESTS-TODO.md` (sekcja "Faza 7"); merge `phase-6`, potem `phase-7` do `main`
+  (`phase-7` zawiera `phase-6`, więc wystarczy merge `phase-7`, jeśli M6 jest zaakceptowane).
+- Autor, przed upublicznieniem: decyzja o adresie e-mail w historii (zostawić albo przepisać na
+  `dpiorkowski-cyber@users.noreply.github.com` przez `git filter-repo --mailmap`; zmienia wszystkie SHA, wymaga
+  force-pusha wszystkich gałęzi), potem `gh repo edit --visibility public --accept-visibility-change-consequences`.
 
 ## Zatwierdzony plan
 Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).
@@ -82,6 +91,8 @@ Migracje schematu: brak.
 historię na adres noreply GitHuba; przepisanie zmienia SHA i wymaga force-pusha).
 
 ## Blokery / do sprawdzenia przez autora
+- M7: testy ręczne w `docs/TESTS-TODO.md` (przełącznik, wszystkie ekrany po angielsku, brzmienie tłumaczeń).
+- Upublicznienie repo: decyzja o e-mailu w historii i zmiana widoczności (autor).
 - Zbudowanie obrazu arm64 przez `buildx` (np. na Mac mini lub Raspberry Pi) i uruchomienie go.
 - Zbudowanie obrazu i start kontenera (migracje przy starcie): `docker compose up -d --build`, w logach "Migrations
   applied" i "Seed", potem `/healthz`.

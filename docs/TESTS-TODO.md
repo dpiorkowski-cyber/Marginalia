@@ -9,7 +9,7 @@ Aplikacja lokalnie: `pnpm dev`, adres http://localhost:7227.
 
 ## Faza 6 (M6) - przed merge `phase-6` do `main`
 
-Instrukcje: README, sekcja "Uruchomienie produkcyjne".
+Instrukcje: `README.pl.md`, sekcja "Uruchomienie produkcyjne" (po angielsku: `README.md`, "Production setup").
 
 - [ ] Instalacja od zera według README (czysty katalog, `.env` z `ORIGIN` na `*.ts.net`, `docker compose up -d --build`): w `docker compose logs app` są "Migrations applied" i "Seed", `docker compose ps` pokazuje `healthy`.
 - [ ] Pierwsze konto przez `docker compose exec -it app node scripts/create-user.ts` jest adminem i loguje się.

@@ -79,7 +79,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - [x] Wszystkie ekrany i komunikaty walidacji w wybranym języku
 - [x] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
 - [x] Dokumentacja: ADR, CLAUDE.md, SPEC, ARCHITECTURE
-- [ ] Licencja MIT, README po angielsku, przegląd historii repo przed upublicznieniem
+- [x] Licencja MIT, README po angielsku, przegląd historii repo przed upublicznieniem
 **Akceptacja:** przełącznik zmienia język każdego ekranu bez JS; test zgodności kluczy obu słowników; brak sekretów i danych prywatnych w historii repo.
 
 ---
