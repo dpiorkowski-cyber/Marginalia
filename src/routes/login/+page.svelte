@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import LocaleSwitcher from '#lib/components/LocaleSwitcher.svelte';
 	import { pl } from '#lib/i18n/pl.ts';
 	import type { PageProps } from './$types';
 
@@ -10,7 +11,8 @@
 	<title>{pl.login.title} · {pl.app.name}</title>
 </svelte:head>
 
-<main class="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12">
+<main class="relative flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12">
+	<div class="absolute top-4 right-4"><LocaleSwitcher /></div>
 	<div class="w-full max-w-sm">
 		<p class="text-center text-sm font-medium tracking-wide text-stone-500 uppercase">
 			{pl.app.tagline}

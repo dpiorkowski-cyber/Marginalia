@@ -208,3 +208,37 @@ test('the menu works as a drawer on a phone', async ({ page }, testInfo) => {
 	);
 	expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test.describe('language', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('switches between Polish and English without JavaScript', async ({ page }) => {
+		await page.goto('/login?redirectTo=%2Fsearch');
+		const html = page.locator('html');
+		await expect(html).toHaveAttribute('lang', 'pl');
+
+		await page.getByRole('button', { name: 'EN', exact: true }).click();
+		await expect(page).toHaveURL('/login?redirectTo=%2Fsearch');
+		await expect(html).toHaveAttribute('lang', 'en');
+		await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+
+		// The choice is remembered in a cookie.
+		await page.goto('/login');
+		await expect(html).toHaveAttribute('lang', 'en');
+
+		await page.getByRole('button', { name: 'PL', exact: true }).click();
+		await expect(html).toHaveAttribute('lang', 'pl');
+	});
+});
+
+test.describe('language from the browser', () => {
+	test.use({ locale: 'en-GB' });
+
+	test('follows Accept-Language until a language is chosen', async ({ page }) => {
+		await page.goto('/login');
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	});
+});

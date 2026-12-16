@@ -64,6 +64,7 @@ describe('guardRedirect (hook)', () => {
 	it('keeps public paths open for anonymous users', () => {
 		expect(guardRedirect(url('/login'), null)).toBeNull();
 		expect(guardRedirect(url('/healthz'), null)).toBeNull();
+		expect(guardRedirect(url('/locale'), null)).toBeNull();
 	});
 
 	it('does not treat look-alike paths as public', () => {

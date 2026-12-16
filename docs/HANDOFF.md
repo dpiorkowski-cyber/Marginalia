@@ -10,6 +10,11 @@ updated: 2026-12-16 18:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-16: punkt 2 M7. `routes/locale/+page.server.ts` (akcja POST: ciasteczko `locale` na rok, `HttpOnly`,
+  `SameSite=Lax`, `Secure` wg `COOKIE_SECURE`; zły język ignorowany; powrót przez `safeRedirectTarget`; GET -> `/`),
+  `/locale` w `PUBLIC_PATHS`. `LocaleSwitcher.svelte` (zwykły formularz, `aria-pressed`) w menu bocznym przy
+  "Wyloguj", w górnym pasku na telefonie i na `/login`. Playwright z `locale: 'pl-PL'` (Chrome wysyła en-US). E2E:
+  przełączenie bez JS z powrotem na stronę, zapamiętanie, `Accept-Language`. `test:e2e` zielone (15 + 1 pominięty).
 - 2026-12-16: punkt 1 M7. `src/lib/i18n/`: `types.ts` (`Messages` = kształt `pl.ts` z literałami poszerzonymi do
   `string`), `en.ts` (podejście = "experience", domownicy = "household"), `index.ts` (`LOCALES`, `isLocale`,
   `messages`, `negotiateLocale`, `resolveLocale`, `INTL_LOCALE`: `en-GB`). Nazwy kategorii i etykiety pól przeniesione
@@ -21,7 +26,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Punkt 2 planu M7: `POST /locale` + przełącznik w `Sidebar.svelte` i na `/login`, `/locale` w `PUBLIC_PATHS`.
+- Punkt 3 planu M7: przepiąć 55 plików z `pl` na słownik aktywnego języka (komponenty: `messages(page.data.locale)`,
+  serwer: `messages(locals.locale)`), schematy walidacji jako fabryka ze słownikiem.
 
 ## Zatwierdzony plan
 Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).

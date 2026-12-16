@@ -16,7 +16,8 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: 0,
 	reporter: [['list']],
-	use: { baseURL: ORIGIN, trace: 'retain-on-failure' },
+	// Polish Accept-Language: without a locale cookie the app follows the browser (ADR-027).
+	use: { baseURL: ORIGIN, locale: 'pl-PL', trace: 'retain-on-failure' },
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
 		// 390 px phone in Chromium (no extra browser download).

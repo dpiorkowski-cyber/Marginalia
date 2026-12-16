@@ -7,7 +7,7 @@ import type { SessionUser } from './session.ts';
 
 type LocalsWithUser = { user: SessionUser | null };
 
-export const PUBLIC_PATHS = ['/login', '/healthz'] as const;
+export const PUBLIC_PATHS = ['/login', '/healthz', '/locale'] as const;
 // Paths reachable while the user still has to replace a temporary password.
 const PASSWORD_CHANGE_PATHS = ['/settings', '/logout'] as const;
 

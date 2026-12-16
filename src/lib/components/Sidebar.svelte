@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { pl } from '#lib/i18n/pl.ts';
+	import LocaleSwitcher from './LocaleSwitcher.svelte';
 
 	type Props = {
 		user: { displayName: string; role: 'admin' | 'user' };
@@ -56,7 +57,8 @@
 			<path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
 		</svg>
 	</label>
-	<span class="font-semibold text-stone-900">{pl.app.name}</span>
+	<span class="flex-1 font-semibold text-stone-900">{pl.app.name}</span>
+	<LocaleSwitcher />
 </header>
 
 <!-- Backdrop (mobile, drawer open) -->
@@ -115,8 +117,13 @@
 	<div class="border-t border-stone-200 px-5 py-4">
 		<p class="text-xs text-stone-500">{pl.nav.signedInAs}</p>
 		<p class="truncate font-medium text-stone-900">{user.displayName}</p>
-		<form method="POST" action="/logout" class="mt-3">
-			<button class="text-sm text-stone-600 underline hover:text-stone-900">{pl.nav.logout}</button>
-		</form>
+		<div class="mt-3 flex items-center justify-between gap-2">
+			<form method="POST" action="/logout">
+				<button class="text-sm text-stone-600 underline hover:text-stone-900"
+					>{pl.nav.logout}</button
+				>
+			</form>
+			<LocaleSwitcher />
+		</div>
 	</div>
 </aside>
