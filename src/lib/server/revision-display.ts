@@ -1,4 +1,5 @@
-import { pl } from '../i18n/pl.ts';
+import { categoryLabel, fieldLabel } from '../catalog.ts';
+import type { Messages } from '../i18n/types.ts';
 import type { Category, RevisionChanges } from './db/schema.ts';
 import type { RevisionEntry } from './repo/works.ts';
 
@@ -11,32 +12,42 @@ export type RevisionView = {
 };
 
 /** Turns stored revision changes into labelled, human-readable lines for the work page. */
-export function describeChanges(changes: RevisionChanges, categories: Category[]): RevisionLine[] {
-	const categoryName = new Map(categories.map((c) => [c.id, c.name]));
-	const fieldLabel = new Map<string, string>(
-		categories.flatMap((c) => c.fieldSchema.map((f) => [`extra.${f.key}`, f.label] as const))
+export function describeChanges(
+	changes: RevisionChanges,
+	categories: Category[],
+	t: Messages
+): RevisionLine[] {
+	const categoryName = new Map(categories.map((c) => [c.id, categoryLabel(t, c.name)]));
+	const extraLabels = new Map<string, string>(
+		categories.flatMap((c) =>
+			c.fieldSchema.map((f) => [`extra.${f.key}`, fieldLabel(t, f)] as const)
+		)
 	);
-	const labels: Record<string, string> = pl.works.fieldLabels;
+	const labels: Record<string, string> = t.works.fieldLabels;
 
 	const show = (field: string, value: unknown): string => {
-		if (value === null || value === undefined || value === '') return pl.works.emptyValue;
+		if (value === null || value === undefined || value === '') return t.works.emptyValue;
 		if (field === 'categoryId') return categoryName.get(Number(value)) ?? String(value);
-		if (typeof value === 'number') return value.toLocaleString('pl-PL');
+		if (typeof value === 'number') return value.toLocaleString(t.locale.intl);
 		return String(value);
 	};
 
 	return Object.entries(changes).map(([field, { from, to }]) => ({
-		label: labels[field] ?? fieldLabel.get(field) ?? field,
+		label: labels[field] ?? extraLabels.get(field) ?? field,
 		from: show(field, from),
 		to: show(field, to)
 	}));
 }
 
-export function toRevisionViews(entries: RevisionEntry[], categories: Category[]): RevisionView[] {
+export function toRevisionViews(
+	entries: RevisionEntry[],
+	categories: Category[],
+	t: Messages
+): RevisionView[] {
 	return entries.map((e) => ({
 		id: e.id,
 		changedAt: e.changedAt,
 		userName: e.userName,
-		lines: describeChanges(e.changes, categories)
+		lines: describeChanges(e.changes, categories, t)
 	}));
 }

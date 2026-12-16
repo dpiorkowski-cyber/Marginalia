@@ -1,13 +1,16 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import DuplicateWarning from '#lib/components/DuplicateWarning.svelte';
 	import WorkForm from '#lib/components/WorkForm.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let { data, form }: PageProps = $props();
 
-	const t = pl.works;
+	const t = $derived(msg.works);
 	const emptyValues = {
 		categoryId: '',
 		title: '',
@@ -22,7 +25,7 @@
 </script>
 
 <svelte:head>
-	<title>{t.addTitle} · {pl.app.name}</title>
+	<title>{t.addTitle} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-2xl space-y-6">

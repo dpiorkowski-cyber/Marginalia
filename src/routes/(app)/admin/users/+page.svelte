@@ -1,18 +1,21 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let { data, form }: PageProps = $props();
 
-	const t = pl.adminUsers;
+	const t = $derived(msg.adminUsers);
 	const inputClass =
 		'w-full rounded border border-stone-300 px-3 py-2 focus:border-stone-500 focus:outline-none';
 	const smallButton = 'rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100';
 </script>
 
 <svelte:head>
-	<title>{t.title} · {pl.app.name}</title>
+	<title>{t.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-4xl space-y-8">

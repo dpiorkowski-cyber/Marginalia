@@ -27,6 +27,20 @@ export const pl = {
 		recentEntriesHeading: 'Ostatnie wpisy',
 		noRecentEntries: 'Nie masz jeszcze wpisów.'
 	},
+	locale: {
+		// BCP 47 tag for Intl formatting of dates and numbers.
+		intl: 'pl-PL',
+		/** Day date for display: `13.11.2026`. */
+		formatDay: (year: string, month: string, day: string) => `${day}.${month}.${year}`,
+		label: 'Język',
+		short: { pl: 'PL', en: 'EN' },
+		names: { pl: 'polski', en: 'English' }
+	},
+	files: {
+		// Parts of downloaded file names (ASCII only).
+		report: 'raport',
+		export: 'eksport'
+	},
 	nav: {
 		label: 'Menu główne',
 		open: 'Otwórz menu',
@@ -327,7 +341,11 @@ export const pl = {
 		savePassword: 'Zmień hasło',
 		passwordSaved: 'Hasło zmienione. Pozostałe sesje zostały wylogowane.',
 		currentPasswordInvalid: 'Obecne hasło jest nieprawidłowe.',
-		passwordUnchanged: 'Nowe hasło musi się różnić od obecnego.'
+		passwordUnchanged: 'Nowe hasło musi się różnić od obecnego.',
+		exportHeading: 'Eksport moich danych',
+		exportDescription:
+			'Plik JSON z Twoimi podejściami (razem z danymi dzieł), wpisami dziennika i tagami osobistymi. Także prywatnymi.',
+		exportDownload: 'Pobierz moje dane (JSON)'
 	},
 	adminUsers: {
 		title: 'Użytkownicy',
@@ -373,7 +391,9 @@ export const pl = {
 		tooLong: (max: number) => `Tag może mieć najwyżej ${max} znaków.`,
 		tooMany: (max: number) => `Naraz można dodać najwyżej ${max} tagów.`
 	},
-	seed: {
+	catalog: {
+		// Category names by slug and extra field labels by key. The database keeps the Polish
+		// names from the seed; the interface shows these.
 		categories: {
 			games: 'Gry',
 			films: 'Filmy',
@@ -384,35 +404,15 @@ export const pl = {
 		},
 		fields: {
 			platform: 'Platforma',
-			hoursPlayed: 'Godziny gry',
+			hours_played: 'Godziny gry',
 			director: 'Reżyser',
-			runtimeMin: 'Czas trwania (min)',
+			runtime_min: 'Czas trwania (min)',
 			url: 'Adres URL',
 			channel: 'Kanał',
 			pages: 'Liczba stron',
 			publisher: 'Wydawca',
 			collection: 'Tomik / zbiór'
-		},
-		genreTags: [
-			'akcja',
-			'przygodowa',
-			'rpg',
-			'strategia',
-			'horror',
-			'thriller',
-			'kryminał',
-			'fantasy',
-			'sci-fi',
-			'dramat',
-			'komedia',
-			'romans',
-			'dokument',
-			'historyczny',
-			'reportaż',
-			'poezja',
-			'animacja',
-			'indie'
-		]
+		}
 	},
 	journal: {
 		statuses: {

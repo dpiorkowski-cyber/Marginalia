@@ -1,15 +1,19 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import BarChart from '#lib/components/BarChart.svelte';
 	import ReportItemList from '#lib/components/ReportItemList.svelte';
 	import ReportNav from '#lib/components/ReportNav.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import { monthKey } from '#lib/report-period.ts';
 	import type { PageProps } from './$types';
 
+	const msg = $derived(messages(page.data.locale));
+
 	let { data }: PageProps = $props();
 
-	const r = pl.reports;
+	const r = $derived(msg.reports);
 	const yearHref = (year: number) => resolve('/(app)/reports/[year]', { year: String(year) });
 	const monthHref = (year: number, month: number) => {
 		const [y, m] = monthKey({ year, month }).split('-');
@@ -47,7 +51,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} · {r.title} · {pl.app.name}</title>
+	<title>{title} · {r.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-5xl space-y-6">
@@ -64,7 +68,7 @@
 		/>
 		<nav aria-label={r.months}>
 			<ul class="flex flex-wrap gap-1">
-				{#each pl.timeline.monthNames as name, index (name)}
+				{#each msg.timeline.monthNames as name, index (name)}
 					<li>
 						{#if index + 1 <= data.lastMonth}
 							<a
@@ -115,7 +119,7 @@
 						{#each report.byCategory as row (row.categoryId)}
 							<tr>
 								<th scope="row" class="px-2 py-2 font-normal text-stone-800 sm:px-3"
-									>{row.categoryName}</th
+									>{categoryLabel(msg, row.categoryName)}</th
 								>
 								<td class="px-2 py-2 text-right tabular-nums sm:px-3">{row.completed}</td>
 								<td class="px-2 py-2 text-right tabular-nums sm:px-3">{row.started}</td>
@@ -171,7 +175,7 @@
 			{#each report.topByCategory as group (group.categoryId)}
 				<div class="space-y-2">
 					<h3 class="text-sm font-medium tracking-wide text-stone-500 uppercase">
-						{group.categoryName}
+						{categoryLabel(msg, group.categoryName)}
 					</h3>
 					<ReportItemList items={group.items} ordered />
 				</div>

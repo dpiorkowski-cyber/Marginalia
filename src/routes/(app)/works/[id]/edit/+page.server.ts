@@ -1,5 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { pl } from '#lib/i18n/pl.ts';
+import { messages } from '#lib/i18n/index.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { parseIdParam } from '#lib/server/params.ts';
@@ -18,7 +18,7 @@ function loadEditableWork(locals: App.Locals, rawId: string) {
 	const work = getWorkDetails(getDb(), parseIdParam(rawId), {
 		includeHidden: user.role === 'admin'
 	});
-	if (!work) error(404, pl.errors.notFound);
+	if (!work) error(404);
 	return { user, work };
 }
 
@@ -53,7 +53,7 @@ export const actions: Actions = {
 
 		if (isRefreshRequest(form)) return { values: readWorkFormValues(db, form) };
 
-		const submission = parseWorkSubmission(db, form);
+		const submission = parseWorkSubmission(db, form, messages(locals.locale));
 		if (!submission.ok) {
 			return fail(400, { values: submission.values, message: submission.message });
 		}

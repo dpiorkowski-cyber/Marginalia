@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import RevisionHistory from '#lib/components/RevisionHistory.svelte';
@@ -6,32 +7,38 @@
 	import WorkTags from '#lib/components/WorkTags.svelte';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import EntryList from '#lib/components/EntryList.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
+	import { formatDay, todayIso } from '#lib/dates.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import { ENGAGEMENT_STATUSES } from '#lib/journal.ts';
 	import type { PageProps } from './$types';
 
+	const msg = $derived(messages(page.data.locale));
+
 	let { data, form }: PageProps = $props();
 
-	const t = pl.works;
-	const j = pl.journal;
+	const t = $derived(msg.works);
+	const j = $derived(msg.journal);
 	const work = $derived(data.work);
-	const addedOn = $derived(new Date(work.createdAt).toLocaleDateString('pl-PL'));
+	const addedOn = $derived(formatDay(todayIso(new Date(work.createdAt)), msg));
 </script>
 
 <svelte:head>
-	<title>{work.title} · {pl.app.name}</title>
+	<title>{work.title} · {msg.app.name}</title>
 </svelte:head>
 
 <article class="max-w-3xl space-y-6">
 	{#if work.deletedAt}
 		<p role="status" class="rounded border border-red-200 bg-red-50 px-4 py-3 text-red-900">
-			{t.hiddenBanner(new Date(work.deletedAt).toLocaleDateString('pl-PL'))}
+			{t.hiddenBanner(formatDay(todayIso(new Date(work.deletedAt)), msg))}
 		</p>
 	{/if}
 
 	<header class="flex flex-wrap items-start justify-between gap-4">
 		<div class="min-w-0 space-y-1">
-			<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">{work.categoryName}</p>
+			<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">
+				{categoryLabel(msg, work.categoryName)}
+			</p>
 			<h1 class="text-3xl font-semibold break-words text-stone-900">
 				{work.title}
 				{#if work.year !== null}<span class="font-normal text-stone-500">({work.year})</span>{/if}

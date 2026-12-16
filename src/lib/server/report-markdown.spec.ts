@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { en } from '../i18n/en.ts';
+import { pl } from '../i18n/pl.ts';
 import type { Db } from './db/client.ts';
 import {
 	escapeMarkdown,
@@ -31,7 +33,7 @@ describe('report Markdown', () => {
 	});
 
 	it('writes the monthly report', () => {
-		const md = monthlyReportMarkdown(march, getMonthlyReport(db, f.me, march), GENERATED);
+		const md = monthlyReportMarkdown(march, getMonthlyReport(db, f.me, march), pl, GENERATED);
 		expect(
 			md.startsWith(
 				'# Raport miesięczny: Marzec 2026\n\nWygenerowano: 08.12.2026, 10:05\n\n## Podsumowanie\n\n'
@@ -51,15 +53,29 @@ describe('report Markdown', () => {
 	it('marks hidden works and writes empty sections', () => {
 		const april = monthlyReportMarkdown(
 			{ year: 2026, month: 4 },
-			getMonthlyReport(db, f.me, { year: 2026, month: 4 })
+			getMonthlyReport(db, f.me, { year: 2026, month: 4 }),
+			pl
 		);
 		expect(april).toContain('### Filmy\n\n- Ukryty (dzieło ukryte), 01.04.2026, 10/10');
 		expect(april).toContain('- Ukryty (Filmy, dzieło ukryte), 01.04.2026, 10/10');
 		expect(april).toContain('## Rozpoczęte (0)\n\nNic nie rozpoczęto.');
 	});
 
+	it('writes the yearly report in English', () => {
+		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026), en, GENERATED);
+		expect(
+			md.startsWith('# Yearly report: 2026\n\nGenerated: 8 Dec 2026, 10:05\n\n## Summary')
+		).toBe(true);
+		expect(md).toContain('| Category | Completed | Started | Dropped |');
+		expect(md).toContain('| Games | 0 | 1 | 0 |');
+		expect(md).toContain('| March | 3 | 3 |');
+		expect(md).toContain('### Books\n\n1. Żółw, 31 Mar 2026, 9/10');
+		// Tags are shared data and stay as they were written.
+		expect(md).toContain('- horror (1)');
+	});
+
 	it('writes the yearly report with tables', () => {
-		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026), GENERATED);
+		const md = yearlyReportMarkdown(getYearlyReport(db, f.me, 2026), pl, GENERATED);
 		expect(
 			md.startsWith('# Raport roczny: 2026\n\nWygenerowano: 08.12.2026, 10:05\n\n## Podsumowanie')
 		).toBe(true);
@@ -103,15 +119,16 @@ describe('report Markdown', () => {
 			},
 			[]
 		);
-		const md = monthlyReportMarkdown(march, getMonthlyReport(db, f.me, march));
+		const md = monthlyReportMarkdown(march, getMonthlyReport(db, f.me, march), pl);
 		expect(md).toContain('- \\[klik\\]\\(http://zły.example\\) \\<img src=x\\>, 03.03.2026, 5/10');
 		// Every "<" and "[" from the title is escaped.
 		expect(md).not.toMatch(/(?<!\\)[<[]/);
 	});
 
 	it('names the files and sends them as downloads', () => {
-		expect(reportFileName(2026, 3)).toBe('marginalia-raport-2026-03.md');
-		expect(reportFileName(2026)).toBe('marginalia-raport-2026.md');
+		expect(reportFileName(pl, 2026, 3)).toBe('marginalia-raport-2026-03.md');
+		expect(reportFileName(pl, 2026)).toBe('marginalia-raport-2026.md');
+		expect(reportFileName(en, 2026, 3)).toBe('marginalia-report-2026-03.md');
 		expect(markdownDownloadHeaders('a.md')).toMatchObject({
 			'content-type': 'text/markdown; charset=utf-8',
 			'content-disposition': 'attachment; filename="a.md"'

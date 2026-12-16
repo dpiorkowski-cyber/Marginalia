@@ -66,16 +66,26 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** dane z fixtury dają oczekiwane liczby; raporty czytelne na 390 px.
 
 ## M6 - Wdrożenie i dane
-- [ ] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
-- [ ] Automatyczne migracje przy starcie
-- [ ] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
-- [ ] Eksport moich danych do JSON w `/settings`
-- [ ] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host
+- [x] Obraz multi-arch (`buildx`, amd64 + arm64), użytkownik nie-root, healthcheck
+- [x] Automatyczne migracje przy starcie
+- [x] `scripts/backup.ts` + retencja; instrukcja crona i Harmonogramu zadań Windows w README
+- [x] Eksport moich danych do JSON w `/settings`
+- [x] README: instalacja, pierwszy admin, `tailscale serve`, przeprowadzka na inny host
 **Akceptacja:** świeża instalacja z README od zera do działającej aplikacji przez `*.ts.net`; odtworzenie z backupu działa.
+
+## M7 - Wersja angielska i publiczne repo
+- [x] Infrastruktura i18n: słownik `en.ts` o kształcie `pl.ts`, `messages(locale)`, język w `locals`, `<html lang>`
+- [x] Przełącznik PL / EN na pasku menu i na stronie logowania (ciasteczko, działa bez JS)
+- [x] Wszystkie ekrany i komunikaty walidacji w wybranym języku
+- [x] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
+- [x] Dokumentacja: ADR, CLAUDE.md, SPEC, ARCHITECTURE
+- [x] Licencja MIT, README po angielsku, przegląd historii repo przed upublicznieniem
+**Akceptacja:** przełącznik zmienia język każdego ekranu bez JS; test zgodności kluczy obu słowników; brak sekretów i danych prywatnych w historii repo.
 
 ---
 
 ## Pomysły / później
+- `scripts/export-user.ts`: eksport JSON jednego użytkownika z CLI (w M6 wystarczył eksport w `/settings`, ADR-026)
 - Okładki (upload z walidacją typu i rozmiaru albo pobieranie z API)
 - Scalanie duplikatów dzieł (admin)
 - Raport domowy: wspólnie obejrzane, zgodność ocen
@@ -89,3 +99,4 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 - Filtr po tagach osobistych w widoku kategorii i wyszukiwarce (M4: tylko tagi wspólne)
 - Strona główna: skrót bieżącego miesiąca (SPEC 4.3; po raportach z M5)
 - Wyszukiwarka: ranking trafności zamiast kolejności alfabetycznej, stronicowanie wyników ponad 100
+- CLI (`user:create`) po angielsku; język zapisany na koncie zamiast w ciasteczku (M7: per urządzenie, ADR-027)

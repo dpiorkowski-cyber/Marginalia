@@ -6,9 +6,11 @@ import { pl } from '../src/lib/i18n/pl.ts';
 import { hashPassword } from '../src/lib/server/auth/password.ts';
 import { DEFAULT_DATABASE_PATH, openDatabase } from '../src/lib/server/db/client.ts';
 import { countUsers, createUser, getUserByUsername } from '../src/lib/server/repo/users.ts';
-import { displayNameSchema, passwordSchema, usernameSchema } from '../src/lib/validation.ts';
+import { formSchemas } from '../src/lib/validation.ts';
 
+// The CLI stays Polish (ADR-027).
 const t = pl.cli.createUser;
+const schemas = formSchemas(pl);
 
 // Output stream that can be muted while a password is typed.
 let muted = false;
@@ -66,15 +68,15 @@ async function main(): Promise<void> {
 
 		let username: string;
 		for (;;) {
-			username = await askValid(() => ask(t.username), usernameSchema);
+			username = await askValid(() => ask(t.username), schemas.username);
 			if (!getUserByUsername(db, username)) break;
 			console.error(t.usernameTaken);
 		}
-		const displayName = await askValid(() => ask(t.displayName), displayNameSchema);
+		const displayName = await askValid(() => ask(t.displayName), schemas.displayName);
 
 		let password: string;
 		for (;;) {
-			password = await askValid(() => askSecret(t.password), passwordSchema);
+			password = await askValid(() => askSecret(t.password), schemas.password);
 			if ((await askSecret(t.confirmPassword)) === password) break;
 			console.error(pl.validation.passwordsDiffer);
 		}

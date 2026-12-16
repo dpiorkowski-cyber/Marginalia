@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { pl } from '#lib/i18n/pl.ts';
 import { renderMarkdown } from '#lib/markdown.ts';
+import { messages } from '#lib/i18n/index.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { isPreviewRequest, parseEntrySubmission } from '#lib/server/entry-form.ts';
@@ -12,7 +12,7 @@ import type { Actions, PageServerLoad } from './$types';
 function loadMyEntry(locals: App.Locals, rawId: string) {
 	const user = requireUser(locals);
 	const entry = getMyEntry(getDb(), user.id, parseIdParam(rawId));
-	if (!entry) error(404, pl.errors.notFound);
+	if (!entry) error(404);
 	return { user, entry };
 }
 
@@ -39,14 +39,14 @@ export const actions: Actions = {
 	save: async ({ locals, params, request }) => {
 		const { user, entry } = loadMyEntry(locals, params.id);
 		const form = await request.formData();
-		const submission = parseEntrySubmission(form);
+		const submission = parseEntrySubmission(form, messages(locals.locale));
 		if (isPreviewRequest(form)) {
 			return { values: submission.values, previewHtml: renderMarkdown(submission.values.bodyMd) };
 		}
 		if (!submission.ok) {
 			return fail(400, { values: submission.values, message: submission.message });
 		}
-		if (!updateEntry(getDb(), user.id, entry.id, submission.data)) error(404, pl.errors.notFound);
+		if (!updateEntry(getDb(), user.id, entry.id, submission.data)) error(404);
 		redirect(303, `/engagements/${entry.engagementId}#entry-${entry.id}`);
 	},
 

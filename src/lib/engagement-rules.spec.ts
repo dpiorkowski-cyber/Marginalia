@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { resolveEngagementFields, type EngagementFields } from './engagement-rules.ts';
 import { pl } from './i18n/pl.ts';
-import { engagementFormSchema, entryFormSchema, isDayDate } from './validation.ts';
+import { formSchemas, isDayDate } from './validation.ts';
+
+const { engagementForm: engagementFormSchema, entryForm: entryFormSchema } = formSchemas(pl);
 
 const TODAY = '2026-11-14';
 const base: EngagementFields = {
@@ -15,7 +17,7 @@ const base: EngagementFields = {
 describe('resolveEngagementFields', () => {
 	it('fills today as the end date of a completed or dropped engagement', () => {
 		for (const status of ['completed', 'dropped'] as const) {
-			const result = resolveEngagementFields({ ...base, status }, TODAY);
+			const result = resolveEngagementFields({ ...base, status }, TODAY, pl);
 			expect(result).toEqual({ ok: true, data: { ...base, status, finishedOn: TODAY } });
 		}
 	});
@@ -23,14 +25,15 @@ describe('resolveEngagementFields', () => {
 	it('keeps an explicit end date', () => {
 		const result = resolveEngagementFields(
 			{ ...base, status: 'completed', finishedOn: '2026-11-05' },
-			TODAY
+			TODAY,
+			pl
 		);
 		expect(result.ok && result.data.finishedOn).toBe('2026-11-05');
 	});
 
 	it('clears the end date of planned or in-progress engagements', () => {
 		for (const status of ['planned', 'in_progress'] as const) {
-			expect(resolveEngagementFields({ ...base, status, finishedOn: TODAY }, TODAY)).toEqual({
+			expect(resolveEngagementFields({ ...base, status, finishedOn: TODAY }, TODAY, pl)).toEqual({
 				ok: true,
 				data: { ...base, status, finishedOn: null }
 			});
@@ -40,20 +43,23 @@ describe('resolveEngagementFields', () => {
 	it('does not reject a stale end date before the start when the date is cleared', () => {
 		const result = resolveEngagementFields(
 			{ ...base, status: 'in_progress', finishedOn: '2026-10-01' },
-			TODAY
+			TODAY,
+			pl
 		);
 		expect(result).toEqual({ ok: true, data: { ...base, finishedOn: null } });
 	});
 
 	it('rejects an end before the start, also when the end is filled automatically', () => {
 		expect(
-			resolveEngagementFields({ ...base, status: 'completed', finishedOn: '2026-10-31' }, TODAY)
+			resolveEngagementFields({ ...base, status: 'completed', finishedOn: '2026-10-31' }, TODAY, pl)
 		).toEqual({ ok: false, message: pl.validation.finishedBeforeStarted });
 		expect(
-			resolveEngagementFields({ ...base, status: 'completed', startedOn: '2026-12-01' }, TODAY).ok
+			resolveEngagementFields({ ...base, status: 'completed', startedOn: '2026-12-01' }, TODAY, pl)
+				.ok
 		).toBe(false);
 		expect(
-			resolveEngagementFields({ ...base, status: 'completed', finishedOn: '2026-11-01' }, TODAY).ok
+			resolveEngagementFields({ ...base, status: 'completed', finishedOn: '2026-11-01' }, TODAY, pl)
+				.ok
 		).toBe(true);
 	});
 });

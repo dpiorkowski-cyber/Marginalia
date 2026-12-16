@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	// "Moje dzieła" and "Wszystkie dzieła": category tabs at the top, filters, tiles or table.
 	import { resolve } from '$app/paths';
 	import {
@@ -13,7 +14,8 @@
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import {
 		ENGAGEMENT_STATUSES,
 		RATING_MAX,
@@ -21,6 +23,8 @@
 		type EngagementStatus,
 		type Visibility
 	} from '#lib/journal.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	type Work = {
 		id: number;
@@ -60,8 +64,8 @@
 		pathFor: (slug: string | null) => string;
 	} = $props();
 
-	const b = pl.browse;
-	const j = pl.journal;
+	const b = $derived(msg.browse);
+	const j = $derived(msg.journal);
 	const inputClass = 'w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm';
 	const workHref = (id: number) => resolve('/(app)/works/[id]', { id: String(id) });
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });
@@ -81,10 +85,10 @@
 	});
 	const count = $derived(mine ? data.engagements.length : data.works.length);
 	const byline = (work: Work) =>
-		[allTab ? work.categoryName : null, work.creator, work.year]
+		[allTab ? categoryLabel(msg, work.categoryName) : null, work.creator, work.year]
 			.filter((part) => part !== null && part !== '')
 			.join(' · ');
-	const day = (value: string | null) => (value ? formatDay(value) : '');
+	const day = (value: string | null) => (value ? formatDay(value, msg) : '');
 	const rating = (value: number | null) => (value === null ? '' : j.ratingValue(String(value)));
 </script>
 
@@ -281,7 +285,9 @@
 									{item.work.title}
 								</a>
 							</td>
-							{#if allTab}<td class="px-3 py-2 text-stone-600">{item.work.categoryName}</td>{/if}
+							{#if allTab}<td class="px-3 py-2 text-stone-600"
+									>{categoryLabel(msg, item.work.categoryName)}</td
+								>{/if}
 							<td class="px-3 py-2 text-stone-600">{item.work.creator ?? ''}</td>
 							<td class="px-3 py-2 whitespace-nowrap">{j.statuses[item.status]}</td>
 							<td class="px-3 py-2 whitespace-nowrap">{rating(item.rating)}</td>
@@ -309,7 +315,8 @@
 					</div>
 					<EngagementSummary engagement={item} />
 					<div class="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm">
-						<span class="text-stone-500">{b.lastActivity}: {formatDay(item.lastActivity)}</span>
+						<span class="text-stone-500">{b.lastActivity}: {formatDay(item.lastActivity, msg)}</span
+						>
 						{#if item.work.hidden}
 							<span class="text-stone-500">{b.hiddenWork}</span>
 						{:else}
@@ -339,7 +346,9 @@
 									{work.title}
 								</a>
 							</td>
-							{#if allTab}<td class="px-3 py-2 text-stone-600">{work.categoryName}</td>{/if}
+							{#if allTab}<td class="px-3 py-2 text-stone-600"
+									>{categoryLabel(msg, work.categoryName)}</td
+								>{/if}
 							<td class="px-3 py-2 text-stone-600">{work.creator ?? ''}</td>
 							<td class="px-3 py-2">{work.year ?? ''}</td>
 							<td class="px-3 py-2 whitespace-nowrap">

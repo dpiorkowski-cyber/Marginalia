@@ -1,12 +1,16 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { categoryLabel } from '#lib/catalog.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let { data }: PageProps = $props();
 
-	const t = pl.timeline;
+	const t = $derived(msg.timeline);
 	const timelineHref = resolve('/(app)/timeline');
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });
 	const workHref = (id: number) => resolve('/(app)/works/[id]', { id: String(id) });
@@ -23,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>{t.title} · {pl.app.name}</title>
+	<title>{t.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-3xl space-y-6">
@@ -51,7 +55,7 @@
 					<li class="space-y-1 rounded-lg border border-stone-200 bg-white p-3">
 						<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 							<time datetime={event.day} class="text-stone-500 tabular-nums">
-								{formatDay(event.day)}
+								{formatDay(event.day, msg)}
 							</time>
 							<span class="rounded px-2 py-0.5 font-medium {badgeClass[event.type]}">
 								{t.events[event.type]}
@@ -63,18 +67,18 @@
 								{event.work.title}
 							</a>
 							<span class="text-stone-500">
-								{event.work.categoryName}{#if event.work.hidden}, {t.hiddenWork}{/if}
+								{categoryLabel(msg, event.work.categoryName)}{#if event.work.hidden}, {t.hiddenWork}{/if}
 							</span>
 						</div>
 						{#if event.entry}
 							<p class="text-sm break-words text-stone-700">
-								<span class="text-stone-500">{pl.journal.kinds[event.entry.kind]}:</span>
+								<span class="text-stone-500">{msg.journal.kinds[event.entry.kind]}:</span>
 								{event.entry.excerpt}
 							</p>
 						{/if}
 						{#if !event.work.hidden && event.type !== 'entry'}
 							<a href={workHref(event.work.id)} class="text-xs text-stone-500 underline">
-								{pl.browse.openWork}
+								{msg.browse.openWork}
 							</a>
 						{/if}
 					</li>

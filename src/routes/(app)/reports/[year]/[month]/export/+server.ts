@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { pl } from '#lib/i18n/pl.ts';
+import { messages } from '#lib/i18n/index.ts';
 import { parseYearMonth } from '#lib/report-period.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
@@ -15,9 +15,13 @@ import type { RequestHandler } from './$types';
 export const GET: RequestHandler = ({ locals, params }) => {
 	const user = requireUser(locals);
 	const ym = parseYearMonth(params.year, params.month);
-	if (!ym) error(404, pl.errors.notFound);
-	const markdown = monthlyReportMarkdown(ym, getMonthlyReport(getDb(), user.id, ym));
+	if (!ym) error(404);
+	const markdown = monthlyReportMarkdown(
+		ym,
+		getMonthlyReport(getDb(), user.id, ym),
+		messages(locals.locale)
+	);
 	return new Response(markdown, {
-		headers: markdownDownloadHeaders(reportFileName(ym.year, ym.month))
+		headers: markdownDownloadHeaders(reportFileName(messages(locals.locale), ym.year, ym.month))
 	});
 };

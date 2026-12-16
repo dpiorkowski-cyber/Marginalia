@@ -1,4 +1,4 @@
-import { pl } from './i18n/pl.ts';
+import type { Messages } from './i18n/types.ts';
 import { FINISHED_STATUSES, type EngagementStatus, type Visibility } from './journal.ts';
 
 // Engagement rules shared by the server (validation) and the form script (date suggestion).
@@ -21,11 +21,12 @@ export type EngagementFields = {
  */
 export function resolveEngagementFields(
 	fields: EngagementFields,
-	today: string
+	today: string,
+	t: Messages
 ): { ok: true; data: EngagementFields } | { ok: false; message: string } {
 	const finishedOn = isFinishedStatus(fields.status) ? (fields.finishedOn ?? today) : null;
 	if (fields.startedOn !== null && finishedOn !== null && finishedOn < fields.startedOn) {
-		return { ok: false, message: pl.validation.finishedBeforeStarted };
+		return { ok: false, message: t.validation.finishedBeforeStarted };
 	}
 	return { ok: true, data: { ...fields, finishedOn } };
 }

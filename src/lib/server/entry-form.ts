@@ -1,4 +1,5 @@
-import { firstIssue, entryFormSchema } from '../validation.ts';
+import type { Messages } from '../i18n/types.ts';
+import { firstIssue, formSchemas } from '../validation.ts';
 import type { EntryInput } from './repo/journal.ts';
 
 // Shared parsing of the journal entry form (add and edit).
@@ -24,13 +25,14 @@ export function readEntryFormValues(form: FormData): EntryFormValues {
 }
 
 export function parseEntrySubmission(
-	form: FormData
+	form: FormData,
+	t: Messages
 ):
 	| { ok: true; values: EntryFormValues; data: EntryInput }
 	| { ok: false; values: EntryFormValues; message: string } {
 	const values = readEntryFormValues(form);
-	const parsed = entryFormSchema.safeParse(values);
-	if (!parsed.success) return { ok: false, values, message: firstIssue(parsed.error) };
+	const parsed = formSchemas(t).entryForm.safeParse(values);
+	if (!parsed.success) return { ok: false, values, message: firstIssue(parsed.error, t) };
 	return { ok: true, values, data: parsed.data };
 }
 

@@ -1,8 +1,8 @@
 ---
 status: phase-complete  # in-progress | blocked | phase-complete
-phase: 5
-branch: phase-5
-updated: 2026-12-08 10:30
+phase: 7
+branch: phase-7
+updated: 2026-12-16 21:00
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,92 +10,92 @@ updated: 2026-12-08 10:30
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
-- 2026-12-08: testy ręczne M5 zaliczone (`docs/TESTS-DONE.md`, telefon do backlogu). Na prośbę autora eksport ma pod
-  tytułem "Wygenerowano: DD.MM.RRRR, GG:MM" (`formatDateTime` w `dates.ts`, strefa `Europe/Warsaw`), żeby odróżnić
-  stare pobrane pliki. `check`, `lint`, `test` (302), `test:e2e` (9) zielone.
-- 2026-12-08: punkt 6 M5. E2E `reports export to Markdown and fit the screen` (pobranie `.md` miesiąca i roku,
-  brak przewijania w bok na 1280 i 390 px, eksport bez sesji -> 303 na `/login`, zły miesiąc -> 404).
-  ARCHITECTURE: drzewo tras i plików. Testy ręczne M5 w `docs/TESTS-TODO.md`. `check`, `lint`, `test`,
-  `test:e2e` zielone. Faza zakończona w zakresie bez zasobów autora.
-- 2026-12-07: punkt 5 M5. `src/lib/server/report-markdown.ts` (w `server/`, nie w `src/lib/` jak w planie:
-  używa typów repozytorium i tylko endpointów; `monthlyReportMarkdown`, `yearlyReportMarkdown`,
-  `escapeMarkdown` dla tekstu użytkownika, `reportFileName`, `markdownDownloadHeaders`), endpointy
-  `reports/[year]/export` i `reports/[year]/[month]/export` (`requireUser`, zły parametr -> 404,
-  `attachment`), link "Pobierz jako Markdown" w `ReportNav`. Testy w `report-markdown.spec.ts` (w tym
-  escapowanie linków i HTML w tytułach).
-- 2026-12-07: punkt 4 M5. `chart.js` 4.6 (ADR-023), `BarChart.svelte` (dynamiczny import, tabela w
-  `<details>` jako zapas), `/reports/[year]` (sumy, tabela per kategoria, dwa wykresy aktywności zamiast
-  jednego z dwiema seriami - ADR-022 poprawiony, top 5, rozkład ocen, tagi, linki do miesięcy do bieżącego),
-  link "Cały rok" w raporcie miesięcznym. E2E: 3 wykresy narysowane, brak błędów w konsoli (CSP).
-  Zrzuty 1280 i 390 px obejrzane (poprawione: etykiety miesięcy poziomo, ciaśniejsza tabela na telefonie).
-- 2026-12-07: punkt 3 M5. `/reports` (przekierowanie na bieżący miesiąc), `/reports/[year]/[month]`
-  (zły parametr -> 404, bez linku w przyszłe miesiące), komponenty `ReportItemList.svelte` i
-  `ReportNav.svelte` (eksport opcjonalny, dojdzie w punkcie 5), link "Raporty" w menu, teksty
-  `pl.reports` (także dla raportu rocznego). `parseYearMonth`, `yearMonthOf`, `compareMonths`. E2E: raport
-  bieżącego miesiąca pokazuje rozpoczęte dzieło i najdłuższy wpis. Link "Cały rok" dojdzie w punkcie 4.
-- 2026-12-07: punkt 2 M5. `getYearlyReport` (sumy, liczby per kategoria, top 5 per kategoria z oceną,
-  aktywność 12 miesięcy, tagi wspólne i osobiste top 10 per podejście ukończone lub aktywne, rozkład ocen
-  1-10). Testy w `reports.spec.ts` (w tym izolacja: cudze tagi osobiste nigdy). `check`, `lint`, `test`
+- 2026-12-16: punkt 6 M7. `LICENSE` (MIT, Dominik Piórkowski), `"license": "MIT"` w `package.json`, `README.md` po
+  angielsku (pełne tłumaczenie instrukcji produkcyjnej), polski README przeniesiony do `README.pl.md` (linki między
+  nimi). Przegląd całej historii gita: brak `.env`, baz, kluczy, tokenów i haseł poza testowymi; jedyny host to
+  przykładowy `marginalia.tailnet-xyz.ts.net`. Dane prywatne: adres e-mail autora w metadanych ok. 77 commitów (do
+  decyzji autora). Faza zamknięta w zakresie bez zasobów autora.
+- 2026-12-16: punkt 5 M7. ADR-027, CLAUDE.md (konwencja: teksty w obu słownikach), SPEC 5 (interfejs PL i EN),
+  ARCHITECTURE (sekcja "Języki (i18n)"), testy ręczne M7 w `docs/TESTS-TODO.md`, pomysły (CLI po angielsku, język
+  na koncie) w ROADMAP.
+- 2026-12-16: punkt 4 M7. Nazwy kategorii: `categoryLabel(t, storedName)` w `catalog.ts` tłumaczy po zapisanej
+  (polskiej) nazwie, bo seed nadpisuje nazwy z `pl.catalog` przy każdym starcie; repozytoria bez zmian. Nieznana
+  nazwa = jak w bazie. `fieldLabel(t, field)` przeniesione do `catalog.ts` (bez zod w kliencie). Daty:
+  `formatDay(day, t)` / `formatDateTime(moment, t)` przez `t.locale.formatDay` (pl `13.11.2026`, en `13 Nov 2026`);
+  karta dzieła używa `formatDay` zamiast `toLocaleDateString`. Liczby przez `t.locale.intl`. Nazwy plików:
+  `t.files` (`marginalia-report-2026.md`, `marginalia-export-<login>-RRRRMMDD.json` po angielsku). Testy:
+  `catalog.spec.ts`, angielski raport roczny, daty en; e2e: tytuł strony kategorii po angielsku. 332 testy + e2e
   zielone.
-- 2026-12-07: punkt 1 M5. `src/lib/report-period.ts` (`parseReportYear`, `parseReportMonth`, `monthPeriod`,
-  `yearPeriod`, `shiftMonth`, `monthKey`), `repo/reports.ts` (`getMonthlyReport`, `byRank`, `byDay`,
-  `averageRating`; surowe SQL z parametrami, zawsze `user_id = viewer`), fixtura
-  `testing/report-fixture.ts` (granice miesiąca i roku, ukryte dzieło, dane ali `household`),
-  `makeExcerpt()` w `snippet.ts` (wspólne z osią czasu). ADR-022. Testy w `reports.spec.ts`,
-  `report-period.spec.ts`.
-- 2026-12-07: M4 zmergowane do `main` przez PR #1 (`b56df70`). Plan M5 zatwierdzony przez autora.
+- 2026-12-16: punkt 3 M7. Komponenty: `const msg = $derived(messages(page.data.locale))` (nazwa `msg`, bo `t`
+  było już aliasem w kilku plikach). Serwer: `messages(locals.locale)` w akcjach. `validation.ts`:
+  `formSchemas(t)` (fabryka, cache per słownik) i `firstIssue(error, t)`; `parseWorkSubmission`,
+  `parseEntrySubmission`, `parseExtra`, `resolveEngagementFields`, `describeChanges`, eksport raportów do Markdowna
+  dostają słownik. `tags.ts` zwraca kody błędów + `tagErrorMessage(t, code)`. `error(404/403)` bez tekstu
+  (`+error.svelte` dobiera tekst po statusie). `categoryLabel(t, category)` w `catalog.ts`, `fieldLabel(t, field)`
+  w `catalog-fields.ts`, `t.locale.intl` (`pl-PL` / `en-GB`). CLI `create-user` zostaje po polsku. E2E: logowanie i
+  menu po angielsku. `check`, `lint`, `test` (328), `test:e2e` zielone.
+- 2026-12-16: punkt 2 M7. `routes/locale/+page.server.ts` (akcja POST: ciasteczko `locale` na rok, `HttpOnly`,
+  `SameSite=Lax`, `Secure` wg `COOKIE_SECURE`; zły język ignorowany; powrót przez `safeRedirectTarget`; GET -> `/`),
+  `/locale` w `PUBLIC_PATHS`. `LocaleSwitcher.svelte` (zwykły formularz, `aria-pressed`) w menu bocznym przy
+  "Wyloguj", w górnym pasku na telefonie i na `/login`. Playwright z `locale: 'pl-PL'` (Chrome wysyła en-US). E2E:
+  przełączenie bez JS z powrotem na stronę, zapamiętanie, `Accept-Language`. `test:e2e` zielone (15 + 1 pominięty).
+- 2026-12-16: punkt 1 M7. `src/lib/i18n/`: `types.ts` (`Messages` = kształt `pl.ts` z literałami poszerzonymi do
+  `string`), `en.ts` (podejście = "experience", domownicy = "household"), `index.ts` (`LOCALES`, `isLocale`,
+  `messages`, `negotiateLocale`, `resolveLocale`, `INTL_LOCALE`: `en-GB`). Nazwy kategorii i etykiety pól przeniesione
+  z `pl.seed` do `pl.catalog` (klucze = `slug` i `key` z bazy), tagi gatunkowe jako `SEED_GENRE_TAGS` w `seed.ts`.
+  Nowa sekcja `locale` (teksty przełącznika). `locals.locale` w hooku, główny `+layout.server.ts` zwraca `locale`
+  (typ w `App.PageData`), `<html lang="%lang%">`. Testy słowników (zgodność kluczy) i negocjacji. 325 testów zielone.
+- 2026-12-16: plan M7 (wersja angielska + publiczne repo) i decyzje 1-3 zatwierdzone przez autora ("ok").
+  Gałąź `phase-7` odbita od `phase-6` (M6 czeka na testy ręczne i merge do `main`).
+- 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Autor: PR `phase-5` -> `main` i merge (testy ręczne M5 zaliczone; do rzutu oka: linia "Wygenerowano" w eksporcie).
-  Następna faza: M6 (wdrożenie i dane), plan przez `/milestone`.
+- Autor: testy ręczne M7 z `docs/TESTS-TODO.md` (sekcja "Faza 7"); merge `phase-6`, potem `phase-7` do `main`
+  (`phase-7` zawiera `phase-6`, więc wystarczy merge `phase-7`, jeśli M6 jest zaakceptowane).
+- Autor, przed upublicznieniem: decyzja o adresie e-mail w historii (zostawić albo przepisać na
+  `dpiorkowski-cyber@users.noreply.github.com` przez `git filter-repo --mailmap`; zmienia wszystkie SHA, wymaga
+  force-pusha wszystkich gałęzi), potem `gh repo edit --visibility public --accept-visibility-change-consequences`.
 
 ## Zatwierdzony plan
-Plan M5 zatwierdzony przez autora 2026-12-07 razem z decyzjami 1-8 ("ok - gotuj wszystko").
-M5 - Raporty. Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`, ROADMAP, HANDOFF.
+Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).
+M7 - Wersja angielska i publiczne repo. Każdy punkt to osobny commit; po każdym `pnpm check && pnpm lint && pnpm test`,
+ROADMAP, HANDOFF.
 
-1. **Raport miesięczny - zapytania** (`feat: add monthly report queries`): `src/lib/server/repo/reports.ts`
-   z `getMonthlyReport(db, viewerId, month)`: ukończone (po kategoriach, z oceną), rozpoczęte, porzucone,
-   liczba aktywnych podejść, liczba wpisów, najdłuższy wpis, średnia ocena ukończonych, najwyżej oceniona
-   pozycja. Wyłącznie `user_id = viewerId`. `src/lib/report-period.ts`: walidacja `YYYY` i `YYYY-MM`, granice
-   okresu (`>= 'YYYY-MM-01' AND < następny miesiąc`). Fixtura `src/lib/server/testing/report-fixture.ts`
-   (dwóch użytkowników, dane w kilku miesiącach, granice miesięcy i roku). Testy każdej miary i izolacji.
-2. **Raport roczny - zapytania** (`feat: add yearly report queries`): `getYearlyReport(db, viewerId, year)`:
-   liczby per kategoria (ukończone, rozpoczęte, porzucone), top 5 per kategoria, aktywność per miesiąc
-   (ukończone + wpisy, 12 miesięcy także pustych), najczęstsze tagi wspólne i osobiste (top 10 każdych),
-   rozkład ocen 1-10 ukończonych. Testy każdej miary; tagi osobiste innych użytkowników nigdy w wyniku.
-3. **Strona `/reports/[year]/[month]`** (`feat: add monthly report page`): `load` z `requireUser`, zły
-   parametr -> 404; nawigacja poprzedni/następny miesiąc i link do roku; `/reports` przekierowuje na bieżący
-   miesiąc; link "Raporty" w menu; teksty w `pl.ts`. Działa bez JS, od 360 px.
-4. **Strona `/reports/[year]` z wykresami** (`feat: add yearly report page with charts`): Chart.js (nowa
-   zależność, ADR), komponent `src/lib/components/BarChart.svelte` (import tylko potrzebnych modułów
-   Chart.js, render w `onMount`); pod każdym wykresem tabela z tymi samymi liczbami (bez JS i dla czytników
-   ekranu). Linki do 12 miesięcy, poprzedni/następny rok.
-5. **Eksport do Markdowna** (`feat: export reports to markdown`): `src/lib/report-markdown.ts` (czyste
-   funkcje `monthlyReportMarkdown`, `yearlyReportMarkdown`, escapowanie znaków Markdowna w tytułach) +
-   `routes/(app)/reports/[year]/export/+server.ts` i `[year]/[month]/export/+server.ts`
-   (`text/markdown; charset=utf-8`, `Content-Disposition: attachment`, `requireUser`). Testy buildera.
-6. **E2E i 390 px** (`test: cover reports end to end`): w `smoke.spec.ts` raport miesięczny pokazuje
-   ukończone dzieło, raport roczny ma wykres (canvas) i tabelę, eksport zwraca plik `.md`; brak poziomego
-   przewijania na 390 px. ARCHITECTURE: drzewo tras (`reports/`, `mine/`, `catalog/` zamiast `c/[slug]`).
+1. **Infrastruktura i18n** (`feat: add i18n infrastructure and english dictionary`): `src/lib/i18n/en.ts` typowany
+   jako `Messages` (kształt `pl.ts`, brak klucza = błąd TS), odmiana liczebników per język, `src/lib/i18n/index.ts`
+   (`Locale`, `LOCALES`, `isLocale`, `messages(locale)`, `negotiateLocale(acceptLanguage)`), `locals.locale` w
+   `hooks.server.ts` (ciasteczko `locale`, potem `Accept-Language`, domyślnie `pl`), `locale` w danych głównego
+   layoutu, `<html lang="%lang%">`. Testy: oba słowniki, negocjacja języka.
+2. **Przełącznik PL / EN** (`feat: add language switcher`): `POST /locale` (publiczne, ustawia ciasteczko na rok,
+   303 z powrotem na bezpieczną ścieżkę względną), formularz w menu bocznym i na stronie logowania. E2E: przełączenie
+   bez JS.
+3. **Teksty w wybranym języku** (`refactor: read ui strings from the active locale`): komponenty biorą słownik z
+   `page.data.locale`, serwer z `locals.locale`; schematy walidacji i komunikaty (`tags.ts`, `engagement-rules.ts`,
+   `catalog-fields.ts`) budowane ze słownika przekazanego jako parametr. CLI zostaje po polsku.
+4. **Dane katalogu i formaty** (`feat: localize category names and formats`): nazwy kategorii po `slug`, etykiety pól
+   po `key` (w bazie zostają polskie, bez migracji), daty i liczby przez `Intl` z językiem, nazwy miesięcy, eksport
+   raportu do Markdowna w wybranym języku.
+5. **Dokumentacja** (`docs: document english version`): ADR-027, CLAUDE.md, SPEC, ARCHITECTURE; testy ręczne do
+   `docs/TESTS-TODO.md`.
+6. **Publiczne repo** (`docs: add mit license and english readme`): `LICENSE` (MIT), README po angielsku, przegląd
+   historii (sekrety, dane prywatne). Zmiana widoczności repo i merge do `main` - autor.
 
-Migracje: brak (raporty liczone zapytaniami, DATA_MODEL "Reguły raportów").
+Migracje schematu: brak.
 
-**Decyzje do akceptacji autora:**
-1. **Ukryte dzieła** (`deleted_at`) liczą się w raportach (to moje podejścia), tytuł bez linku.
-2. **Top 5 i "najwyżej oceniona"**: tylko ukończone **z oceną**; kolejność `rating DESC, finished_on DESC`,
-   remis dalej po tytule. Bez ocen sekcja pokazuje "brak ocenionych".
-3. **Najdłuższy wpis** = najdłuższa treść (`length(body_md)`) z wpisów w miesiącu; link do strony podejścia,
-   pokazany skrót tekstu (jak na osi czasu), nie cały Markdown.
-4. **Najczęstsze tagi**: liczone per podejście (ukończone w okresie lub aktywne w okresie, każde raz), dwie
-   osobne listy: wspólne i osobiste, po 10, remis po nazwie.
-5. **Aktywność per miesiąc**: dwa słupki obok siebie (ukończone, wpisy), bo skale się różnią; rozkład ocen:
-   10 słupków, ukończone w roku z oceną.
-6. **Chart.js** jako jedyna nowa zależność; CSP bez zmian (Chart.js rysuje na `<canvas>`, style ustawia przez
-   CSSOM, co CSP `style-src 'self'` dopuszcza) - sprawdzę w e2e, że w konsoli nie ma błędów CSP.
-7. **Eksport do Markdowna** dla obu raportów (SPEC wymienia go przy rocznym, a kosztuje niewiele).
-8. **Poza M5** (zostaje w "Pomysły / później"): skrót bieżącego miesiąca na stronie głównej.
+**Decyzje (zatwierdzone):**
+1. Język w ciasteczku (per urządzenie), bez kolumny w `users`; pierwsza wizyta: `Accept-Language`, domyślnie `pl`.
+2. Tagi gatunkowe z seeda zostają po polsku (dane wspólne); sortowanie i normalizacja tagów też polskie.
+3. Etykieta przełącznika: "PL / EN".
+
+**Do decyzji autora przed upublicznieniem:** adres e-mail autora w ok. 70 commitach (zostawić albo przepisać
+historię na adres noreply GitHuba; przepisanie zmienia SHA i wymaga force-pusha).
 
 ## Blokery / do sprawdzenia przez autora
-- Testy ręczne M5 (`docs/TESTS-TODO.md`), w tym Safari na iPhonie (e2e tylko Chromium).
-- Po pobraniu `phase-5`: `pnpm install` (nowa zależność `chart.js`). Migracji brak.
+- M7: testy ręczne w `docs/TESTS-TODO.md` (przełącznik, wszystkie ekrany po angielsku, brzmienie tłumaczeń).
+- Upublicznienie repo: decyzja o e-mailu w historii i zmiana widoczności (autor).
+- Zbudowanie obrazu arm64 przez `buildx` (np. na Mac mini lub Raspberry Pi) i uruchomienie go.
+- Zbudowanie obrazu i start kontenera (migracje przy starcie): `docker compose up -d --build`, w logach "Migrations
+  applied" i "Seed", potem `/healthz`.
+- Przejście instalacji z README od zera, `tailscale serve` i wejście przez `*.ts.net`, zadanie backupu w cronie lub
+  Harmonogramie zadań, odtworzenie z backupu na prawdziwym kontenerze (lista w `docs/TESTS-TODO.md`).
 - Backlog testów ręcznych w `docs/TESTS-TODO.md` (bez JS, telefon, Safari, Docker) - odłożony przez autora.

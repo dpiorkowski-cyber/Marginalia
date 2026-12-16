@@ -1,6 +1,5 @@
 import { error } from '@sveltejs/kit';
 import { todayIso } from '#lib/dates.ts';
-import { pl } from '#lib/i18n/pl.ts';
 import {
 	compareMonths,
 	inReportRange,
@@ -16,7 +15,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals, params }) => {
 	const user = requireUser(locals);
 	const ym = parseYearMonth(params.year, params.month);
-	if (!ym) error(404, pl.errors.notFound);
+	if (!ym) error(404);
 
 	const previous = shiftMonth(ym, -1);
 	const next = shiftMonth(ym, 1);

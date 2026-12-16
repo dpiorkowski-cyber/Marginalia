@@ -1,6 +1,6 @@
 import { COOKIE_SECURE } from '$app/env/private';
 import { fail, redirect } from '@sveltejs/kit';
-import { pl } from '#lib/i18n/pl.ts';
+import { messages } from '#lib/i18n/index.ts';
 import { setSessionCookie } from '#lib/server/auth/cookies.ts';
 import { loginLimiter } from '#lib/server/auth/limiter-instance.ts';
 import { attemptLogin } from '#lib/server/auth/login.ts';
@@ -15,7 +15,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, cookies, getClientAddress, url }) => {
+	default: async ({ request, cookies, getClientAddress, url, locals }) => {
 		const form = await request.formData();
 		const username = String(form.get('username') ?? '').slice(0, 64);
 		const password = String(form.get('password') ?? '').slice(0, 256);
@@ -28,10 +28,11 @@ export const actions: Actions = {
 		});
 
 		if (!result.ok) {
+			const t = messages(locals.locale);
 			const message =
 				result.reason === 'rate_limited'
-					? pl.login.tooManyAttempts(Math.max(1, Math.ceil(result.retryAfterMs / 60_000)))
-					: pl.login.invalid;
+					? t.login.tooManyAttempts(Math.max(1, Math.ceil(result.retryAfterMs / 60_000)))
+					: t.login.invalid;
 			return fail(result.reason === 'rate_limited' ? 429 : 400, { username, message });
 		}
 

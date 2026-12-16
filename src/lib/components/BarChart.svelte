@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	// One-series bar chart (Chart.js, ADR-023) with the same numbers as a table. The table is
 	// open until the chart is drawn, so without JavaScript (and for screen readers, which get
 	// the table instead of the canvas) nothing is lost. Chart.js is loaded only in the browser.
 	import { onMount, tick } from 'svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let {
 		title,
@@ -88,7 +91,7 @@
 		<canvas bind:this={canvas} aria-hidden="true"></canvas>
 	</div>
 	<details open={!drawn} class="text-sm">
-		<summary class="cursor-pointer text-stone-600">{pl.reports.chartData}</summary>
+		<summary class="cursor-pointer text-stone-600">{msg.reports.chartData}</summary>
 		<table class="mt-2 w-full text-left">
 			<thead class="text-stone-500">
 				<tr>

@@ -20,8 +20,7 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 ├── drizzle/                     # wygenerowane migracje (+ ręczna migracja FTS)
 ├── scripts/
 │   ├── create-user.ts           # pnpm user:create
-│   ├── backup.ts                # kopia bazy przez SQLite backup API
-│   └── export-user.ts           # eksport JSON jednego użytkownika
+│   └── backup.ts                # kopia bazy przez SQLite backup API
 ├── src/
 │   ├── app.d.ts                 # typy Locals: user, session
 │   ├── hooks.server.ts          # ładowanie sesji, guard tras, nagłówki bezpieczeństwa
@@ -34,7 +33,7 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 │   │   │   └── fts.ts           # toFtsQuery()
 │   │   ├── components/          # Sidebar, BrowseView, TagInput, EntryForm, BarChart (Chart.js), Report*...
 │   │   ├── report-period.ts     # okresy raportów (miesiąc, rok)
-│   │   ├── i18n/pl.ts
+│   │   ├── i18n/{pl.ts,en.ts,index.ts}  # słowniki, wybór języka (ADR-027)
 │   │   ├── markdown.ts          # renderMarkdown(): marked + sanityzacja
 │   │   └── validation.ts        # schematy zod
 │   └── routes/
@@ -73,6 +72,9 @@ Przeglądarka komunikuje się wyłącznie z serwerem SvelteKit przez strony, for
 ## Nagłówki bezpieczeństwa (hooks)
 `Content-Security-Policy` (bez inline script poza skryptami SvelteKita z nonce, `frame-ancestors 'none'`; dyrektywy w `src/lib/server/security-headers.ts`, stosowane przez opcję `csp` pluginu `sveltekit()` w `vite.config.ts`), a w hooku: `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`.
 
+## Języki (i18n)
+Słowniki `src/lib/i18n/pl.ts` (wzorzec kształtu, typ `Messages`) i `en.ts`. Hook ustawia `locals.locale` z ciasteczka `locale`, a bez niego z `Accept-Language` (domyślnie `pl`); główny `+layout.server.ts` przekazuje `locale` do `page.data`, `app.html` ma `<html lang="%lang%">`. Przełącznik to formularz POST na `/locale` (publiczna trasa, ciasteczko na rok, powrót przez `safeRedirectTarget`). Schematy walidacji budowane są per słownik (`formSchemas(t)`). W bazie zostają polskie nazwy kategorii i etykiety pól z seeda; UI tłumaczy je przez `categoryLabel()` i `fieldLabel()` (`src/lib/catalog.ts`). CLI zostaje po polsku. Szczegóły: ADR-027.
+
 ## Markdown
 `renderMarkdown(md)` używa `marked` (bez surowego HTML) i sanityzuje wynik. Linki dostają `rel="noopener noreferrer"`, obrazy zewnętrzne są wyłączone (MVP). Jest to jedyne miejsce, gdzie wolno użyć `{@html}`.
 
@@ -91,16 +93,16 @@ Zalecenie: **wszyscy domownicy wchodzą przez adres `*.ts.net`** (Tailscale dzia
 Jeśli potrzebny jest dostęp bez Tailscale w LAN (`http://192.168.x.x:7228`), trzeba ustawić `HOST=0.0.0.0` oraz obsłużyć drugi origin. To wymaga osobnej decyzji (ADR), bo osłabia `Secure` i CSRF. Domyślnie wyłączone.
 
 ## Wdrożenie
-- **Dockerfile** wieloetapowy: `node:24-bookworm-slim`. Etap build kompiluje `better-sqlite3` i aplikację, etap runtime zawiera tylko `build/`, `node_modules` produkcyjne i `drizzle/`. Działa jako użytkownik `node`, nie root.
-- Przy starcie: `node build/migrate.js && node build`, czyli automatyczne migracje.
+- **Dockerfile** wieloetapowy: `node:24-bookworm-slim`. Etap build kompiluje `better-sqlite3` i aplikację, etap runtime zawiera `build/`, `node_modules` produkcyjne, `drizzle/` oraz źródła `src/` i `scripts/` (skrypty CLI w TypeScripcie, które Node 24 uruchamia bezpośrednio, ADR-024). Działa jako użytkownik `node`, nie root.
+- Przy każdym starcie: `node src/lib/server/db/migrate.ts && node src/lib/server/db/seed.ts && exec node build`, czyli automatyczne migracje i idempotentny seed. Błąd migracji zatrzymuje kontener.
 - **docker-compose.yml:** jedna usługa, wolumen `./data:/app/data`, port `127.0.0.1:7228:7228`, `restart: unless-stopped`, healthcheck na `/healthz`.
 - **Multi-arch:** `docker buildx build --platform linux/amd64,linux/arm64` (Mac mini / Raspberry Pi to ARM). Moduł natywny `better-sqlite3` jest budowany w kontenerze docelowej architektury.
 - **Tailscale na hoście:** `tailscale serve --bg 7228`, a nazwę maszyny w tailnecie warto ustawić na `marginalia`, co da adres `https://marginalia.<tailnet>.ts.net`.
 - **Przeprowadzka na inny host:** zatrzymaj kontener, skopiuj katalog `data/`, na nowym hoście `docker compose up -d` i `tailscale serve`. Po przeniesieniu nazwy maszyny w Tailscale `ORIGIN` zostaje bez zmian.
 
 ## Backup
-- `scripts/backup.ts` używa SQLite online backup API (`db.backup()` w better-sqlite3), więc kopia jest spójna przy działającej aplikacji. Plik ma nazwę `marginalia-YYYYMMDD-HHmm.db`, a skrypt trzyma 14 dziennych i 12 miesięcznych kopii.
-- Uruchamiany z crona hosta: `docker compose exec app node build/scripts/backup.js` (lub Harmonogram zadań na Windows).
+- `scripts/backup.ts` (`pnpm backup`, logika w `src/lib/server/backup.ts`) używa SQLite online backup API (`db.backup()` w better-sqlite3), więc kopia jest spójna przy działającej aplikacji. Plik ma nazwę `marginalia-YYYYMMDD-HHmm.db` (czas polski), a skrypt trzyma najnowszą kopię z 14 ostatnich dni i z 12 ostatnich miesięcy (ADR-025).
+- Uruchamiany z crona hosta: `docker compose exec app node scripts/backup.ts` (lub Harmonogram zadań na Windows).
 - Zalecane: synchronizacja `data/backups` poza maszynę (NAS, dysk zewnętrzny).
 
 ## Testy

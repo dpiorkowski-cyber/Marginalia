@@ -1,4 +1,5 @@
 // Day-date helpers shared by server and UI.
+import type { Messages } from './i18n/types.ts';
 
 /** "Today" is always counted in the household's time zone (author decision, see DECISIONS.md). */
 export const APP_TIME_ZONE = 'Europe/Warsaw';
@@ -22,13 +23,18 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
 	hourCycle: 'h23'
 });
 
-/** A moment as `13.11.2026, 09:05` in `APP_TIME_ZONE`. */
-export function formatDateTime(moment: Date): string {
-	return `${formatDay(todayIso(moment))}, ${timeFormatter.format(moment)}`;
+/** A moment's time of day as `09:05` in `APP_TIME_ZONE`. */
+export function formatTime(moment: Date): string {
+	return timeFormatter.format(moment);
 }
 
-/** Formats a `YYYY-MM-DD` day date for display, e.g. `13.11.2026`. */
-export function formatDay(day: string): string {
-	const [year, month, date] = day.split('-');
-	return `${date}.${month}.${year}`;
+/** A moment as `13.11.2026, 09:05` (Polish) in `APP_TIME_ZONE`. */
+export function formatDateTime(moment: Date, t: Messages): string {
+	return `${formatDay(todayIso(moment), t)}, ${formatTime(moment)}`;
+}
+
+/** Formats a `YYYY-MM-DD` day date for display: `13.11.2026` (Polish), `13 Nov 2026` (English). */
+export function formatDay(day: string, t: Messages): string {
+	const [year = '', month = '', date = ''] = day.split('-');
+	return t.locale.formatDay(year, month, date);
 }
