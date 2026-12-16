@@ -21,7 +21,7 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	await signIn(page, 'bob');
 
 	await page.goto('/works/new');
-	await page.getByLabel(pl.works.category).selectOption({ label: pl.seed.categories.books });
+	await page.getByLabel(pl.works.category).selectOption({ label: pl.catalog.categories.books });
 	await page.getByLabel(pl.works.title, { exact: true }).fill(title);
 	await page.getByLabel(pl.works.creator).fill('Anna Testowa');
 	await page.getByRole('button', { name: pl.works.save }).click();
@@ -40,7 +40,7 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 	await expect(page.getByRole('link', { name: title })).toBeVisible();
 	await page
 		.getByRole('navigation', { name: pl.browse.tabsLabel })
-		.getByRole('link', { name: pl.seed.categories.books })
+		.getByRole('link', { name: pl.catalog.categories.books })
 		.click();
 	await expect(page).toHaveURL('/mine/books');
 	await expect(page.getByRole('link', { name: title })).toBeVisible();
@@ -98,7 +98,9 @@ test('adds a work, journals it and finds it in lists, search and timeline', asyn
 		expect((await canvas.boundingBox())?.height ?? 0).toBeGreaterThan(100);
 	}
 	const byCategory = page.getByRole('region', { name: pl.reports.byCategory });
-	await expect(byCategory.getByRole('rowheader', { name: pl.seed.categories.books })).toBeVisible();
+	await expect(
+		byCategory.getByRole('rowheader', { name: pl.catalog.categories.books })
+	).toBeVisible();
 	expect(problems).toEqual([]);
 });
 
@@ -117,7 +119,7 @@ test('other people’s private notes never show up in my search', async ({ page 
 
 	await signIn(page, 'ala');
 	await page.goto('/works/new');
-	await page.getByLabel(pl.works.category).selectOption({ label: pl.seed.categories.films });
+	await page.getByLabel(pl.works.category).selectOption({ label: pl.catalog.categories.films });
 	await page.getByLabel(pl.works.title, { exact: true }).fill(title);
 	await page.getByRole('button', { name: pl.works.save }).click();
 	await page.getByRole('button', { name: pl.journal.addToJournal }).click();

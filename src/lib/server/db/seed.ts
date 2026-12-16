@@ -5,7 +5,30 @@ import { pl } from '../../i18n/pl.ts';
 import { DEFAULT_DATABASE_PATH, openDatabase, type Db } from './client.ts';
 import { categories, tags } from './schema.ts';
 
-const f = pl.seed.fields;
+const c = pl.catalog.categories;
+const f = pl.catalog.fields;
+
+// Genre tags are shared data, not interface text: they stay Polish in every locale (ADR-027).
+export const SEED_GENRE_TAGS = [
+	'akcja',
+	'przygodowa',
+	'rpg',
+	'strategia',
+	'horror',
+	'thriller',
+	'kryminał',
+	'fantasy',
+	'sci-fi',
+	'dramat',
+	'komedia',
+	'romans',
+	'dokument',
+	'historyczny',
+	'reportaż',
+	'poezja',
+	'animacja',
+	'indie'
+] as const;
 
 export const SEED_CATEGORIES: Array<{
 	slug: string;
@@ -15,25 +38,25 @@ export const SEED_CATEGORIES: Array<{
 }> = [
 	{
 		slug: 'games',
-		name: pl.seed.categories.games,
+		name: c.games,
 		icon: 'gamepad',
 		fieldSchema: [
 			{ key: 'platform', label: f.platform, type: 'text' },
-			{ key: 'hours_played', label: f.hoursPlayed, type: 'number' }
+			{ key: 'hours_played', label: f.hours_played, type: 'number' }
 		]
 	},
 	{
 		slug: 'films',
-		name: pl.seed.categories.films,
+		name: c.films,
 		icon: 'film',
 		fieldSchema: [
 			{ key: 'director', label: f.director, type: 'text' },
-			{ key: 'runtime_min', label: f.runtimeMin, type: 'number' }
+			{ key: 'runtime_min', label: f.runtime_min, type: 'number' }
 		]
 	},
 	{
 		slug: 'videos',
-		name: pl.seed.categories.videos,
+		name: c.videos,
 		icon: 'video',
 		fieldSchema: [
 			{ key: 'url', label: f.url, type: 'url' },
@@ -42,7 +65,7 @@ export const SEED_CATEGORIES: Array<{
 	},
 	{
 		slug: 'books',
-		name: pl.seed.categories.books,
+		name: c.books,
 		icon: 'book',
 		fieldSchema: [
 			{ key: 'pages', label: f.pages, type: 'number' },
@@ -51,17 +74,17 @@ export const SEED_CATEGORIES: Array<{
 	},
 	{
 		slug: 'poems',
-		name: pl.seed.categories.poems,
+		name: c.poems,
 		icon: 'feather',
 		fieldSchema: [{ key: 'collection', label: f.collection, type: 'text' }]
 	},
-	{ slug: 'other', name: pl.seed.categories.other, icon: 'shapes', fieldSchema: [] }
+	{ slug: 'other', name: c.other, icon: 'shapes', fieldSchema: [] }
 ];
 
 export function seedCatalog(db: Db): { categories: number; tags: number } {
 	return db.transaction((tx) => {
-		SEED_CATEGORIES.forEach((c, index) => {
-			const values = { ...c, sortOrder: (index + 1) * 10 };
+		SEED_CATEGORIES.forEach((category, index) => {
+			const values = { ...category, sortOrder: (index + 1) * 10 };
 			tx.insert(categories)
 				.values(values)
 				.onConflictDoUpdate({ target: categories.slug, set: values })
@@ -69,7 +92,7 @@ export function seedCatalog(db: Db): { categories: number; tags: number } {
 		});
 
 		let insertedTags = 0;
-		for (const name of pl.seed.genreTags) {
+		for (const name of SEED_GENRE_TAGS) {
 			const result = tx
 				.insert(tags)
 				.values({ name, tagGroup: 'genre' })

@@ -74,7 +74,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 **Akceptacja:** świeża instalacja z README od zera do działającej aplikacji przez `*.ts.net`; odtworzenie z backupu działa.
 
 ## M7 - Wersja angielska i publiczne repo
-- [ ] Infrastruktura i18n: słownik `en.ts` o kształcie `pl.ts`, `messages(locale)`, język w `locals`, `<html lang>`
+- [x] Infrastruktura i18n: słownik `en.ts` o kształcie `pl.ts`, `messages(locale)`, język w `locals`, `<html lang>`
 - [ ] Przełącznik PL / EN na pasku menu i na stronie logowania (ciasteczko, działa bez JS)
 - [ ] Wszystkie ekrany i komunikaty walidacji w wybranym języku
 - [ ] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
