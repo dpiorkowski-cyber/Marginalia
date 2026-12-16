@@ -1,43 +1,44 @@
 import { formatDateTime, formatDay } from '../dates.ts';
-import { pl } from '../i18n/pl.ts';
+import type { Messages } from '../i18n/types.ts';
 import type { YearMonth } from '../report-period.ts';
 import type { MonthlyReport, ReportItem, TagCount, YearlyReport } from './repo/reports.ts';
 
 // Reports exported as Markdown files (SPEC 4.5). User text (titles, tags, entry excerpts) is
 // escaped, so it cannot add formatting, links or HTML to the document.
 
-const r = pl.reports;
-
 /** Escapes Markdown control characters in user text; newlines become spaces. */
 export function escapeMarkdown(text: string): string {
 	return text.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>|~#!()]/g, '\\$&');
 }
 
-const monthTitle = (ym: YearMonth) => {
-	const name = pl.timeline.monthNames[ym.month - 1];
-	return r.monthTitle(name.charAt(0).toUpperCase() + name.slice(1), ym.year);
+const monthTitle = (t: Messages, ym: YearMonth) => {
+	const name = t.timeline.monthNames[ym.month - 1];
+	return t.reports.monthTitle(name.charAt(0).toUpperCase() + name.slice(1), ym.year);
 };
 
-const rating = (value: number | null) =>
-	value === null ? r.unrated : pl.journal.ratingValue(String(value));
+const rating = (t: Messages, value: number | null) =>
+	value === null ? t.reports.unrated : t.journal.ratingValue(String(value));
 
 function itemLine(
+	t: Messages,
 	item: ReportItem,
 	options: { category?: boolean; rating?: boolean; prefix?: string } = {}
 ): string {
 	const parts = [escapeMarkdown(item.work.title)];
 	const notes = [
 		options.category ? escapeMarkdown(item.work.categoryName) : null,
-		item.work.hidden ? r.hiddenWork : null
+		item.work.hidden ? t.reports.hiddenWork : null
 	].filter((part): part is string => part !== null);
 	if (notes.length > 0) parts[0] += ` (${notes.join(', ')})`;
 	parts.push(formatDay(item.day));
-	if (options.rating !== false) parts.push(rating(item.rating));
+	if (options.rating !== false) parts.push(rating(t, item.rating));
 	return `${options.prefix ?? '-'} ${parts.join(', ')}`;
 }
 
-const averageLine = (average: number | null, rated: number) =>
-	`- ${r.averageRating}: ${average === null ? r.noRatings : `${r.formatAverage(average)} (${r.averageHint(rated)})`}`;
+const averageLine = (t: Messages, average: number | null, rated: number) => {
+	const r = t.reports;
+	return `- ${r.averageRating}: ${average === null ? r.noRatings : `${r.formatAverage(average)} (${r.averageHint(rated)})`}`;
+};
 
 const table = (headers: string[], rows: (string | number)[][], numeric: boolean[]) =>
 	[
@@ -46,9 +47,9 @@ const table = (headers: string[], rows: (string | number)[][], numeric: boolean[
 		...rows.map((row) => `| ${row.join(' | ')} |`)
 	].join('\n');
 
-const tagLines = (tags: TagCount[]) =>
+const tagLines = (t: Messages, tags: TagCount[]) =>
 	tags.length === 0
-		? [r.noTags]
+		? [t.reports.noTags]
 		: tags.map((tag) => `- ${escapeMarkdown(tag.name)} (${tag.count})`);
 
 /** Joins sections with blank lines; the file ends with a newline. */
@@ -58,10 +59,12 @@ const document = (blocks: (string | string[])[]) =>
 export function monthlyReportMarkdown(
 	ym: YearMonth,
 	report: MonthlyReport,
+	t: Messages,
 	generatedAt: Date = new Date()
 ): string {
+	const r = t.reports;
 	const blocks: (string | string[])[] = [
-		`# ${r.monthly}: ${monthTitle(ym)}`,
+		`# ${r.monthly}: ${monthTitle(t, ym)}`,
 		r.generatedAt(formatDateTime(generatedAt)),
 		`## ${r.summary}`,
 		[
@@ -70,11 +73,11 @@ export function monthlyReportMarkdown(
 			`- ${r.dropped}: ${report.dropped.length}`,
 			`- ${r.entries}: ${report.entryCount}`,
 			`- ${r.active}: ${report.activeCount}`,
-			averageLine(report.averageRating, report.ratedCount)
+			averageLine(t, report.averageRating, report.ratedCount)
 		]
 	];
 	if (report.topRated) {
-		blocks.push(`## ${r.topRated}`, itemLine(report.topRated, { category: true }));
+		blocks.push(`## ${r.topRated}`, itemLine(t, report.topRated, { category: true }));
 	}
 	if (report.longestEntry) {
 		const entry = report.longestEntry;
@@ -89,23 +92,28 @@ export function monthlyReportMarkdown(
 	for (const group of report.completed) {
 		blocks.push(
 			`### ${escapeMarkdown(group.categoryName)}`,
-			group.items.map((i) => itemLine(i))
+			group.items.map((i) => itemLine(t, i))
 		);
 	}
 	blocks.push(
 		`## ${r.started} (${report.started.length})`,
 		report.started.length === 0
 			? r.noneStarted
-			: report.started.map((i) => itemLine(i, { category: true, rating: false })),
+			: report.started.map((i) => itemLine(t, i, { category: true, rating: false })),
 		`## ${r.dropped} (${report.dropped.length})`,
 		report.dropped.length === 0
 			? r.noneDropped
-			: report.dropped.map((i) => itemLine(i, { category: true, rating: false }))
+			: report.dropped.map((i) => itemLine(t, i, { category: true, rating: false }))
 	);
 	return document(blocks);
 }
 
-export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = new Date()): string {
+export function yearlyReportMarkdown(
+	report: YearlyReport,
+	t: Messages,
+	generatedAt: Date = new Date()
+): string {
+	const r = t.reports;
 	const { totals } = report;
 	const blocks: (string | string[])[] = [
 		`# ${r.yearly}: ${report.year}`,
@@ -116,7 +124,7 @@ export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = n
 			`- ${r.started}: ${totals.started}`,
 			`- ${r.dropped}: ${totals.dropped}`,
 			`- ${r.entries}: ${totals.entries}`,
-			averageLine(totals.averageRating, totals.ratedCount)
+			averageLine(t, totals.averageRating, totals.ratedCount)
 		],
 		`## ${r.byCategory}`,
 		report.byCategory.length === 0
@@ -137,7 +145,7 @@ export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = n
 		`## ${r.activity}`,
 		table(
 			[r.month, r.completedPerMonth, r.entriesPerMonth],
-			report.activity.map((m, index) => [pl.timeline.monthNames[index], m.completed, m.entries]),
+			report.activity.map((m, index) => [t.timeline.monthNames[index], m.completed, m.entries]),
 			[false, true, true]
 		),
 		`## ${r.top}`
@@ -146,7 +154,7 @@ export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = n
 	for (const group of report.topByCategory) {
 		blocks.push(
 			`### ${escapeMarkdown(group.categoryName)}`,
-			group.items.map((item, index) => itemLine(item, { prefix: `${index + 1}.` }))
+			group.items.map((item, index) => itemLine(t, item, { prefix: `${index + 1}.` }))
 		);
 	}
 	blocks.push(
@@ -157,9 +165,9 @@ export function yearlyReportMarkdown(report: YearlyReport, generatedAt: Date = n
 			[true, true]
 		),
 		`## ${r.sharedTags}`,
-		tagLines(report.sharedTags),
+		tagLines(t, report.sharedTags),
 		`## ${r.personalTags}`,
-		tagLines(report.personalTags)
+		tagLines(t, report.personalTags)
 	);
 	return document(blocks);
 }

@@ -1,15 +1,18 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import BarChart from '#lib/components/BarChart.svelte';
 	import ReportItemList from '#lib/components/ReportItemList.svelte';
 	import ReportNav from '#lib/components/ReportNav.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import { monthKey } from '#lib/report-period.ts';
 	import type { PageProps } from './$types';
 
+	const msg = $derived(messages(page.data.locale));
+
 	let { data }: PageProps = $props();
 
-	const r = pl.reports;
+	const r = $derived(msg.reports);
 	const yearHref = (year: number) => resolve('/(app)/reports/[year]', { year: String(year) });
 	const monthHref = (year: number, month: number) => {
 		const [y, m] = monthKey({ year, month }).split('-');
@@ -47,7 +50,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} · {r.title} · {pl.app.name}</title>
+	<title>{title} · {r.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-5xl space-y-6">
@@ -64,7 +67,7 @@
 		/>
 		<nav aria-label={r.months}>
 			<ul class="flex flex-wrap gap-1">
-				{#each pl.timeline.monthNames as name, index (name)}
+				{#each msg.timeline.monthNames as name, index (name)}
 					<li>
 						{#if index + 1 <= data.lastMonth}
 							<a

@@ -25,6 +25,8 @@ export const en: Messages = {
 		noRecentEntries: 'You have no entries yet.'
 	},
 	locale: {
+		// British conventions: day before month, 24-hour clock.
+		intl: 'en-GB',
 		label: 'Language',
 		short: { pl: 'PL', en: 'EN' },
 		names: { pl: 'polski', en: 'English' }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pl } from '../i18n/pl.ts';
 import type { Category } from './db/schema.ts';
 import { describeChanges } from './revision-display.ts';
 
@@ -24,7 +25,8 @@ describe('describeChanges', () => {
 					'extra.pages': { from: 1200, to: null },
 					'extra.unknown': { from: 'x', to: 'y' }
 				},
-				categories
+				categories,
+				pl
 			)
 		).toEqual([
 			{ label: 'Kategoria', from: 'Książki', to: 'Filmy' },

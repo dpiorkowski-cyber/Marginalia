@@ -76,7 +76,7 @@ Nowe pomysły trafiają na dół, do sekcji "Pomysły / później", a nie do kod
 ## M7 - Wersja angielska i publiczne repo
 - [x] Infrastruktura i18n: słownik `en.ts` o kształcie `pl.ts`, `messages(locale)`, język w `locals`, `<html lang>`
 - [x] Przełącznik PL / EN na pasku menu i na stronie logowania (ciasteczko, działa bez JS)
-- [ ] Wszystkie ekrany i komunikaty walidacji w wybranym języku
+- [x] Wszystkie ekrany i komunikaty walidacji w wybranym języku
 - [ ] Nazwy kategorii i pól, formaty dat i liczb, nazwy miesięcy, eksport raportu do Markdowna w wybranym języku
 - [ ] Dokumentacja: ADR, CLAUDE.md, SPEC, ARCHITECTURE
 - [ ] Licencja MIT, README po angielsku, przegląd historii repo przed upublicznieniem

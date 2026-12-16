@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	// "Moje dzieła" and "Wszystkie dzieła": category tabs at the top, filters, tiles or table.
 	import { resolve } from '$app/paths';
 	import {
@@ -13,7 +14,7 @@
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import {
 		ENGAGEMENT_STATUSES,
 		RATING_MAX,
@@ -21,6 +22,8 @@
 		type EngagementStatus,
 		type Visibility
 	} from '#lib/journal.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	type Work = {
 		id: number;
@@ -60,8 +63,8 @@
 		pathFor: (slug: string | null) => string;
 	} = $props();
 
-	const b = pl.browse;
-	const j = pl.journal;
+	const b = $derived(msg.browse);
+	const j = $derived(msg.journal);
 	const inputClass = 'w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm';
 	const workHref = (id: number) => resolve('/(app)/works/[id]', { id: String(id) });
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });

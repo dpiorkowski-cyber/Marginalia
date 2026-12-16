@@ -1,28 +1,31 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import EntryList from '#lib/components/EntryList.svelte';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import { ENTRY_BODY_MAX } from '#lib/journal.ts';
 	import type { PageProps } from './$types';
 
+	const msg = $derived(messages(page.data.locale));
+
 	let { data, form }: PageProps = $props();
 
-	const h = pl.home;
-	const j = pl.journal;
+	const h = $derived(msg.home);
+	const j = $derived(msg.journal);
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });
 	const failedFor = $derived(form && 'engagementId' in form ? form.engagementId : undefined);
 	const savedFor = $derived(form && 'savedFor' in form ? form.savedFor : undefined);
 </script>
 
 <svelte:head>
-	<title>{pl.app.name}</title>
+	<title>{msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-3xl space-y-8">
 	<header class="space-y-1">
-		<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">{pl.app.tagline}</p>
+		<p class="text-sm font-medium tracking-wide text-stone-500 uppercase">{msg.app.tagline}</p>
 		<h1 class="text-3xl font-semibold text-stone-900">{h.greeting(data.user.displayName)}</h1>
 	</header>
 

@@ -10,6 +10,14 @@ updated: 2026-12-16 18:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-16: punkt 3 M7. Komponenty: `const msg = $derived(messages(page.data.locale))` (nazwa `msg`, bo `t`
+  było już aliasem w kilku plikach). Serwer: `messages(locals.locale)` w akcjach. `validation.ts`:
+  `formSchemas(t)` (fabryka, cache per słownik) i `firstIssue(error, t)`; `parseWorkSubmission`,
+  `parseEntrySubmission`, `parseExtra`, `resolveEngagementFields`, `describeChanges`, eksport raportów do Markdowna
+  dostają słownik. `tags.ts` zwraca kody błędów + `tagErrorMessage(t, code)`. `error(404/403)` bez tekstu
+  (`+error.svelte` dobiera tekst po statusie). `categoryLabel(t, category)` w `catalog.ts`, `fieldLabel(t, field)`
+  w `catalog-fields.ts`, `t.locale.intl` (`pl-PL` / `en-GB`). CLI `create-user` zostaje po polsku. E2E: logowanie i
+  menu po angielsku. `check`, `lint`, `test` (328), `test:e2e` zielone.
 - 2026-12-16: punkt 2 M7. `routes/locale/+page.server.ts` (akcja POST: ciasteczko `locale` na rok, `HttpOnly`,
   `SameSite=Lax`, `Secure` wg `COOKIE_SECURE`; zły język ignorowany; powrót przez `safeRedirectTarget`; GET -> `/`),
   `/locale` w `PUBLIC_PATHS`. `LocaleSwitcher.svelte` (zwykły formularz, `aria-pressed`) w menu bocznym przy
@@ -26,8 +34,9 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Punkt 3 planu M7: przepiąć 55 plików z `pl` na słownik aktywnego języka (komponenty: `messages(page.data.locale)`,
-  serwer: `messages(locals.locale)`), schematy walidacji jako fabryka ze słownikiem.
+- Punkt 4 planu M7: nazwy kategorii z repozytoriów (`categoryName` -> dodać `categorySlug` i `categoryLabel` w UI:
+  listy, wyszukiwarka, raporty, strona główna, karta dzieła, `WorkForm`/`WorkExtraFields` z `fieldLabel`), `formatDay`
+  z językiem (en: `13 Nov 2026`?), `toLocaleDateString` na karcie dzieła, nazwy plików eksportu (`marginalia-report-`).
 
 ## Zatwierdzony plan
 Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).

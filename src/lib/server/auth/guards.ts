@@ -1,5 +1,4 @@
 import { error, redirect } from '@sveltejs/kit';
-import { pl } from '../../i18n/pl.ts';
 import type { SessionUser } from './session.ts';
 
 // Authorization helpers. Call one of them at the top of EVERY server load and form action;
@@ -28,7 +27,7 @@ export function requireUser(locals: LocalsWithUser, options: RequireUserOptions 
 /** Returns the signed-in admin, redirects anonymous users and answers 403 to everyone else. */
 export function requireAdmin(locals: LocalsWithUser): SessionUser {
 	const user = requireUser(locals);
-	if (user.role !== 'admin') error(403, pl.errors.forbidden);
+	if (user.role !== 'admin') error(403);
 	return user;
 }
 

@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	// Edits status, rating, dates, visibility and personal tags of an engagement.
 	// With JS, choosing "completed"/"dropped" suggests today as the end date and other statuses
 	// clear it; without JS the server fills an empty end date on save.
 	import { enhance } from '$app/forms';
 	import { isFinishedStatus } from '#lib/engagement-rules.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import {
 		ENGAGEMENT_STATUSES,
 		RATING_MAX,
@@ -12,6 +13,8 @@
 		VISIBILITIES,
 		type EngagementStatus
 	} from '#lib/journal.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	type Values = {
 		status: string;
@@ -29,7 +32,7 @@
 		saved
 	}: { values: Values; today: string; message?: string; saved?: boolean } = $props();
 
-	const j = pl.journal;
+	const j = $derived(msg.journal);
 	const inputClass = 'w-full rounded border border-stone-300 px-2 py-1.5';
 	const ratings = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => RATING_MIN + i);
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { en } from '../../src/lib/i18n/en.ts';
 import { pl } from '../../src/lib/i18n/pl.ts';
 import { E2E_PASSWORD } from './constants.ts';
 
@@ -224,6 +225,16 @@ test.describe('language', () => {
 			'aria-pressed',
 			'true'
 		);
+		await expect(page.getByRole('heading', { name: en.login.title })).toBeVisible();
+
+		// Signed in, the pages and the menu are English too.
+		await page.getByLabel(en.login.username).fill('bob');
+		await page.getByLabel(en.login.password).fill(E2E_PASSWORD);
+		await page.getByRole('button', { name: en.login.submit }).click();
+		await expect(page).toHaveURL('/search');
+		await expect(page.getByRole('heading', { level: 1, name: en.search.title })).toBeVisible();
+		await expect(page.getByRole('link', { name: en.nav.timeline })).toBeAttached();
+		await page.context().clearCookies({ name: 'session' });
 
 		// The choice is remembered in a cookie.
 		await page.goto('/login');

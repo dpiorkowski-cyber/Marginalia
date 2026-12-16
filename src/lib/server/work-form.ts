@@ -1,6 +1,6 @@
 import { parseExtra, readExtraInputs } from '../catalog-fields.ts';
-import { pl } from '../i18n/pl.ts';
-import { firstIssue, workFormSchema } from '../validation.ts';
+import type { Messages } from '../i18n/types.ts';
+import { firstIssue, formSchemas } from '../validation.ts';
 import type { Db } from './db/client.ts';
 import { getCategory } from './repo/categories.ts';
 import type { NewWork } from './repo/works.ts';
@@ -36,15 +36,15 @@ export function readWorkFormValues(db: Db, form: FormData): WorkFormValues {
 	};
 }
 
-export function parseWorkSubmission(db: Db, form: FormData): WorkSubmission {
+export function parseWorkSubmission(db: Db, form: FormData, t: Messages): WorkSubmission {
 	const values = readWorkFormValues(db, form);
-	const parsed = workFormSchema.safeParse(values);
-	if (!parsed.success) return { ok: false, values, message: firstIssue(parsed.error) };
+	const parsed = formSchemas(t).workForm.safeParse(values);
+	if (!parsed.success) return { ok: false, values, message: firstIssue(parsed.error, t) };
 
 	const category = getCategory(db, parsed.data.categoryId);
-	if (!category) return { ok: false, values, message: pl.works.unknownCategory };
+	if (!category) return { ok: false, values, message: t.works.unknownCategory };
 
-	const extra = parseExtra(category.fieldSchema, values.extra);
+	const extra = parseExtra(category.fieldSchema, values.extra, t);
 	if (!extra.success) return { ok: false, values, message: extra.message };
 
 	return { ok: true, values, data: { ...parsed.data, extra: extra.data } };

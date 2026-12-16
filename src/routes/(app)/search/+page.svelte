@@ -1,17 +1,20 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import EngagementSummary from '#lib/components/EngagementSummary.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import { ENGAGEMENT_STATUSES, RATING_MAX, RATING_MIN } from '#lib/journal.ts';
 	import { submitOnChange } from '#lib/submit-on-change.ts';
 	import type { PageProps } from './$types';
 
+	const msg = $derived(messages(page.data.locale));
+
 	let { data }: PageProps = $props();
 
-	const s = pl.search;
-	const j = pl.journal;
+	const s = $derived(msg.search);
+	const j = $derived(msg.journal);
 	const inputClass = 'w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm';
 	const searchHref = resolve('/(app)/search');
 	const workHref = (id: number) => resolve('/(app)/works/[id]', { id: String(id) });
@@ -28,7 +31,7 @@
 </script>
 
 <svelte:head>
-	<title>{s.title} · {pl.app.name}</title>
+	<title>{s.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-4xl space-y-5">

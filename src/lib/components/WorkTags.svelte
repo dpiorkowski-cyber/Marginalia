@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import TagInput from '#lib/components/TagInput.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let {
 		tags,
@@ -9,7 +12,7 @@
 	}: { tags: Array<{ id: number; name: string; tagGroup: string | null }>; error?: string } =
 		$props();
 
-	const t = pl.tags;
+	const t = $derived(msg.tags);
 </script>
 
 <section class="space-y-3">

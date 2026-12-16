@@ -1,12 +1,15 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import EntryForm from '#lib/components/EntryForm.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let { data, form }: PageProps = $props();
 
-	const j = pl.journal;
+	const j = $derived(msg.journal);
 	const values = $derived(form?.values ?? data.values);
 	const engagementHref = $derived(
 		resolve('/(app)/engagements/[id]', { id: String(data.entry.engagementId) })
@@ -14,7 +17,7 @@
 </script>
 
 <svelte:head>
-	<title>{j.editEntryTitle(data.entry.workTitle)} · {pl.app.name}</title>
+	<title>{j.editEntryTitle(data.entry.workTitle)} · {msg.app.name}</title>
 </svelte:head>
 
 <article class="max-w-3xl space-y-6">

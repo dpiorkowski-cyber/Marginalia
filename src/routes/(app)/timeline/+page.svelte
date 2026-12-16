@@ -1,12 +1,15 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let { data }: PageProps = $props();
 
-	const t = pl.timeline;
+	const t = $derived(msg.timeline);
 	const timelineHref = resolve('/(app)/timeline');
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });
 	const workHref = (id: number) => resolve('/(app)/works/[id]', { id: String(id) });
@@ -23,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>{t.title} · {pl.app.name}</title>
+	<title>{t.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-3xl space-y-6">
@@ -68,13 +71,13 @@
 						</div>
 						{#if event.entry}
 							<p class="text-sm break-words text-stone-700">
-								<span class="text-stone-500">{pl.journal.kinds[event.entry.kind]}:</span>
+								<span class="text-stone-500">{msg.journal.kinds[event.entry.kind]}:</span>
 								{event.entry.excerpt}
 							</p>
 						{/if}
 						{#if !event.work.hidden && event.type !== 'entry'}
 							<a href={workHref(event.work.id)} class="text-xs text-stone-500 underline">
-								{pl.browse.openWork}
+								{msg.browse.openWork}
 							</a>
 						{/if}
 					</li>

@@ -13,10 +13,13 @@
 </script>
 
 <script lang="ts" generics="T extends ListEntry">
+	import { page } from '$app/state';
 	// List of journal entries in the given order.
 	import type { Snippet } from 'svelte';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	let {
 		entries,
@@ -29,7 +32,7 @@
 		actions?: Snippet<[T]>;
 	} = $props();
 
-	const j = pl.journal;
+	const j = $derived(msg.journal);
 </script>
 
 <ol class="space-y-4">

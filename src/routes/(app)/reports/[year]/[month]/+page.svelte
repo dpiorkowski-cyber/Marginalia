@@ -1,16 +1,19 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import ReportItemList from '#lib/components/ReportItemList.svelte';
 	import ReportNav from '#lib/components/ReportNav.svelte';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
 	import { monthKey, type YearMonth } from '#lib/report-period.ts';
 	import type { PageProps } from './$types';
 
+	const msg = $derived(messages(page.data.locale));
+
 	let { data }: PageProps = $props();
 
-	const r = pl.reports;
-	const monthName = (ym: YearMonth) => pl.timeline.monthNames[ym.month - 1];
+	const r = $derived(msg.reports);
+	const monthName = (ym: YearMonth) => msg.timeline.monthNames[ym.month - 1];
 	const monthHref = (ym: YearMonth) => {
 		const [year, month] = monthKey(ym).split('-');
 		return resolve('/(app)/reports/[year]/[month]', { year, month });
@@ -40,7 +43,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} · {r.title} · {pl.app.name}</title>
+	<title>{title} · {r.title} · {msg.app.name}</title>
 </svelte:head>
 
 <div class="max-w-4xl space-y-6">

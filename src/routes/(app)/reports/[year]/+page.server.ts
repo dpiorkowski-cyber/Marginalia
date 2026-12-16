@@ -1,6 +1,5 @@
 import { error } from '@sveltejs/kit';
 import { todayIso } from '#lib/dates.ts';
-import { pl } from '#lib/i18n/pl.ts';
 import { parseReportYear, REPORT_YEAR_MIN, yearMonthOf } from '#lib/report-period.ts';
 import { requireUser } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
@@ -10,7 +9,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals, params }) => {
 	const user = requireUser(locals);
 	const year = parseReportYear(params.year);
-	if (year === null) error(404, pl.errors.notFound);
+	if (year === null) error(404);
 
 	const current = yearMonthOf(todayIso());
 	return {

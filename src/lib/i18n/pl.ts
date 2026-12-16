@@ -28,6 +28,8 @@ export const pl = {
 		noRecentEntries: 'Nie masz jeszcze wpisów.'
 	},
 	locale: {
+		// BCP 47 tag for Intl formatting of dates and numbers.
+		intl: 'pl-PL',
 		label: 'Język',
 		short: { pl: 'PL', en: 'EN' },
 		names: { pl: 'polski', en: 'English' }

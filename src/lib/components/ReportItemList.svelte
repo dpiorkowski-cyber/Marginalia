@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	// Engagements in a report (completed, started, dropped, top rated): title linking to the
 	// engagement, the day, the category (optional) and the rating.
 	import { resolve } from '$app/paths';
 	import { formatDay } from '#lib/dates.ts';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	type Item = {
 		engagementId: number;
@@ -19,7 +22,7 @@
 		ordered = false
 	}: { items: Item[]; showCategory?: boolean; showRating?: boolean; ordered?: boolean } = $props();
 
-	const r = pl.reports;
+	const r = $derived(msg.reports);
 	const engagementHref = (id: number) => resolve('/(app)/engagements/[id]', { id: String(id) });
 </script>
 
@@ -48,7 +51,7 @@
 						<span class="text-stone-400">{r.unrated}</span>
 					{:else}
 						<span class="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-900 tabular-nums">
-							{pl.journal.ratingValue(String(item.rating))}
+							{msg.journal.ratingValue(String(item.rating))}
 						</span>
 					{/if}
 				{/if}

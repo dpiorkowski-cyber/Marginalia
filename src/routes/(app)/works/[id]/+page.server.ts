@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { todayIso } from '#lib/dates.ts';
-import { pl } from '#lib/i18n/pl.ts';
+import { messages } from '#lib/i18n/index.ts';
 import { ENGAGEMENT_STATUSES } from '#lib/journal.ts';
 import { renderMarkdown } from '#lib/markdown.ts';
 import { requireAdmin, requireUser } from '#lib/server/auth/guards.ts';
@@ -17,7 +17,7 @@ import { listHouseholdEntriesForWork } from '#lib/server/repo/journal.ts';
 import { addTagsToWork, listWorkTags, removeTagFromWork } from '#lib/server/repo/tags.ts';
 import { getWorkDetails, listRevisions, setWorkHidden } from '#lib/server/repo/works.ts';
 import { toRevisionViews } from '#lib/server/revision-display.ts';
-import { parseTagList } from '#lib/tags.ts';
+import { parseTagList, tagErrorMessage } from '#lib/tags.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Visible works for everyone; hidden works only for admins. */
@@ -26,7 +26,7 @@ function loadWork(locals: App.Locals, rawId: string) {
 	const work = getWorkDetails(getDb(), parseIdParam(rawId), {
 		includeHidden: user.role === 'admin'
 	});
-	if (!work) error(404, pl.errors.notFound);
+	if (!work) error(404);
 	return { user, work };
 }
 
@@ -45,7 +45,11 @@ export const load: PageServerLoad = ({ locals, params }) => {
 		myEngagements: listMyEngagementsForWork(db, user.id, work.id),
 		isAdmin: locals.user?.role === 'admin',
 		tags: listWorkTags(db, work.id),
-		revisions: toRevisionViews(listRevisions(db, work.id), listCategories(db))
+		revisions: toRevisionViews(
+			listRevisions(db, work.id),
+			listCategories(db),
+			messages(locals.locale)
+		)
 	};
 };
 
@@ -57,7 +61,8 @@ export const actions: Actions = {
 		const { user, work } = loadWork(locals, params.id);
 		const form = await request.formData();
 		const status = statusSchema.safeParse(form.get('status') ?? undefined);
-		if (!status.success) return fail(400, { engagementError: pl.errors.generic });
+		if (!status.success)
+			return fail(400, { engagementError: messages(locals.locale).errors.generic });
 
 		const engagement = createEngagement(
 			getDb(),
@@ -72,7 +77,8 @@ export const actions: Actions = {
 		const { user, work } = loadWork(locals, params.id);
 		const form = await request.formData();
 		const parsed = parseTagList(String(form.get('tags') ?? ''));
-		if (!parsed.ok) return fail(400, { tagError: parsed.message });
+		if (!parsed.ok)
+			return fail(400, { tagError: tagErrorMessage(messages(locals.locale), parsed.error) });
 
 		addTagsToWork(getDb(), work.id, user.id, parsed.names);
 		return;
@@ -82,7 +88,7 @@ export const actions: Actions = {
 		const { work } = loadWork(locals, params.id);
 		const form = await request.formData();
 		const tagId = tagIdSchema.safeParse(form.get('tagId'));
-		if (!tagId.success) return fail(400, { tagError: pl.errors.generic });
+		if (!tagId.success) return fail(400, { tagError: messages(locals.locale).errors.generic });
 
 		removeTagFromWork(getDb(), work.id, tagId.data);
 		return;

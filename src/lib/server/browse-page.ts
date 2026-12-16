@@ -7,7 +7,8 @@ import {
 	parseBrowseQuery,
 	type BrowseScope
 } from '../browse-query.ts';
-import { pl } from '../i18n/pl.ts';
+import { categoryLabel } from '../catalog.ts';
+import { messages } from '../i18n/index.ts';
 import { requireUser } from './auth/guards.ts';
 import { getDb } from './db/index.ts';
 import { listCatalogWorks, listMyEngagements } from './repo/browse.ts';
@@ -27,21 +28,26 @@ export function loadBrowsePage(
 	scope: BrowseScope
 ) {
 	const user = requireUser(event.locals);
+	const t = messages(event.locals.locale);
 	const db = getDb();
 	const categories = listCategories(db);
 	const slug = event.params.slug ?? null;
 	const category = slug === null ? null : categories.find((c) => c.slug === slug);
-	if (category === undefined) error(404, pl.errors.notFound);
+	if (category === undefined) error(404);
 
 	const counts =
 		scope === 'mine' ? countMyEngagementsByCategory(db, user.id) : countCatalogWorksByCategory(db);
 	const tabs: BrowseTab[] = [
 		{
 			slug: null,
-			name: pl.browse.allCategories,
+			name: t.browse.allCategories,
 			count: [...counts.values()].reduce((sum, n) => sum + n, 0)
 		},
-		...categories.map((c) => ({ slug: c.slug, name: c.name, count: counts.get(c.id) ?? 0 }))
+		...categories.map((c) => ({
+			slug: c.slug,
+			name: categoryLabel(t, c),
+			count: counts.get(c.id) ?? 0
+		}))
 	];
 
 	const query = parseBrowseQuery(event.url.searchParams, scope);
@@ -50,7 +56,7 @@ export function loadBrowsePage(
 		scope,
 		tabs,
 		currentSlug: slug,
-		categoryName: category?.name ?? null,
+		categoryName: category ? categoryLabel(t, category) : null,
 		query,
 		filtered: hasFilters(query),
 		// Query strings: tabs keep every filter; the view switch keeps the rest.

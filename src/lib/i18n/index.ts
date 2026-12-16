@@ -11,9 +11,6 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'pl';
 export const LOCALE_COOKIE = 'locale';
 
-/** BCP 47 tags for `Intl` formatting. English uses British conventions (day before month, 24 h). */
-export const INTL_LOCALE: Record<Locale, string> = { pl: 'pl-PL', en: 'en-GB' };
-
 const DICTIONARIES: Record<Locale, Messages> = { pl, en };
 
 export function isLocale(value: unknown): value is Locale {

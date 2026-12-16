@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { displayNameSchema, passwordSchema, usernameSchema } from './validation.ts';
+import { en } from './i18n/en.ts';
+import { pl } from './i18n/pl.ts';
+import type { Messages } from './i18n/types.ts';
+import { formSchemas } from './validation.ts';
+
+const {
+	username: usernameSchema,
+	password: passwordSchema,
+	displayName: displayNameSchema
+} = formSchemas(pl);
 
 describe('usernameSchema', () => {
 	it('normalizes case and whitespace', () => {
@@ -26,5 +35,18 @@ describe('displayNameSchema', () => {
 	it('trims and requires a value', () => {
 		expect(displayNameSchema.parse('  Ala ')).toBe('Ala');
 		expect(displayNameSchema.safeParse('   ').success).toBe(false);
+	});
+});
+
+describe('formSchemas', () => {
+	it('uses the messages of the given dictionary', () => {
+		const issue = (t: Messages) => formSchemas(t).password.safeParse('short').error?.issues[0];
+		expect(issue(pl)?.message).toBe(pl.validation.passwordTooShort);
+		expect(issue(en)?.message).toBe(en.validation.passwordTooShort);
+	});
+
+	it('builds the schemas once per dictionary', () => {
+		expect(formSchemas(en)).toBe(formSchemas(en));
+		expect(formSchemas(pl)).not.toBe(formSchemas(en));
 	});
 });

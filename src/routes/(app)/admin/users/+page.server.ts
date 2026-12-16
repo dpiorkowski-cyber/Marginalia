@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { pl } from '#lib/i18n/pl.ts';
+import { messages } from '#lib/i18n/index.ts';
 import {
 	createUserWithTemporaryPassword,
 	resetPasswordAsAdmin,
@@ -9,10 +9,9 @@ import {
 import { requireAdmin } from '#lib/server/auth/guards.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { UsernameTakenError, listUsers } from '#lib/server/repo/users.ts';
-import { displayNameSchema, firstIssue, usernameSchema } from '#lib/validation.ts';
+import { firstIssue, formSchemas } from '#lib/validation.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-const createSchema = z.object({ username: usernameSchema, displayName: displayNameSchema });
 const targetSchema = z.object({ userId: z.coerce.number().int().positive() });
 
 export const load: PageServerLoad = ({ locals }) => {
@@ -37,14 +36,18 @@ async function parseTarget(request: Request) {
 export const actions: Actions = {
 	create: async ({ locals, request }) => {
 		requireAdmin(locals);
+		const t = messages(locals.locale);
 		const form = await request.formData();
 		const username = String(form.get('username') ?? '');
 		const displayName = String(form.get('displayName') ?? '');
-		const parsed = createSchema.safeParse({ username, displayName });
+		const schemas = formSchemas(t);
+		const parsed = z
+			.object({ username: schemas.username, displayName: schemas.displayName })
+			.safeParse({ username, displayName });
 		if (!parsed.success) {
 			return fail(400, {
 				action: 'create' as const,
-				message: firstIssue(parsed.error),
+				message: firstIssue(parsed.error, t),
 				username,
 				displayName
 			});
@@ -60,7 +63,7 @@ export const actions: Actions = {
 			if (e instanceof UsernameTakenError) {
 				return fail(400, {
 					action: 'create' as const,
-					message: pl.adminUsers.usernameTaken,
+					message: t.adminUsers.usernameTaken,
 					username,
 					displayName
 				});
@@ -71,37 +74,40 @@ export const actions: Actions = {
 
 	reset: async ({ locals, request }) => {
 		const admin = requireAdmin(locals);
+		const t = messages(locals.locale);
 		const parsed = await parseTarget(request);
-		if (!parsed.success) return fail(400, { message: pl.adminUsers.userNotFound });
+		if (!parsed.success) return fail(400, { message: t.adminUsers.userNotFound });
 
 		const outcome = await resetPasswordAsAdmin(getDb(), admin.id, parsed.data.userId);
-		if (outcome.result === 'self') return fail(400, { message: pl.adminUsers.cannotResetSelf });
-		if (outcome.result === 'not_found') return fail(404, { message: pl.adminUsers.userNotFound });
+		if (outcome.result === 'self') return fail(400, { message: t.adminUsers.cannotResetSelf });
+		if (outcome.result === 'not_found') return fail(404, { message: t.adminUsers.userNotFound });
 		return { temporaryPassword: outcome.temporaryPassword, forUser: outcome.user.displayName };
 	},
 
 	disable: async ({ locals, request }) => {
 		const admin = requireAdmin(locals);
+		const t = messages(locals.locale);
 		const parsed = await parseTarget(request);
-		if (!parsed.success) return fail(400, { message: pl.adminUsers.userNotFound });
+		if (!parsed.success) return fail(400, { message: t.adminUsers.userNotFound });
 
 		const outcome = setUserDisabled(getDb(), admin.id, parsed.data.userId, true);
-		if (outcome.result === 'self') return fail(400, { message: pl.adminUsers.cannotDisableSelf });
+		if (outcome.result === 'self') return fail(400, { message: t.adminUsers.cannotDisableSelf });
 		if (outcome.result === 'not_found' || !outcome.user) {
-			return fail(404, { message: pl.adminUsers.userNotFound });
+			return fail(404, { message: t.adminUsers.userNotFound });
 		}
-		return { notice: pl.adminUsers.disabled(outcome.user.displayName) };
+		return { notice: t.adminUsers.disabled(outcome.user.displayName) };
 	},
 
 	enable: async ({ locals, request }) => {
 		const admin = requireAdmin(locals);
+		const t = messages(locals.locale);
 		const parsed = await parseTarget(request);
-		if (!parsed.success) return fail(400, { message: pl.adminUsers.userNotFound });
+		if (!parsed.success) return fail(400, { message: t.adminUsers.userNotFound });
 
 		const outcome = setUserDisabled(getDb(), admin.id, parsed.data.userId, false);
 		if (outcome.result === 'not_found' || !outcome.user) {
-			return fail(404, { message: pl.adminUsers.userNotFound });
+			return fail(404, { message: t.adminUsers.userNotFound });
 		}
-		return { notice: pl.adminUsers.enabled(outcome.user.displayName) };
+		return { notice: t.adminUsers.enabled(outcome.user.displayName) };
 	}
 };

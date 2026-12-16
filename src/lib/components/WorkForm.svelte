@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import type { ResolvedPathname } from '$app/types';
 	import { enhance } from '$app/forms';
@@ -6,7 +7,9 @@
 	import type { FieldDefinition } from '#lib/catalog.ts';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import WorkTitleInput from '#lib/components/WorkTitleInput.svelte';
-	import { pl } from '#lib/i18n/pl.ts';
+	import { messages } from '#lib/i18n/index.ts';
+
+	const msg = $derived(messages(page.data.locale));
 
 	type CategoryOption = { id: number; name: string; fieldSchema: FieldDefinition[] };
 	type Values = {
@@ -35,7 +38,7 @@
 		beforeFields?: Snippet;
 	} = $props();
 
-	const t = pl.works;
+	const t = $derived(msg.works);
 	const inputClass =
 		'w-full rounded border border-stone-300 bg-white px-3 py-2 focus:border-stone-500 focus:outline-none';
 	const labelClass = 'mb-1 block text-sm text-stone-700';
@@ -143,9 +146,9 @@
 
 	{#if values.tags !== undefined}
 		<div>
-			<label for="work-tags" class={labelClass}>{pl.tags.label}</label>
+			<label for="work-tags" class={labelClass}>{msg.tags.label}</label>
 			<TagInput id="work-tags" name="tags" value={values.tags} {inputClass} />
-			<span class="mt-1 block text-xs text-stone-500">{pl.tags.hint}</span>
+			<span class="mt-1 block text-xs text-stone-500">{msg.tags.hint}</span>
 		</div>
 	{/if}
 
