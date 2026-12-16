@@ -2,7 +2,7 @@
 status: phase-complete  # in-progress | blocked | phase-complete
 phase: 7
 branch: phase-7
-updated: 2026-12-16 21:00
+updated: 2026-12-16 22:30
 ---
 
 # HANDOFF - stan prac między sesjami
@@ -10,6 +10,11 @@ updated: 2026-12-16 21:00
 Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 
 ## Ostatnia sesja
+- 2026-12-16: M7 zmergowane do `main` przez autora (PR #3). Historia przepisana (`git filter-repo --mailmap`):
+  adres e-mail autora zamieniony na `dpiorkowski-cyber@users.noreply.github.com` we wszystkich commitach, więc
+  wszystkie SHA w tym pliku sprzed tej daty są nieaktualne. Repo na GitHubie usunięte i utworzone od nowa jako
+  publiczne (bez starych PR #1-#3), gałęzie `main` i `phase-3`..`phase-7` wypchnięte, ruleset `protect-main`
+  odtworzony. Lokalnie `user.email` w konfiguracji repo = adres noreply.
 - 2026-12-16: punkt 6 M7. `LICENSE` (MIT, Dominik Piórkowski), `"license": "MIT"` w `package.json`, `README.md` po
   angielsku (pełne tłumaczenie instrukcji produkcyjnej), polski README przeniesiony do `README.pl.md` (linki między
   nimi). Przegląd całej historii gita: brak `.env`, baz, kluczy, tokenów i haseł poza testowymi; jedyny host to
@@ -50,11 +55,8 @@ Faza N = kamień milowy MN z `docs/ROADMAP.md`, gałąź `phase-N`.
 - 2026-12-08: M6 zamknięte w zakresie bez zasobów autora (szczegóły w historii gita i ROADMAP).
 
 ## Następny krok
-- Autor: testy ręczne M7 z `docs/TESTS-TODO.md` (sekcja "Faza 7"); merge `phase-6`, potem `phase-7` do `main`
-  (`phase-7` zawiera `phase-6`, więc wystarczy merge `phase-7`, jeśli M6 jest zaakceptowane).
-- Autor, przed upublicznieniem: decyzja o adresie e-mail w historii (zostawić albo przepisać na
-  `dpiorkowski-cyber@users.noreply.github.com` przez `git filter-repo --mailmap`; zmienia wszystkie SHA, wymaga
-  force-pusha wszystkich gałęzi), potem `gh repo edit --visibility public --accept-visibility-change-consequences`.
+- Autor: testy ręczne M7 z `docs/TESTS-TODO.md` (sekcja "Faza 7").
+- Następny kamień milowy: brak w ROADMAP; plan przez `/milestone` po decyzji autora (pomysły w "Pomysły / później").
 
 ## Zatwierdzony plan
 Plan M7 zatwierdzony przez autora 2026-12-16 ("ok", razem z decyzjami 1-3).
@@ -92,7 +94,6 @@ historię na adres noreply GitHuba; przepisanie zmienia SHA i wymaga force-pusha
 
 ## Blokery / do sprawdzenia przez autora
 - M7: testy ręczne w `docs/TESTS-TODO.md` (przełącznik, wszystkie ekrany po angielsku, brzmienie tłumaczeń).
-- Upublicznienie repo: decyzja o e-mailu w historii i zmiana widoczności (autor).
 - Zbudowanie obrazu arm64 przez `buildx` (np. na Mac mini lub Raspberry Pi) i uruchomienie go.
 - Zbudowanie obrazu i start kontenera (migracje przy starcie): `docker compose up -d --build`, w logach "Migrations
   applied" i "Seed", potem `/healthz`.
