@@ -1,0 +1,9 @@
+# Optional: the app on the host's loopback only (127.0.0.1, not the LAN, no firewall changes).
+# Use cases: a browser on the same computer (ORIGIN=http://localhost:7228, COOKIE_SECURE=false), or
+# Tailscale on the host instead of the sidecar (`tailscale serve --bg 7228`, ORIGIN on *.ts.net).
+# With the sidecar and ORIGIN on *.ts.net, forms opened via localhost fail the CSRF check.
+# The port belongs to `net`, the owner of the network namespace shared with the app.
+services:
+  net:
+    ports:
+      - '127.0.0.1:${MARGINALIA_HOST_PORT:-7228}:7228'

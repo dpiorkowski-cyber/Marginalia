@@ -1,0 +1,62 @@
+# Marginalia - one compose set for rootless Podman (production) and Docker.
+# Podman: docker-compose talks to the Podman socket, DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock.
+# The image is built on a build machine (SKRYPTY/container/build-image.sh) and only loaded in production:
+#   ssh build-host podman save localhost/marginalia:prod | podman load
+# Install / update: SKRYPTY/container/install.sh, SKRYPTY/container/update.sh.
+# Which files are used is set by COMPOSE_FILE in .env (template: deploy/prod.env.example), e.g.
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.tailscale.yml
+# so `docker-compose up -d --no-build` in this directory is enough. Docker without a prebuilt
+# image: `docker compose up -d --build` (the `build` section below).
+#
+# Network: the ordinary Podman/Docker network (no network_mode: host) and no published ports.
+# Entry from outside: Tailscale sidecar with `tailscale serve` (docker-compose.tailscale.yml)
+# or a port on the host's 127.0.0.1 only (docker-compose.localport.yml). ADR-028.
+#
+# The network namespace is owned by a separate container `net` (like the infra container of a pod);
+# `app` and `tailscale` join it. If `app` owned it, a restart of `app` alone (crash with
+# restart: unless-stopped, `podman restart`) would give it a new namespace while the sidecar stayed
+# in the old one, and Tailscale Serve would lose the app (ADR-029).
+services:
+  net:
+    # The app image only for `sleep` (nothing extra to pull); the container does nothing else.
+    image: ${MARGINALIA_IMAGE:-localhost/marginalia}:${MARGINALIA_IMAGE_TAG:-prod}
+    entrypoint: ['sleep', 'infinity']
+    user: '1000:1000'
+    # No image healthcheck (it would probe the app through the shared namespace).
+    healthcheck:
+      disable: true
+    stop_signal: SIGKILL
+    restart: unless-stopped
+
+  app:
+    image: ${MARGINALIA_IMAGE:-localhost/marginalia}:${MARGINALIA_IMAGE_TAG:-prod}
+    network_mode: service:net
+    build:
+      context: .
+      dockerfile: Containerfile
+    # Only the variables the app needs (no env_file: TS_AUTHKEY from .env stays out of this container).
+    environment:
+      # Public address of the app (CSRF, cookies), e.g. https://marginalia.<tailnet>.ts.net.
+      ORIGIN: ${ORIGIN:?ORIGIN missing in .env (public address of the app)}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      # SQLite database and backups. Named volume <project>_data (do not delete: these are all the data).
+      - data:/app/data
+    healthcheck:
+      # Same as the image HEALTHCHECK (stated here so `service_healthy` works with any image format).
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:7228/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  data:

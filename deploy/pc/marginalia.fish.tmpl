@@ -1,0 +1,499 @@
+# `marginalia` fish function: production Marginalia on a host with fish (rootless Podman).
+#
+# NOTE: this is a chezmoi TEMPLATE (in the dotfiles: dot_config/fish/functions/marginalia.fish.tmpl,
+# PC only, excluded on other machines in .chezmoiignore). Double curly braces in --format options are
+# written as chezmoi escapes (the opening and closing pair given as a string in a template action);
+# after `chezmoi apply` the installed file has plain braces. Do not source this file straight from
+# the repo: render it with chezmoi first (`chezmoi execute-template < marginalia.fish.tmpl`).
+#
+# The production directory (MARGINALIA_DIR, default ~/apps/marginalia-prod) is an extracted copy of
+# the repo with .env (SKRYPTY/container/install.sh). Compose is called as in SKRYPTY/container:
+# docker-compose run INSIDE that directory (.env gives COMPOSE_PROJECT_NAME and COMPOSE_FILE),
+# through the rootless Podman socket (DOCKER_HOST). backup / update / rollback / restore are thin
+# wrappers around SKRYPTY/container/*.sh of the production directory.
+#
+# Autostart: Marginalia deliberately does not come up by itself after a reboot of the host. The compose
+# files say `restart: unless-stopped` (podman-restart.service would start them after a reboot), so
+# after every start and every recreation of the containers this function sets the policy
+# MARGINALIA_RESTART_POLICY (default on-failure: restart after a crash, no autostart). Empty = keep.
+#
+# Messages: every command that changes state ends with `OK: ...` (stdout) or `BŁĄD: ...` plus a hint
+# `  -> ...` (stderr). Exit codes: 0 success, 1 failure, 2 wrong usage.
+
+set -q MARGINALIA_DIR; or set -g MARGINALIA_DIR ~/apps/marginalia-prod
+set -q MARGINALIA_HEALTH_TIMEOUT; or set -g MARGINALIA_HEALTH_TIMEOUT 120
+set -q MARGINALIA_RESTART_POLICY; or set -g MARGINALIA_RESTART_POLICY on-failure
+# ssh host with the images (the build machine); `marginalia update` fetches localhost/marginalia:prod from it.
+set -q MARGINALIA_IMAGE_HOST; or set -g MARGINALIA_IMAGE_HOST build-host
+# (Any of them can be overridden by a variable set earlier, e.g. in config.fish.)
+
+# --- Internal helpers (not meant to be called by hand) ---
+
+# Error message: `BŁĄD: <text>` and optionally `  -> <hint>` (stderr). Status 1.
+function __marginalia_fail --argument-names text hint
+    echo "BŁĄD: $text" >&2
+    test -n "$hint"; and echo "  -> $hint" >&2
+    return 1
+end
+
+# Value of KEY in an .env file (last occurrence, quotes stripped). The file is never executed.
+function __marginalia_env --argument-names file key
+    test -f $file; or return 1
+    set -l v (string match -rg "^\s*(?:export\s+)?$key=(.*)\$" <$file)
+    test (count $v) -gt 0; or return 1
+    set v (string trim -r -c \r -- $v[-1])
+    string trim -c '"\'' -- $v
+    # (string trim returns 1 when there was nothing to trim)
+    return 0
+end
+
+# Containers of the project (names), stopped ones too.
+function __marginalia_containers --argument-names project
+    podman ps -a --filter label=com.docker.compose.project=$project --format '{{"{{"}}.Names{{"}}"}}' 2>/dev/null
+end
+
+# Restart policy of all project containers (empty = keep). Status 1 on error.
+function __marginalia_policy --argument-names project policy
+    test -n "$policy"; or return 0
+    set -l bad 0
+    for c in (__marginalia_containers $project)
+        set -l now (podman inspect --format '{{"{{"}}.HostConfig.RestartPolicy.Name{{"}}"}}' $c 2>/dev/null)
+        test "$now" = "$policy"; and continue
+        if not podman update --restart=$policy $c >/dev/null
+            echo "UWAGA: nie udało się ustawić restart=$policy dla $c" >&2
+            set bad 1
+        end
+    end
+    return $bad
+end
+
+# Waits until app is healthy and the other project containers run (at most <limit> s).
+# Prints the seconds waited. Status 1 on timeout or when app stops.
+function __marginalia_wait --argument-names project limit
+    set -l app $project-app-1
+    set -l t0 (date +%s)
+    while true
+        set -l waited (math (date +%s) - $t0)
+        set -l s (string split ' ' -- (podman inspect --format '{{"{{"}}.State.Status{{"}}"}} {{"{{"}}if .State.Health{{"}}"}}{{"{{"}}.State.Health.Status{{"}}"}}{{"{{"}}else{{"}}"}}brak{{"{{"}}end{{"}}"}}' $app 2>/dev/null))
+        test (count $s) -eq 2; or set s brak brak
+        set -l down
+        for c in (__marginalia_containers $project)
+            test "$c" = "$app"; and continue
+            set -l r (podman inspect --format '{{"{{"}}.State.Running{{"}}"}}' $c 2>/dev/null)
+            test "$r" = true; or set -a down $c
+        end
+        if test "$s[1]" = running -a "$s[2]" = healthy; and test (count $down) -eq 0
+            echo $waited
+            return 0
+        end
+        if test "$s[1]" = exited -o "$s[1]" = brak
+            echo "app: $s[1] (kontener nie działa)" >&2
+            return 1
+        end
+        if test $waited -ge $limit
+            set -l more
+            test (count $down) -gt 0; and set more ", nie działa: "(string join ', ' $down)
+            echo "po $limit s: app $s[1]/$s[2]$more" >&2
+            return 1
+        end
+        sleep 2
+    end
+end
+
+# Image version: label org.opencontainers.image.version or the short image id. Status 1 = no image.
+function __marginalia_image_label --argument-names image
+    podman image exists $image 2>/dev/null; or return 1
+    set -l v (podman image inspect --format '{{"{{"}}index .Labels "org.opencontainers.image.version"{{"}}"}}' $image 2>/dev/null)
+    if test -z "$v" -o "$v" = '<no value>'
+        set v (string sub -l 12 -- (podman image inspect --format '{{"{{"}}.Id{{"}}"}}' $image 2>/dev/null))
+    end
+    echo $v
+end
+
+# down for the project: `<compose...> down --remove-orphans` (volumes stay). When it fails (e.g. a
+# service removed from COMPOSE_FILE still sits in the namespace of `net`: "has dependent
+# containers"), the remaining project containers are removed with their dependents. Status 1 if
+# any container is left. Usage: __marginalia_down PROJECT COMPOSE-COMMAND...
+function __marginalia_down --argument-names project
+    $argv[2..-1] down --remove-orphans
+    and return 0
+    set -l left (__marginalia_containers $project)
+    test (count $left) -eq 0; and return 0
+    echo "UWAGA: docker-compose down nie przeszedł, usuwam kontenery $project przez podman rm --depend (dane zostają)" >&2
+    podman rm -f --depend $left >/dev/null
+    test (count (__marginalia_containers $project)) -eq 0
+end
+
+# Host directory with the backup mirror (same rule as backup_mirror in SKRYPTY/container/common.sh).
+function __marginalia_mirror --argument-names dir envf
+    if set -q MARGINALIA_BACKUP_MIRROR
+        echo $MARGINALIA_BACKUP_MIRROR
+    else if set -l m (__marginalia_env $envf MARGINALIA_BACKUP_MIRROR)
+        echo $m
+    else
+        echo $dir/backups
+    end
+end
+
+# Database backup through SKRYPTY/container/backup.sh (works with the app stopped too). Its output
+# goes to the terminal; the text for the final message ("<file> (<where>)") to
+# __marginalia_backup_text. Status = exit code of the script. Usage: __marginalia_backup DIR ENVF DOCKER_HOST
+function __marginalia_backup --argument-names dir envf dh
+    set -g __marginalia_backup_text
+    set -l log (mktemp)
+    env DOCKER_HOST=$dh $dir/SKRYPTY/container/backup.sh | tee $log
+    set -l st $pipestatus[1]
+    set -l file (string match -rg '^Backup written: .*/([^/]+)$' <$log)
+    set -l same (string match -rg '^Backup skipped: no changes since (.+)$' <$log)
+    rm -f $log
+    test $st -eq 0; or return $st
+    set -l mirror (__marginalia_mirror $dir $envf)
+    set -l where "w wolumenie"
+    test -n "$mirror"; and set where "w wolumenie i w $mirror"
+    if test (count $same) -gt 0
+        set __marginalia_backup_text "bez zmian od $same[-1] ($where)"
+    else
+        set __marginalia_backup_text "$file[-1] ($where)"
+    end
+    return 0
+end
+
+function marginalia --description 'Marginalia (produkcja na PC): start/stop/restart/status/url/logs/backup/update/restore'
+    set -l cmd $argv[1]
+    set -l dir $MARGINALIA_DIR
+    set -l envf $dir/.env
+
+    switch "$cmd"
+        case '' help -h --help
+            echo "marginalia: produkcyjna Marginalia na PC (katalog $dir)"
+            echo
+            echo "  marginalia start              uruchamia (gdy działa: nic nie restartuje), czeka na healthy"
+            echo "  marginalia stop [--no-backup] kopia bazy, potem zatrzymuje i usuwa kontenery (dane zostają)"
+            echo "  marginalia restart [usługa]   całość (down + up) albo wybrane usługi: app, tailscale"
+            echo "  marginalia status             wersja, kontenery, adres; kod 0 = działa i app healthy"
+            echo "  marginalia stats              CPU i pamięć kontenerów"
+            echo "  marginalia url                adres w tailnecie (z kontenera tailscale) albo ORIGIN"
+            echo "  marginalia logs [usługa]      logi na żywo (net, app, tailscale), Ctrl+C kończy"
+            echo "  marginalia backup             kopia bazy (w wolumenie i w MARGINALIA_BACKUP_MIRROR),"
+            echo "                                także przy zatrzymanej aplikacji"
+            echo "  marginalia update [--local] [--no-backup] [--yes]"
+            echo "                                nowy obraz z $MARGINALIA_IMAGE_HOST (--local: już załadowany),"
+            echo "                                kopia bazy, start; przy błędzie sam wraca do poprzedniej wersji"
+            echo "  marginalia rollback           powrót do poprzedniego obrazu (:prod-prev), baza bez zmian"
+            echo "  marginalia restore PLIK [--yes]"
+            echo "                                przywraca bazę z kopii (bez PLIKU: lista ostatnich kopii)"
+            echo "  marginalia help               ta pomoc"
+            echo
+            echo "Zmienne: MARGINALIA_DIR, MARGINALIA_HEALTH_TIMEOUT ($MARGINALIA_HEALTH_TIMEOUT s),"
+            echo "MARGINALIA_RESTART_POLICY ($MARGINALIA_RESTART_POLICY), MARGINALIA_IMAGE_HOST ($MARGINALIA_IMAGE_HOST)."
+            return 0
+    end
+
+    # --- Preconditions of every command except help ---
+    if not contains -- "$cmd" start stop restart status stats url logs backup update rollback restore
+        __marginalia_fail "marginalia: nieznane polecenie '$cmd'" "marginalia help"
+        return 2
+    end
+    if not test -d $dir
+        __marginalia_fail "$cmd: brak katalogu produkcji $dir" "instalacja: README.pl.md albo ustaw MARGINALIA_DIR"
+        return 1
+    end
+    if not test -f $envf
+        __marginalia_fail "$cmd: brak $envf" "najpierw: cd $dir; and SKRYPTY/container/install.sh"
+        return 1
+    end
+    for p in podman docker-compose
+        if not command -q $p
+            __marginalia_fail "$cmd: brak polecenia $p" "zainstaluj pakiet $p"
+            return 1
+        end
+    end
+    set -l dh $DOCKER_HOST
+    test -n "$dh"; or set dh unix://$XDG_RUNTIME_DIR/podman/podman.sock
+    if string match -q 'unix://*' -- $dh; and not test -S (string replace 'unix://' '' -- $dh)
+        systemctl --user start podman.socket 2>/dev/null
+        if not test -S (string replace 'unix://' '' -- $dh)
+            __marginalia_fail "$cmd: brak gniazda Podmana ($dh)" "systemctl --user enable --now podman.socket"
+            return 1
+        end
+    end
+
+    set -l project (__marginalia_env $envf COMPOSE_PROJECT_NAME)
+    test -n "$project"; or set project marginalia-prod
+    set -l repo (__marginalia_env $envf MARGINALIA_IMAGE)
+    test -n "$repo"; or set repo localhost/marginalia
+    set -l tag (__marginalia_env $envf MARGINALIA_IMAGE_TAG)
+    test -n "$tag"; or set tag prod
+    set -l image $repo:$tag
+    set -l origin (__marginalia_env $envf ORIGIN)
+    set -l limit $MARGINALIA_HEALTH_TIMEOUT
+    set -l app $project-app-1
+    set -l c_ts $project-tailscale-1
+    # The one place compose is called from: inside the production directory (.env: project, files).
+    set -l compose env -C $dir DOCKER_HOST=$dh docker-compose
+    set -l scripts $dir/SKRYPTY/container
+    set -l services net app tailscale
+
+    switch "$cmd"
+        case start restart
+            set -l chosen $argv[2..-1]
+            for u in $chosen
+                if not contains -- $u $services
+                    __marginalia_fail "$cmd: nieznana usługa '$u'" "usługi: "(string join ', ' $services)
+                    return 2
+                end
+            end
+            if test "$cmd" = start -a (count $chosen) -gt 0
+                __marginalia_fail "start: bez argumentów (start całości)" "jedna usługa: marginalia restart app"
+                return 2
+            end
+            if not podman image exists $image
+                __marginalia_fail "$cmd: brak obrazu $image" "marginalia update (pobiera obraz z $MARGINALIA_IMAGE_HOST)"
+                return 1
+            end
+            set -l before (podman inspect --format '{{"{{"}}.Id{{"}}"}} {{"{{"}}.State.Running{{"}}"}}' $app 2>/dev/null)
+            if test "$cmd" = restart; and test (count $chosen) -gt 0; and not contains -- net $chosen
+                # Single services: plain restart, they stay in the network namespace of `net`.
+                echo "==> 1/3 Restart: "(string join ', ' $chosen)"..."
+                if not $compose restart $chosen
+                    __marginalia_fail "restart: docker-compose restart nie powiódł się" "marginalia status; marginalia logs $chosen[1]"
+                    return 1
+                end
+            else if test "$cmd" = restart
+                # Everything or `net`: down + up. Podman cannot recreate `net` while app and tailscale
+                # use its network namespace (ADR-029). down without -v: the data stays.
+                echo "==> 1/3 Restart całości ($project): down + up..."
+                if not __marginalia_down $project $compose
+                    __marginalia_fail "restart: docker-compose down nie powiódł się" "marginalia status"
+                    return 1
+                end
+                if not $compose up -d --no-build --remove-orphans
+                    __marginalia_fail "restart: docker-compose up nie powiódł się, Marginalia zatrzymana" "marginalia logs app; potem marginalia start"
+                    return 1
+                end
+            else
+                echo "==> 1/3 Start kontenerów ($project)..."
+                # A running stack without changes: `up -d` restarts nothing. When `net` must be recreated
+                # (e.g. .env changed), Podman stops with "has dependent containers": then down + up.
+                if not $compose up -d --no-build --remove-orphans
+                    echo "UWAGA: up -d nie przeszedł, robię down i start od nowa (dane zostają)" >&2
+                    if not __marginalia_down $project $compose
+                        __marginalia_fail "start: docker-compose down nie powiódł się" "marginalia status"
+                        return 1
+                    end
+                    if not $compose up -d --no-build --remove-orphans
+                        __marginalia_fail "start: docker-compose up nie powiódł się" "marginalia logs app"
+                        return 1
+                    end
+                end
+            end
+            if test -n "$MARGINALIA_RESTART_POLICY"
+                echo "==> 2/3 Polityka restartu: $MARGINALIA_RESTART_POLICY (bez autostartu po restarcie PC)"
+            else
+                echo "==> 2/3 Polityka restartu: bez zmian (MARGINALIA_RESTART_POLICY puste)"
+            end
+            __marginalia_policy $project $MARGINALIA_RESTART_POLICY
+            echo "==> 3/3 Czekam na healthy (najwyżej $limit s)..."
+            set -l waited (__marginalia_wait $project $limit)
+            or begin
+                __marginalia_fail "$cmd: Marginalia nie jest zdrowa" "marginalia logs app; marginalia status"
+                return 1
+            end
+            set -l after (podman inspect --format '{{"{{"}}.Id{{"}}"}} {{"{{"}}.State.Running{{"}}"}}' $app 2>/dev/null)
+            if test "$cmd" = start -a "$before" = "$after"; and string match -q '* true' -- "$before"
+                echo "OK: start: bez zmian, już działała (app healthy), adres: $origin"
+            else
+                echo "OK: $cmd: app healthy ($waited s), wersja "(__marginalia_image_label $image)", adres: $origin"
+            end
+            return 0
+
+        case stop
+            set -l backup 1
+            for a in $argv[2..-1]
+                if test "$a" != --no-backup
+                    __marginalia_fail "stop: nieznany parametr '$a'" "marginalia stop [--no-backup]"
+                    return 2
+                end
+                set backup 0
+            end
+            if test (count (__marginalia_containers $project)) -eq 0
+                echo "OK: stop: bez zmian (Marginalia nie działała)"
+                return 0
+            end
+            # Backup on every stop: with the app off at night the 03:30 timer has nothing new to copy.
+            # A failed backup does not keep the app running (the data stays in the volume and `backup`
+            # works with the app stopped), but the command ends with an error (ADR-031).
+            set -l saved 1
+            if test $backup -eq 1
+                echo "==> 1/2 Kopia bazy przed zatrzymaniem..."
+                __marginalia_backup $dir $envf $dh; or set saved 0
+            else
+                echo "==> 1/2 Kopia bazy: pominięta (--no-backup)"
+                set -g __marginalia_backup_text pominięta
+            end
+            echo "==> 2/2 Zatrzymanie kontenerów ($project)..."
+            if not __marginalia_down $project $compose
+                __marginalia_fail "stop: docker-compose down nie powiódł się" "marginalia status"
+                return 1
+            end
+            if test $saved -eq 0
+                __marginalia_fail "stop: Marginalia zatrzymana, ale kopia bazy się nie udała (szczegóły wyżej); dane zostają w wolumenie" \
+                    "marginalia backup (działa też przy zatrzymanej)"
+                return 1
+            end
+            echo "OK: stop: kontenery usunięte, dane (wolumeny) zostają; kopia bazy: $__marginalia_backup_text; ponowny start: marginalia start"
+            return 0
+
+        case status
+            set -l cur (__marginalia_image_label $image); or set cur brak
+            set -l prev (__marginalia_image_label $image-prev); or set prev brak
+            echo "Wersja $image: $cur, poprzednia ($tag-prev): $prev"
+            echo "Katalog: $dir, projekt: $project, adres: $origin"
+            set -l all (__marginalia_containers $project)
+            if test (count $all) -eq 0
+                __marginalia_fail "status: Marginalia nie działa (brak kontenerów)" "marginalia start"
+                return 1
+            end
+            podman ps -a --filter label=com.docker.compose.project=$project \
+                --format 'table {{"{{"}}.Names{{"}}"}}\t{{"{{"}}.Status{{"}}"}}\t{{"{{"}}.Image{{"}}"}}'
+            echo "Polityka restartu:" (for c in $all
+                    echo "$c="(podman inspect --format '{{"{{"}}.HostConfig.RestartPolicy.Name{{"}}"}}' $c 2>/dev/null)
+                end)
+            set -l s (podman inspect --format '{{"{{"}}.State.Status{{"}}"}} {{"{{"}}if .State.Health{{"}}"}}{{"{{"}}.State.Health.Status{{"}}"}}{{"{{"}}end{{"}}"}}' $app 2>/dev/null)
+            if test "$s" = 'running healthy'
+                echo "OK: status: działa (app healthy)"
+                return 0
+            end
+            test -n "$s"; or set s brak
+            __marginalia_fail "status: app: $s" "marginalia logs app; marginalia restart"
+            return 1
+
+        case stats
+            set -l all (__marginalia_containers $project)
+            if test (count $all) -eq 0
+                __marginalia_fail "stats: Marginalia nie działa" "marginalia start"
+                return 1
+            end
+            podman stats --no-stream \
+                --format 'table {{"{{"}}.Name{{"}}"}}\t{{"{{"}}.CPUPerc{{"}}"}}\t{{"{{"}}.MemUsage{{"}}"}}\t{{"{{"}}.PIDs{{"}}"}}' $all
+
+        case url
+            # Without the Tailscale sidecar the address is ORIGIN from .env.
+            if not string match -q '*tailscale*' -- (__marginalia_env $envf COMPOSE_FILE)
+                if test -z "$origin"
+                    __marginalia_fail "url: brak ORIGIN w $envf" "uzupełnij ORIGIN w .env"
+                    return 1
+                end
+                echo $origin
+                return 0
+            end
+            set -l json (podman exec $c_ts sh -c 'tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" status --json' 2>/dev/null | string collect)
+            if test -z "$json"
+                __marginalia_fail "url: nie udało się odczytać stanu tailscale ($c_ts działa?)" "marginalia start; adres z .env: $origin"
+                return 1
+            end
+            set -l name
+            if command -q jq
+                set name (printf '%s' $json | jq -r '.Self.DNSName // empty')
+            else
+                # Without jq: the first DNSName in the JSON belongs to Self.
+                set name (string match -rg '"DNSName":\s*"([^"]+)"' -- $json)[1]
+            end
+            set name (string trim -r -c . -- $name)
+            if test -z "$name"
+                __marginalia_fail "url: tailscale nie podał nazwy DNS (zalogowany? MagicDNS włączony?)" "marginalia logs tailscale"
+                return 1
+            end
+            if test -n "$origin" -a "https://$name" != "$origin"
+                echo "UWAGA: ORIGIN w .env ($origin) różni się od adresu urządzenia; logowanie i formularze nie zadziałają" >&2
+                echo "  -> usuń stary wpis urządzenia w panelu Tailscale albo popraw ORIGIN w .env, potem: marginalia restart" >&2
+            end
+            echo https://$name
+            return 0
+
+        case logs
+            for u in $argv[2..-1]
+                if not contains -- $u $services
+                    __marginalia_fail "logs: nieznana usługa '$u'" "usługi: "(string join ', ' $services)
+                    return 2
+                end
+            end
+            $compose logs -f --tail=200 $argv[2..-1]
+
+        case backup
+            __marginalia_backup $dir $envf $dh
+            set -l st $status
+            if test $st -ne 0
+                __marginalia_fail "backup: nie powiódł się (kod $st, szczegóły wyżej)" "marginalia status; marginalia logs app"
+                return 1
+            end
+            echo "OK: backup: $__marginalia_backup_text"
+            return 0
+
+        case update rollback
+            set -l opts $argv[2..-1]
+            if test "$cmd" = rollback
+                set opts --rollback $opts
+            else if contains -- --local $opts
+                set -e opts[(contains -i -- --local $opts)]
+            else if not contains -- --rollback $opts; and not contains -- --load-from $opts
+                set opts --load-from $MARGINALIA_IMAGE_HOST $opts
+            end
+            # Version before = image of the running app container (with --local :prod is already new).
+            set -l was_id (podman inspect --format '{{"{{"}}.Image{{"}}"}}' $app 2>/dev/null)
+            set -l was brak
+            test -n "$was_id"; and set was (__marginalia_image_label $was_id)
+            env DOCKER_HOST=$dh $scripts/update.sh $opts
+            set -l st $status
+            # update.sh recreates the containers with the compose policy: put ours back (also on failure).
+            __marginalia_policy $project $MARGINALIA_RESTART_POLICY
+            if test $st -ne 0
+                __marginalia_fail "$cmd: nie powiódł się (kod $st, szczegóły wyżej); obraz $image: "(__marginalia_image_label $image) \
+                    "marginalia status; marginalia logs app"
+                return 1
+            end
+            set -l h (podman inspect --format '{{"{{"}}.State.Health.Status{{"}}"}}' $app 2>/dev/null)
+            echo "OK: $cmd: wersja "(__marginalia_image_label $image)" (przed: $was), app $h, adres: $origin"
+            return 0
+
+        case restore
+            set -l file
+            set -l opts
+            for a in $argv[2..-1]
+                if string match -q -- '-*' $a
+                    set -a opts $a
+                else
+                    set -a file $a
+                end
+            end
+            if test (count $file) -ne 1
+                set -l mirror (__marginalia_mirror $dir $envf)
+                echo "Użycie: marginalia restore PLIK [--yes]" >&2
+                # An unmatched glob in `set` gives an empty list (no error), unlike in a command.
+                set -l copies $mirror/marginalia-*.db
+                test (count $copies) -gt 0; and set copies (command ls -1t -- $copies)
+                if test (count $copies) -gt 0
+                    echo "Ostatnie kopie w $mirror:" >&2
+                    printf '  %s\n' $copies[1..5] >&2
+                    echo "Najnowsza: marginalia restore $copies[1]" >&2
+                else
+                    echo "Brak kopii w $mirror (zrób: marginalia backup)" >&2
+                end
+                return 2
+            end
+            if not test -f $file
+                __marginalia_fail "restore: brak pliku $file" "marginalia restore (bez argumentu: lista kopii)"
+                return 1
+            end
+            env DOCKER_HOST=$dh $scripts/restore-backup.sh $file $opts
+            set -l st $status
+            __marginalia_policy $project $MARGINALIA_RESTART_POLICY
+            if test $st -ne 0
+                __marginalia_fail "restore: nie powiódł się albo przerwany (kod $st, szczegóły wyżej)" "marginalia status"
+                return 1
+            end
+            set -l h (podman inspect --format '{{"{{"}}.State.Health.Status{{"}}"}}' $app 2>/dev/null)
+            echo "OK: restore: baza z "(path basename $file)", app $h, adres: $origin"
+            return 0
+    end
+end

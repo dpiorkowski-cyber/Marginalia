@@ -1,0 +1,45 @@
+# Entry from the tailnet: a Tailscale container (sidecar with its own identity and tag) shares the
+# network namespace of the app (both join the `net` container, network_mode: service:net), so
+# Tailscale Serve reaches it at
+# 127.0.0.1:7228 and terminates HTTPS with the Tailscale certificate (deploy/tailscale/serve.json).
+# Tailscale does not have to run on the host: on a host that switches tailnet profiles a host
+# `tailscale serve` would disappear with the switch (ADR-028).
+#
+# Needs from the tailnet admin: an auth key (TS_AUTHKEY, preferably tagged, e.g. tag:marginalia),
+# HTTPS certificates enabled in the tailnet and an access rule to port 443 of this device.
+# Address: https://<TS_HOSTNAME>.<tailnet>.ts.net - must equal ORIGIN in .env.
+services:
+  app:
+    environment:
+      # Serve proxies over loopback and sets X-Forwarded-For to the tailnet client IP (overwriting any
+      # value from the client), so the login limiter sees real addresses. Requests without the header
+      # (127.0.0.1 host port) share one limiter bucket (src/lib/server/auth/client-address.ts).
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: '1'
+
+  tailscale:
+    # Stable Tailscale channel; pin a version in .env (TS_IMAGE) if needed.
+    image: ${TS_IMAGE:-docker.io/tailscale/tailscale:stable}
+    network_mode: service:net
+    environment:
+      # Needed only for the first login; the identity then lives in tailscale-state, so the key can be
+      # removed from .env (empty = log in with the saved state).
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${TS_HOSTNAME:-marginalia}
+      # E.g. --advertise-tags=tag:marginalia (a tagged auth key sets the tag by itself).
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      # No TUN device: Serve works in userspace (rootless).
+      TS_USERSPACE: 'true'
+    volumes:
+      # State = identity of the device in the tailnet. Do not delete (new device, new address).
+      - tailscale-state:/var/lib/tailscale
+      - ./deploy/tailscale/serve.json:/config/serve.json:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  tailscale-state:
